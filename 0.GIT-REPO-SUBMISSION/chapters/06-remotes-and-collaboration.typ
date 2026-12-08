@@ -1,12 +1,10 @@
 #import "/.shared/typst/utp.typ": *
-#import "git-figures.typ": *
+#import "../figures/git-figures.typ": *
 #unit("chapters", "06-remotes-and-collaboration")
 
 = Remotes, pull requests and teamwork <ch:collaboration>
 
-#chapterguide[#chapref(<ch:branches>): branches, `HEAD`, merging and conflicts. An SSH key registered with GitHub (#chapref(<ch:git-ssh-setup>)).][explain what `origin/main` is and why it can be out of date; choose between `fetch`, `pull` and `push` and read their output; fix a rejected push and a #emph[divergent branches] error; run the feature-branch workflow from branch to merged pull request; review a teammate's pull request; contribute to a repository you cannot push to through a fork; and force-push safely when you must.]
-
-Until now, GitHub has been a backup. This chapter makes it a meeting place. Your teammate clones the project, both of you work on branches, and every change reaches `main` through a #term[pull request] that someone else has read.
+GitHub is the team's shared copy. Work on your own branch and use a #term[pull request] to show the team what you want to merge.
 
 == Remotes and remote-tracking branches <sec:remotes>
 
@@ -18,7 +16,7 @@ origin  git@github.com:USERNAME/todo-app.git (fetch)
 origin  git@github.com:USERNAME/todo-app.git (push)
 ```
 
-For every branch on the remote, your computer keeps a #term[remote-tracking branch] such as `origin/main`. It is a #emph[note]: where `main` was on GitHub the last time your computer talked to GitHub. Git never updates the note by itself. Only `git fetch`, `git pull` and `git push` move it, so `Your branch is up to date with 'origin/main'` means #emph[up to date with the note], not necessarily with GitHub.
+Think of `origin/main` as a bookmark for the last position your computer recorded for GitHub's `main`. Run `git fetch` to refresh that bookmark before comparing it with your own branch.
 
 `git branch -vv` shows each local branch, the remote branch it tracks, and how far apart they are:
 
@@ -33,16 +31,18 @@ $ git branch -vv
 == Fetch, pull and push <sec:fetch-pull-push>
 
 #utptable[
+  #set par(justify: false)
   #tabularx(
-    columns: (38%, 1fr),
-    header: ([Command], [What it does]),
-    [`git fetch`], [Downloads new commits from `origin` and moves the `origin/...` notes. Never changes your branches or your files, so it is always safe],
-    [`git pull`], [`git fetch`, then brings `origin/<branch>` into your current branch: a fast-forward, a merge or a rebase, depending on your settings],
-    [`git pull --ff-only`], [Pulls only if your branch can fast-forward; stops otherwise],
-    [`git pull --rebase`], [Fetches, then replays your local commits on top of the fetched ones (#chapref(<ch:rebase>))],
-    [`git push`], [Uploads your current branch's new commits and moves the branch on GitHub],
-    [`git push -u origin feature/x`], [The first push of a new branch: creates it on GitHub and remembers it as the branch's upstream, so later a plain `git push` works],
-    [`git push origin --delete feature/x`], [Deletes the branch on GitHub],
+    columns: (42%, 1fr),
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
+    header: ([Command], [Result]),
+    [`git fetch`], [Download commits and refresh remote-tracking branches. Your files stay as they are.],
+    [`git pull`], [Fetch, then integrate the upstream branch into your current branch.],
+    [`git pull --ff-only`], [Fast-forward or stop if the histories diverged.],
+    [`git pull --rebase`], [Fetch, then replay your local commits onto the upstream branch. See #chapref(<ch:rebase>).],
+    [`git push`], [Upload commits and update the remote branch.],
+    [`git push -u origin feature/x`], [Publish the branch and set its upstream for later pushes.],
+    [`git push origin --delete feature/x`], [Delete the branch on GitHub.],
   )
 ]
 
@@ -89,28 +89,29 @@ hint:   git config pull.ff only       # fast-forward only
 fatal: Need to specify how to reconcile divergent branches.
 ```
 
-#utpfig([Diverged histories. (a) GitHub received your teammate's commit E. (b) After `git fetch` your computer knows about E through the note `origin/main`, while your own `main` has commit D. A pull must merge D and E, or replay D on top of E.], label: <fig:diverged>)[
+#utpfig([After `git fetch`, `origin/main` points to GitHub's commit E. Your local `main` points to D. Both branches descend from C.], label: <fig:diverged>)[
   #canvas({
-    node((1.95, 2.15), [(a) GitHub], ..gtitle)
+    node((1.95, 2.4), [GitHub], ..gtitle)
     for (i, l) in ("A", "B", "C").enumerate() { node((i * 1.3, 0), l, name: "g" + l, ..gcommit) }
-    node((3.9, 0), [E], name: "gE", ..gcommit)
+    node((3.9, 0), [E], name: "gE", ..gnew)
     connect("gA", "gB", ..gparent)
     connect("gB", "gC", ..gparent)
     connect("gC", "gE", ..gparent)
     glabel("gE", [main], "gmain")
 
-    node((8.25, 2.15), [(b) Your computer, after `git fetch`], ..gtitle)
+    connect((5.15, -1.28), (5.15, 2.57), draw: mix(navy, 17%), line-width: 0.5pt)
+    node((9.32, 2.4), [Your computer after `git fetch`], ..gtitle)
     for (i, l) in ("A", "B", "C").enumerate() { node((6.3 + i * 1.3, 0), l, name: "l" + l, ..gcommit) }
-    node((10.2, 0.6), [E], name: "lE", ..gdim)
-    node((10.2, -0.6), [D], name: "lD", ..gnew)
+    node((10.34, 0.65), [E], name: "lE", ..gnew)
+    node((10.34, -0.65), [D], name: "lD", ..gnew)
     connect("lA", "lB", ..gparent)
     connect("lB", "lC", ..gparent)
-    connect("lC", "lE", ..gparentdim)
+    connect("lC", "lE", ..gparent)
     connect("lC", "lD", ..gparent)
-    glabel("lE", [origin/main], "lom", style: gremote)
-    node(right-of("lD", 0.25), [main], name: "lmain", ..gbranch)
+    glabel("lE", [origin/main], "lom", style: gremote, d: 0.46)
+    node(right-of("lD", 0.31), [main], name: "lmain", ..gbranch)
     connect("lmain", "lD", ..gptr)
-    node(right-of("lmain", 0.25), [HEAD], name: "lhead", ..ghead)
+    node(right-of("lmain", 0.34), [HEAD], name: "lhead", ..ghead)
     connect("lhead", "lmain", ..gptrhead)
   })
 ]
@@ -133,10 +134,6 @@ cd todo-app
 ```
 
 Clone creates the folder, sets up `origin`, and checks out `main` already tracking `origin/main`, so their first push is just `git push`. To let them push at all, add them on GitHub: open the repository, choose #strong[Settings] #sym.arrow.r #strong[Collaborators], select #strong[Add people], and enter their username. They must accept the e-mailed invitation.
-
-#exercises[
-  Be your own teammate. Clone your `todo-app` repository a second time into a different folder, for example `todo-app-teammate`. Commit and push a change from one folder, then run `git status`, `git fetch`, `git status` again and `git pull` in the other. Watch `origin/main` move, and notice that the first `git status` did not know about the new commit.
-]
 
 == The feature-branch workflow <sec:feature-workflow>
 
@@ -181,13 +178,15 @@ Open the pull request's #strong[Files changed] tab. Removed lines are red and ad
 GitHub offers three ways to merge, and a repository's owner can allow any of them:
 
 #utptable[
+  #set par(justify: false)
   #tabularx(
-    columns: (24%, 1fr, 30%),
+    columns: (24%, 1fr, 28%),
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
     styles: (navy-bold,),
     header: ([Button], [What lands on `main`], [Choose it when]),
-    [Create a merge commit], [All of the branch's commits, plus a merge commit joining them. The same as `git merge --no-ff`], [You want to see each feature as one join in the graph],
-    [Squash and merge], [One new commit containing the whole change; the branch's individual commits are not kept], [The branch has many small or messy commits],
-    [Rebase and merge], [Each commit replayed on top of `main` with a new hash; no merge commit], [You want a straight-line history and every commit is tidy],
+    [Create a merge commit], [Original commits plus a merge commit.], [Preserve the branch join.],
+    [Squash and merge], [One new commit with the combined changes.], [Bundle a feature.],
+    [Rebase and merge], [The branch's commits replayed with new IDs.], [Keep a linear history.],
   )
 ]
 
@@ -216,19 +215,19 @@ The #strong[Update branch] button on the pull request does the same merge on Git
 
 To contribute to a repository you cannot push to (an open-source project, or a lecturer's template), you #term[fork] it: GitHub makes a copy under your own account. You push to your fork and open a pull request from it to the original, which by convention is called `upstream`.
 
-#utpfig([Working with a fork. You push only to your fork (`origin`); your changes reach the original (`upstream`) through a pull request; and you bring the original's new commits down with `git fetch upstream`.], label: <fig:fork>)[
+#utpfig([After making a fork, push your changes to `origin` and open a pull request to the original repository. Fetch new commits from `upstream`.], label: <fig:fork>)[
   #canvas({
-    node((0, 1.7), [#strong[Original repository] \ #fsize("script")[remote `upstream`]], name: "up", ..gremoteplace)
-    node((7.4, 1.7), [#strong[Your fork] \ #fsize("script")[remote `origin`]], name: "fork", ..gremoteplace)
-    node((3.7, -0.9), [#strong[Your computer] \ #fsize("script")[your clone]], name: "pc", ..gplace)
-    connect((1.6, 1.95), (5.8, 1.95), ..gforward)
-    node((3.7, 2.25), [#strong[Fork] on GitHub, once], ..gcmdlabel)
-    connect((5.8, 1.45), (1.6, 1.45), ..gback)
-    node((3.7, 1.45), [pull request], ..gcmdlabel)
-    connect((0.6, 1.05), (2.35, -0.6), ..gback)
-    node((0.55, 0.05), gcmd[git fetch upstream], ..gcmdlabel)
-    connect((5.05, -0.6), (6.8, 1.05), ..gforward)
-    node((6.95, 0.05), gcmd[git push origin], ..gcmdlabel)
+    node((0, 1.65), [#strong[Original repository] \ #fsize("script")[remote `upstream`]], name: "up", ..gremoteplace)
+    node((8.6, 1.65), [#strong[Your fork] \ #fsize("script")[remote `origin`]], name: "fork", ..gremoteplace)
+    node((4.3, -1.0), [#strong[Your computer] \ #fsize("script")[local clone]], name: "pc", ..gplace)
+    connect((1.53, 1.91), (7.07, 1.91), ..gforward)
+    node((4.3, 2.26), [Fork once on GitHub], ..gnote)
+    connect((7.07, 1.39), (1.53, 1.39), ..gback)
+    node((4.3, 1.04), [Open a pull request], ..gnote)
+    connect("up", "pc", ..gback, shorten-start: 2pt, shorten-end: 2pt)
+    node((0.72, -0.27), gcmd[git fetch upstream], ..gcmdlabel)
+    connect("pc", "fork", ..gforward, shorten-start: 2pt, shorten-end: 2pt)
+    node((7.88, -0.27), gcmd[git push origin], ..gcmdlabel)
   })
 ]
 
@@ -260,26 +259,3 @@ git push --force-with-lease
 ```
 
 Plain `--force` overwrites the remote branch whatever it contains. `--force-with-lease` overwrites it only if it still points where your `origin/...` note says it does; if someone else pushed in the meantime, the push fails instead of deleting their work. Never force-push a branch other people build on, and never force-push `main`.
-
-#summary[
-  - `origin/main` is a note of where GitHub's `main` was; only `fetch`, `pull` and `push` move it.
-  - `fetch` is always safe; `pull` is fetch plus merge or rebase; set `pull.rebase` once to choose.
-  - A rejected push means pull first. Never `--force` a shared branch; use `--force-with-lease` on your own.
-  - Work on branches, push them, and merge through reviewed pull requests; pick merge, squash or rebase deliberately.
-  - Forks let you contribute without write access: push to `origin`, fetch from `upstream`, open a pull request.
-  - Branch protection turns the workflow into a rule for `main`.
-]
-
-#questions[
-  + `git status` says #emph[Your branch is up to date with 'origin/main'], but your teammate pushed five minutes ago. Is Git wrong? Which command would show their commit without changing your files?
-  + What is the difference between `git fetch` and `git pull`?
-  + Your push is rejected with #emph[fetch first]. What happened, and what are the next two commands?
-  + You squash-merged a pull request on GitHub. Why does `git branch -d` on your local branch fail?
-]
-
-#answers[
-  + Not wrong, just out of date: it compares with the note `origin/main`, which only moves when you talk to GitHub. `git fetch`, then `git log --oneline main..origin/main` or `git status`, shows it.
-  + `fetch` downloads commits and moves the `origin/...` notes only. `pull` fetches and then merges (or rebases) into your current branch, changing your files.
-  + Someone pushed commits you do not have. `git pull`, then `git push`.
-  + The squash created a new commit on `main`; your branch's original commits are not part of `main`'s history, so Git cannot tell the work was merged. Confirm on GitHub, then use `git branch -D`.
-]

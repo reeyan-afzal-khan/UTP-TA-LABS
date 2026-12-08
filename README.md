@@ -9,6 +9,8 @@ whole book and of each lab session.
 
 ## Courses
 
+Start with [Git and GitHub assignment submission](0.GIT-REPO-SUBMISSION/README.md), the companion for all eight courses. The illustrated guide covers a first submission and a later correction. The [Git and GitHub PDF book](.all-pdfs/0-git-repo-submission/GIT-Book.pdf) covers setup and more Git workflows.
+
 To edit and preview the Typst books locally, open this repository root in VS Code and follow the [local Typst setup and VS Code guide](.typst-setup/README.md).
 
 | Course | Status | Labs | Lab tools | Book | Covers |
@@ -33,6 +35,7 @@ but still being reviewed, and their guide lists anything that remains.
    then the lab sheet. The same pages are in the book.
 3. **Run the code.** The course guide gives the setup once and the command for each lab. The code in the book and
    the code in the course folder are the same code.
+4. **Submit your work.** Use the [GitHub submission guide](0.GIT-REPO-SUBMISSION/README.md) and check your assignment brief for the files, repository, access, and link your instructor needs.
 
 ## Published PDFs
 

@@ -159,7 +159,7 @@
 
 // ------------------------------------------------------------ stage pages
 // \part: a Stage page with the title near the top and a teal rule.
-#let part(title) = {
+#let part(title, body: none) = {
   pagebreak(weak: true)
   part-counter.step()
   context toc-entry("part", title, number: [Stage #part-counter.get().first()])
@@ -174,6 +174,7 @@
     block(above: 40.80pt - 0.2 * sizes.Large - 0.712 * sizes.Huge, below: 0pt,
       text(size: sizes.Huge, weight: "bold", fill: navy, hyphenate: false, title))
     block(above: 48.02pt - 0.2 * sizes.Huge, below: 0pt, width: 45%, height: 1.5pt, fill: teal)
+    if body != none { block(above: 24pt, width: 100%, align(left, body)) }
   }
   pagebreak()
 }

@@ -1,60 +1,47 @@
 #import "/.shared/typst/utp.typ": *
-#import "git-figures.typ": *
+#import "../figures/git-figures.typ": *
 #unit("chapters", "05-branches-and-merging")
 
 = Branches, HEAD and merging <ch:branches>
 
-#chapterguide[#chapref(<ch:saving-work>): the four places, `git status`, `git add`, `git commit` and `git log`.][explain what a branch and `HEAD` really are; create, switch, rename and delete branches; predict whether a merge will fast-forward or make a merge commit; resolve a merge conflict by hand or in VS Code; read the branch graph; and get out of a detached `HEAD` without losing work.]
-
-The to-do page needs a login page next. It will take a few sittings, and you want save points along the way. So far every commit has gone onto `main`, the version your teammate pulls and the version your lecturer marks. Commit a half-built login page there and the next person to pull gets a page that does not work. The staging area kept half-done work out of one snapshot; a #term[branch] keeps a whole feature's commits away from `main` until the feature is finished.
+Build a login page on `feature/login` while `main` stays ready to run. Merge the feature when it is ready for the team.
 
 == A branch is a label <sec:branch-label>
 
-To Git, a branch is not a copy of your files and not a folder. It is a #emph[label that points at one commit]. The branch's history is that commit and every commit behind it. When you commit on a branch, its label moves forward to the new commit; every other label stays where it was.
+A branch is a bookmark that moves to your newest commit. When you switch branches, `HEAD` is the marker that shows which bookmark you are using.
 
-#term[`HEAD`] is a second kind of label: your #emph[you are here] pin. It normally points at a branch, and that branch points at a commit. `git log` shows the pair as `HEAD -> main`.
-
-#utpfig([After `git switch -c feature/login` and one commit. `HEAD` follows you onto the new branch, so only `feature/login` moved forward. `main` still points at D, the version that works. Commits: A #emph[Add task list], B #emph[Add styles], C #emph[Add task form], D #emph[Add README], E #emph[Add login page].], label: <fig:branch-label>)[
+#utpfig([`HEAD` points to `feature/login`, the current branch. The new login commit E advances that branch, while `main` stays at D.], label: <fig:branch-label>)[
   #canvas({
-    let xs = (0, 1.5, 3.0, 4.5, 6.0)
+    let xs = (0, 1.7, 3.4, 5.1, 6.8)
     for (i, l) in ("A", "B", "C", "D").enumerate() {
       node((xs.at(i), 0), l, name: l, ..gcommit)
     }
     node((xs.at(4), 0), [E], name: "E", ..gnew)
     for (a, b) in (("A", "B"), ("B", "C"), ("C", "D"), ("D", "E")) { connect(a, b, ..gparent) }
-    glabel("D", [main], "main", below: true)
-    glabel("E", [feature/login], "feat")
-    glabel("feat", [HEAD], "head", style: ghead, d: 0.32)
-    node((-0.9, 0), [older], anchor: "east", ..gnote)
-    connect((-0.85, 0), "A", ..gparentdim)
+    glabel("D", [main], "main", below: true, d: 0.47)
+    glabel("E", [feature/login], "feat", d: 0.47)
+    glabel("feat", [HEAD], "head", style: ghead, d: 0.38)
   })
 ]
 
-You can see both labels for yourself. `HEAD` is a one-line file, and a branch resolves to a single commit hash:
-
-```terminal
-$ cat .git/HEAD
-ref: refs/heads/feature/login
-$ git rev-parse main
-7d3b2f0e4a1c9b8d6f5e3a2c1b0d9e8f7a6b5c4d
-```
-
-This is why branches in Git are cheap: making one writes about forty characters, whatever the size of the project.
+Run `git branch --show-current` to see which branch is checked out.
 
 == Create, list and switch branches <sec:branch-commands>
 
 #utptable[
+  #set par(justify: false)
   #tabularx(
-    columns: (40%, 1fr),
-    header: ([Command], [What it does]),
-    [`git branch`], [Lists local branches; `*` marks the one `HEAD` is on],
-    [`git branch -v`], [The same, with each branch's newest commit],
-    [`git switch -c feature/login`], [Creates `feature/login` at the current commit and switches to it],
-    [`git switch main`], [Moves `HEAD` to `main` and updates your files to match],
-    [`git switch -`], [Switches back to the branch you were on before],
-    [`git branch -m new-name`], [Renames the current branch],
-    [`git branch -d feature/login`], [Deletes a branch whose work is already merged],
-    [`git branch -D feature/login`], [Deletes a branch even if its work is #emph[not] merged. Its commits become hard to find (#chapref(<ch:undo>) shows how to recover them)],
+    columns: (38%, 1fr),
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
+    header: ([Command], [Result]),
+    [`git branch`], [List local branches. `*` marks the current branch.],
+    [`git branch -v`], [Also show each branch's latest commit.],
+    [`git switch -c feature/login`], [Create a branch at the current commit and switch to it.],
+    [`git switch main`], [Switch to `main` and update the working files.],
+    [`git switch -`], [Return to the previous branch.],
+    [`git branch -m new-name`], [Rename the current branch.],
+    [`git branch -d feature/login`], [Delete the branch if merged into its upstream, or into `HEAD` when it has no upstream.],
+    [`git branch -D feature/login`], [Force-delete the branch. Save any commits you still need.],
   )
 ]
 
@@ -100,24 +87,25 @@ Fast-forward
 
 #emph[Fast-forward] means `main` had no new commits of its own since `feature/login` started, so there was nothing to combine: Git simply slid the `main` label forward. When both branches have new commits, Git must combine them, and it records the join as a #term[merge commit], a commit with #emph[two] parents.
 
-#utpfig([The two outcomes of `git merge`. (a) Only the feature branch moved, so `main` slides forward: a fast-forward. (b) Both branches moved: Git makes merge commit M, whose first parent is G (where `main` was) and whose second parent is F (the branch merged in).], label: <fig:merge-kinds>)[
+#utpfig([In a fast-forward, `main` moves to the existing commit F. After histories diverge, merge commit M joins their two tips, G and F.], label: <fig:merge-kinds>)[
   #canvas({
-    node((1.5, 2.15), [(a) Fast-forward], ..gtitle)
+    node((1.6, 2.22), [Fast-forward], ..gtitle)
     node((0, 0), [D], name: "d1", ..gcommit)
-    node((1.5, 0), [E], name: "e1", ..gcommit)
-    node((3.0, 0), [F], name: "f1", ..gcommit)
+    node((1.6, 0), [E], name: "e1", ..gcommit)
+    node((3.2, 0), [F], name: "f1", ..gcommit)
     connect("d1", "e1", ..gparent)
     connect("e1", "f1", ..gparent)
     glabel("f1", [feature/login], "fl")
     glabel("d1", [main before], "mb", style: gremote, below: true)
     glabel("f1", [main after], "ma", below: true)
 
-    node((8.65, 2.15), [(b) Merge commit], ..gtitle)
-    node((6.4, 0), [D], name: "d2", ..gcommit)
-    node((7.8, 0.6), [E], name: "e2", ..gcommit)
-    node((9.2, 0.6), [F], name: "f2", ..gcommit)
-    node((8.5, -0.6), [G], name: "g2", ..gcommit)
-    node((10.9, 0), [M], name: "m2", ..gmerge)
+    connect((4.65, -1.48), (4.65, 2.39), draw: mix(navy, 17%), line-width: 0.5pt)
+    node((8.65, 2.22), [Merge commit], ..gtitle)
+    node((6.25, 0), [D], name: "d2", ..gcommit)
+    node((7.80, 0.61), [E], name: "e2", ..gcommit)
+    node((9.35, 0.61), [F], name: "f2", ..gcommit)
+    node((8.55, -0.61), [G], name: "g2", ..gcommit)
+    node((11.10, 0), [M], name: "m2", ..gmerge)
     connect("d2", "e2", ..gparent)
     connect("e2", "f2", ..gparent)
     connect("d2", "g2", ..gparent)
@@ -261,27 +249,4 @@ HEAD is now at 3741b16 Add task list
   - `merge.conflictStyle zdiff3` shows the original line, which makes most conflicts easy to judge.
   - `git log --oneline --graph --all` draws the history; `HEAD^2` is a merge's second parent.
   - In detached `HEAD`, create a branch before you leave if you want to keep your commits.
-]
-
-#exercises[
-  Recreate the conflict in this chapter in your `todo-app` repository, alone. Make branch `feature/title` from `main` and change the heading there; switch back to `main` and change the same line differently; commit both. Then:
-
-  + Predict the output of `git merge feature/title`, then run it.
-  + Abort with `git merge --abort` and confirm with `git status` that nothing changed.
-  + Set `merge.conflictStyle` to `zdiff3`, merge again, resolve the conflict, and finish the merge.
-  + Draw the result with `git log --oneline --graph --all` and name both parents of the merge commit.
-]
-
-#questions[
-  + You are on `main` and run `git switch -c fix/typo`, then make two commits. Which labels moved, and where does `main` point?
-  + `git merge feature/x` prints #emph[Fast-forward]. Was a new commit created?
-  + During a merge conflict, which side of the markers holds the version from the branch you are on?
-  + You checked out an old commit, fixed a bug there and committed. How do you keep that fix?
-]
-
-#answers[
-  + `fix/typo` (and `HEAD` with it) moved two commits forward. `main` did not move: it still points at the commit where the branch was created.
-  + No. `main` only slid forward to the commit `feature/x` already pointed at.
-  + The top part, between `<<<<<<< HEAD` and `=======`.
-  + Create a branch where you are, with `git switch -c fix/old-bug`, then merge it like any other branch.
 ]

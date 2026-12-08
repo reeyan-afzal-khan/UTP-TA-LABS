@@ -3,40 +3,67 @@
 
 = Create and submit the course repository <ch:repo-submission>
 
-=== Create an empty GitHub repository
+== Clone your assignment repository
 
-Choose one method below to create an empty remote repository: use the GitHub website steps or the optional terminal commands. Do not complete both methods.
+Open the repository your instructor assigned. If the brief asks you to create one, use the required name and visibility and add a README. On the repository page, select #strong[Code] and copy the HTTPS or SSH URL you use for GitHub.
 
-#listopts(leftmargin: 1.7em, itemsep: 0.35em, topsep: 0.4em)[
-  + Sign in to GitHub. In the upper-right corner, select the #strong[\+] menu and choose #strong[New repository].
-  + Choose the account or organization that should own the repository.
-  + Enter a repository name, such as `UTP-course-name`, and select the visibility required by your instructor.
-  + Leave #strong[Add a README file] unchecked, and leave the #strong[.gitignore] template and license set to #strong[None].
-  + Select #strong[Create repository]. Keep the new repository page open; you will connect it to your local project in the next section.
-]
+#image("../figures/01-clone.svg", width: 100%, alt: "Clone copies the assignment repository to your computer and sets origin to its GitHub address.")
 
-=== Prepare the local project and connect it to GitHub
+```terminal
+git clone https://github.com/USERNAME/ASSIGNMENT.git
+cd ASSIGNMENT
+git remote -v
+git status
+```
 
-Do not upload the virtual environment, passwords, tokens, or API keys. In the project root, create a file named `.gitignore`.
+Use your own URL and folder name. Check that `origin` is your assignment repository and that `git status` shows the required branch.
 
-From the project root, create the first commit and connect it to the empty
-GitHub repository. Replace `USERNAME` and `REPOSITORY`:
+== Stage, commit and push <sec:stage-and-push>
+
+Save the lab files inside the clone. Stage the required paths and review the diff before committing. Press `q` to exit the diff viewer if needed.
+
+```terminal
+git status
+git add -- lab01/README.md
+git diff --cached
+git commit -m "Add lab 01 work"
+git push
+```
+
+Keep credentials and `.env` files out of the staged changes. If a new branch has no upstream, use `git push -u origin main` with your branch name.
+
+#pagebreak(weak: true)
+
+== Verify and submit the link
+
+#image("../figures/03-verify-submit.svg", width: 100%, alt: "On the required branch, compare your local commit ID with GitHub and open the submitted file before copying the requested link.")
+
+Run `git log -1 --oneline` and match the short commit ID on GitHub. Open the required files, check that your reviewer has access, and hand in the repository or commit link specified in the brief. To send a correction, edit, stage, commit and push again.
+
+== Publish a project you already have
+
+If the brief allows this route, create an empty GitHub repository without a starter README, `.gitignore` or license. Use #secref(<sec:gitignore>) to keep local environments and secrets out of Git.
+
+=== A folder without Git history
 
 ```terminal
 git init -b main
-git add .
-git status
-git commit -m "initial commit"
-
-git remote add origin git@github.com:USERNAME/REPOSITORY.git
-git remote -v
+git add -- .gitignore lab01/README.md
+git diff --cached
+git commit -m "Add lab 01 work"
+git remote add origin https://github.com/USERNAME/ASSIGNMENT.git
 git push -u origin main
 ```
 
-#warning[
-  Always read `git status` before committing. If a dataset, password,
-  token, `.env` file, or virtual environment appears, stop and update
-  `.gitignore` before running `git commit`.
-]
+=== A repository with Git history
 
-Your first submission is now on GitHub. Submit every later update with the short loop in #secref(<sec:submit-updates>), and see #secref(<sec:gitignore>) for a starter `.gitignore`.
+Keep the existing history. Use `git status` and `git remote -v` to check your branch and remote. Switch to the required branch, or create it with `git switch -c main` using your branch name. Stage and commit any new changes as in #secref(<sec:stage-and-push>).
+
+Push to the assignment remote. If your existing `origin` points elsewhere, keep it and add a separate remote such as `submission`.
+
+```terminal
+git remote add submission https://github.com/USERNAME/ASSIGNMENT.git
+git push -u submission main
+```
+
+Use an existing remote's name if it already points to the assignment repository. The `-u` option saves the push destination. Omit it if the branch should keep tracking its current remote.

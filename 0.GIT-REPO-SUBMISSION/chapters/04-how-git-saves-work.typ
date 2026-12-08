@@ -1,5 +1,5 @@
 #import "/.shared/typst/utp.typ": *
-#import "git-figures.typ": *
+#import "../figures/git-figures.typ": *
 #unit("chapters", "04-how-git-saves-work")
 
 = How Git saves your work <ch:saving-work>
@@ -27,26 +27,35 @@ You can run every command in this part inside `todo-app` without touching your c
 
 == The four places your work lives <sec:four-places>
 
-Git keeps your project in four places. Three are on your computer and the fourth is on GitHub.
-
-#utpfig([The four places. Commands along the top send work toward GitHub; commands along the bottom bring it back. Almost every Git command moves work between two of these places, or moves a label such as `main` or `HEAD`.], label: <fig:four-places>)[
+#utpfig([The upper arrows publish a change. The lower arrows show the source Git reads when it restores or fetches a version.], label: <fig:four-places>)[
   #canvas({
-    rectangle((-1.75, -1.55), (9.55, 1.25), draw: mix(blue, 45%), dash: "dashed", rounded: 2mm)
-    node((-1.6, 1.05), [Your computer], anchor: "west", ..gnote)
-    node((0, 0), [#strong[Working folder] \ #fsize("script")[the files you edit]], name: "work", ..gplace)
-    node((3.9, 0), [#strong[Staging area] \ #fsize("script")[the next snapshot]], name: "stage", ..gplace)
-    node((7.8, 0), [#strong[Local repository] \ #fsize("script")[commits in `.git`]], name: "repo", ..gplace)
-    node((12.0, 0), [#strong[GitHub] \ #fsize("script")[the remote, `origin`]], name: "hub", ..gremoteplace)
-    connect((1.45, 0.3), (2.45, 0.3), ..gforward)
-    node((1.95, 0.9), gcmd[git add], ..gcmdlabel)
-    connect((5.35, 0.3), (6.35, 0.3), ..gforward)
-    node((5.85, 0.9), gcmd[git commit], ..gcmdlabel)
-    connect((9.25, 0.3), (10.55, 0.3), ..gforward)
-    node((9.9, 0.9), gcmd[git push], ..gcmdlabel)
-    connect((10.55, -0.3), (9.25, -0.3), ..gback)
-    node((9.9, -0.92), gcmd[git fetch], ..gcmdlabel)
-    connect((7.8, -0.65), (7.8, -1.1), (0, -1.1), (0, -0.65), ..gback)
-    node((3.9, -1.1), gcmd[git switch #h(0.4em) git restore #h(0.4em) git merge], ..gcmdlabel)
+    let positions = (0, 4.0, 8.0, 12.2)
+    node((4.0, 1.66), [On your computer], ..gtitle)
+    node((12.2, 1.66), [On GitHub], ..gtitle)
+    connect((-1.5, 1.28), (9.5, 1.28), draw: mix(muted, 55%))
+    connect((10.7, 1.28), (13.7, 1.28), draw: mix(teal, 70%))
+
+    for (x, title, name) in (
+      (0, [Working folder], "work"),
+      (4.0, [Staging area], "stage"),
+      (8.0, [Local history], "local"),
+      (12.2, [Remote repo], "remote"),
+    ) {
+      node((x, 0), [#strong[#title]], name: name, ..(if name == "remote" { gremoteplace } else { gplace }))
+    }
+
+    for (left, right, forward, back) in (
+      (positions.at(0), positions.at(1), "git add", "git restore"),
+      (positions.at(1), positions.at(2), "git commit", "git restore --staged"),
+      (positions.at(2), positions.at(3), "git push", "git fetch"),
+    ) {
+      let mid = (left + right) / 2
+      connect((left + 1.48, 0.21), (right - 1.48, 0.21), ..gforward)
+      connect((right - 1.48, -0.21), (left + 1.48, -0.21), ..gback)
+      node((mid, 0.92), gcmd(forward), ..gcmdlabel)
+      node((mid, -0.94), gcmd(back), ..gcmdlabel)
+    }
+    node((10.1, -1.28), [Updates `origin/main`], ..gnote)
   })
 ]
 
@@ -86,11 +95,12 @@ no changes added to commit (use "git add" and/or "git commit -a")
   #tabularx(
     columns: (27%, 1fr, 31%),
     styles: (navy-bold,),
-    header: ([Section of the output], [What it means], [Usual next step]),
-    [Changes to be committed], [Staged. These changes are on the tray and go into the next commit. Shown in green.], [`git commit`],
-    [Changes not staged for commit], [Git tracks the file and it has changed since the last commit, but the change is not on the tray yet. Shown in red.], [`git add <file>` or `git diff`],
-    [Untracked files], [Git has never saved this file. It is not part of any commit.], [`git add <file>`, or list it in `.gitignore`],
-    [nothing to commit, working tree clean], [All three local places agree.], [`git push`, or keep working],
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
+    header: ([Status output], [Meaning], [Next step]),
+    [Changes to be committed], [Changes ready for the next commit], [Review, then commit],
+    [Changes not staged \ for commit], [Unstaged edits to tracked files], [Review with `git diff`, then stage],
+    [Untracked files], [Files outside Git tracking], [Stage lab files or ignore local files],
+    [nothing to commit, \ working tree clean], [Files match your local commit], [Push if your branch is ahead],
   )
 ]
 
@@ -144,14 +154,17 @@ git config --global core.editor "code --wait"
 #utptable[
   #tabularx(
     columns: (32%, 1fr),
-    header: ([Command], [Compares]),
-    [`git diff`], [Working folder against the staging area: the changes you have #emph[not] staged yet],
-    [`git diff --staged`], [Staging area against the last commit: exactly what `git commit` would save],
-    [`git diff HEAD`], [Working folder against the last commit: everything you changed, staged or not],
-    [`git diff --stat`], [The same comparison, summarised as files and line counts],
-    [`git diff main feature/login`], [The newest commits of two branches against each other (#chapref(<ch:branches>))],
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
+    header: ([Command], [Shows]),
+    [`git diff`], [Unstaged edits to tracked files],
+    [`git diff --staged`], [Exactly what the next commit will save],
+    [`git diff HEAD`], [Staged and unstaged changes since the current commit],
+    [`git diff --stat`], [Unstaged changes by file and line count],
+    [`git diff main feature/login`], [Differences between branch tips (#chapref(<ch:branches>))],
   )
 ]
+
+`git diff --cached` is another spelling of `git diff --staged`. Stage a new file to see its contents in the diff.
 
 Here is what you would see after adding the form, before staging it:
 
@@ -172,10 +185,6 @@ index 3b18e51..a8c2f04 100644
 
 Lines starting with `+` were added and lines starting with `-` were removed; lines starting with a space are unchanged context. The `@@ -1,2 +1,6 @@` header says the hunk covers two lines starting at line 1 in the old version and six lines starting at line 1 in the new one. Press `q` to leave a long diff.
 
-#exercises[
-  Stage half of a change and look at it from both sides. Edit two separate lines of `index.html`, stage one with `git add -p`, then run `git diff`, `git diff --staged` and `git diff HEAD`. Before running each one, predict which of your two edits it will show.
-]
-
 == Read history: `git log` and `git show` <sec:log>
 
 Every commit has an ID, a 40-character #term[hash] such as `9c1e2f4a7b...`, computed from its contents. Git usually prints the first seven characters, and any unique prefix works in a command. Your hashes will never match the ones in this book.
@@ -192,14 +201,15 @@ The newest commit is at the top. `(HEAD -> main, origin/main)` lists the labels 
 #utptable[
   #tabularx(
     columns: (38%, 1fr),
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
     header: ([Command], [Shows]),
-    [`git log -3`], [Only the three newest commits],
-    [`git log --stat`], [Each commit with the files it changed and how many lines],
-    [`git log -p index.html`], [Every commit that touched `index.html`, with its diff],
-    [`git log --oneline --graph --all`], [Every branch as a drawing, one line per commit],
-    [`git show`], [The newest commit: its author, date, message and full diff],
-    [`git show 5b7d0a1`], [The same for any commit, named by its hash],
-    [`git show HEAD~1:index.html`], [`index.html` as it was one commit before the newest],
+    [`git log -3`], [Three most recent commits],
+    [`git log --stat`], [Changed files and line counts per commit],
+    [`git log -p -- index.html`], [Commits and diffs for one file],
+    [`git log --oneline --graph --all`], [Commit graph across all branches],
+    [`git show`], [Current commit details and diff],
+    [`git show 5b7d0a1`], [Details and diff for a specific commit],
+    [`git show HEAD~1:index.html`], [File contents from the previous commit],
   )
 ]
 
@@ -212,11 +222,12 @@ Your lecturer, your teammate and you in three months will read `git log --onelin
 #utptable[
   #tabularx(
     columns: (34%, 34%, 1fr),
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
     header: ([Instead of], [Write], [Why]),
-    [`stuff`], [`Add task form to index page`], [Says what the commit does],
-    [`fixed bug`], [`Fix crash when task list is empty`], [Names the bug, so it can be found again],
-    [`final version 2`], [`Tune learning rate to 0.001 for lab 3`], [Git already numbers versions; say what changed],
-    [`changes`], [`Move data loading into load_data()`], [One commit, one idea],
+    [`stuff`], [`Add task form`], [Names the feature],
+    [`fixed bug`], [`Fix empty-list crash`], [Names the failure],
+    [`final version 2`], [`Tune lab 3 learning rate`], [Names the setting and lab],
+    [`changes`], [`Extract load_data()`], [Names the code change],
   )
 ]
 
@@ -239,17 +250,20 @@ Make each commit one logical change. Small commits are easier to review, to undo
 #utptable[
   #tabularx(
     columns: (28%, 1fr),
-    header: ([Pattern], [Matches]),
-    [`.env`], [A file or folder named `.env` in any folder],
-    [`*.log`], [Every file ending in `.log`, anywhere],
-    [`.venv/`], [A #emph[folder] named `.venv` and everything inside it; the trailing slash means folders only],
-    [`/notes.txt`], [`notes.txt` in the project root only, not in subfolders],
-    [`data/raw/`], [The `raw` folder inside `data`],
-    [`**/checkpoints/`], [A `checkpoints` folder at any depth],
-    [`!data/raw/README.md`], [An exception: track this file even though an earlier pattern ignores its folder's contents. Write the folder pattern as `data/raw/*` so the exception can work],
-    [`# comment`], [Nothing; lines starting with `#` are notes],
+    zebra: true, header-fill: pale-gray, rules: ("mid",),
+    header: ([Pattern], [Effect]),
+    [`.env`], [Ignore files or folders named `.env`],
+    [`*.log`], [Ignore `.log` files at any depth],
+    [`.venv/`], [Ignore `.venv` folders and their contents],
+    [`/notes.txt`], [Ignore `notes.txt` at the root only],
+    [`data/raw/`], [Ignore the `data/raw` folder],
+    [`**/checkpoints/`], [Ignore `checkpoints` folders at any depth],
+    [`!data/raw/README.md`], [Re-include this file as an exception],
+    [`# comment`], [Add a note to the ignore file],
   )
 ]
+
+Use `data/raw/*` before the exception above. It ignores the folder's contents while allowing Git to check each file against the exception.
 
 A reasonable starting point for a Python or Jupyter course repository:
 
@@ -340,66 +354,8 @@ git commit -m "Normalise line endings"
 
 == Submit updates to your course repository <sec:submit-updates>
 
-#chapref(<ch:repo-submission>) pushed your first commit. Every later submission is the same short loop, and the four places explain each step.
+Save your correction, then stage, review, commit and push as in #chapref(<ch:repo-submission>).
 
-#tip[
-  #listopts(leftmargin: 1.7em, itemsep: 0.35em, topsep: 0.3em)[
-    + `git status` --- see what changed and confirm nothing unexpected is listed.
-    + `git diff` --- read the changes you are about to submit.
-    + `git add <files>` --- stage the finished work only.
-    + `git diff --staged` --- check the tray one last time.
-    + `git commit -m "Complete lab 3 questions 1-4"` --- save the snapshot.
-    + `git push` --- send it to GitHub, then refresh the repository page and check the files are there.
-  ]
-]
+#image("../figures/04-push-a-fix.svg", width: 100%, alt: "A new commit updates the repository link. A link to the first commit still opens the first snapshot.")
 
-A commit is not a submission. Until you push, the commit exists only on your computer, and `git status` says so:
-
-```terminal
-$ git status
-On branch main
-Your branch is ahead of 'origin/main' by 1 commit.
-  (use "git push" to publish your local commits)
-
-nothing to commit, working tree clean
-```
-
-`origin/main` is your computer's note of where GitHub's `main` was the last time the two talked. #emph[Ahead by 1] means one commit exists here that GitHub has not received. After `git push` the message becomes `Your branch is up to date with 'origin/main'`.
-
-#note[
-  #strong[Under the hood: what a commit really is.] A commit is a small text object stored in `.git/objects`. Ask Git to print the newest one:
-
-  ```terminal
-  $ git cat-file -p HEAD
-  tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
-  parent 5b7d0a1c3e9f2a4b6d8c0e1f3a5b7c9d1e3f5a7b
-  author Your Name <you@example.com> 1763107200 +0800
-  committer Your Name <you@example.com> 1763107200 +0800
-
-  Add task form
-  ```
-
-  The #emph[tree] is a snapshot of the whole folder, listing every file by the hash of its contents (`git cat-file -p HEAD^{tree}` prints it). The #emph[parent] is the commit before this one. Because each hash is computed from the contents, including the parent's hash, changing any old commit changes every hash after it. That is why rewriting shared history (#chapref(<ch:rebase>)) causes trouble, and why a file that has not changed is stored only once however many commits contain it.
-]
-
-#summary[
-  - Work lives in four places: the working folder, the staging area, the local repository and the remote. `add`, `commit` and `push` move it toward GitHub.
-  - `git status` names what differs; `git diff`, `git diff --staged` and `git diff HEAD` show the lines.
-  - Stage only finished work; `git add -p` stages part of a file.
-  - `git log --oneline`, `git show` and `HEAD~n` let you read and name any commit.
-  - A good message says what changed and why, in one short subject line and an optional body.
-  - `.gitignore` keeps untracked files out; `git rm --cached` stops tracking a file; `.gitattributes` fixes line endings for the whole team.
-  - Committing saves; pushing submits.
-]
-
-#questions[
-  + You ran `git add index.html`, then edited `index.html` again. Which version will `git commit` save, and which command shows the difference between the two?
-  + `git status` lists `secrets.env` under #emph[Untracked files]. You add `secrets.env` to `.gitignore`. What does `git status` show now, and why would the same step not have helped if the file were listed under #emph[Changes not staged for commit]?
-  + Your teammate says #emph[I can't see your fix on GitHub], and you are sure you committed it. Name the one command that tells you who is right.
-]
-
-#answers[
-  + The staged version, the one on the tray when you ran `git add`. `git diff` shows the later edit that is not staged; `git add index.html` again would stage it.
-  + It no longer lists `secrets.env`; it lists the changed `.gitignore` instead. A file under #emph[Changes not staged] is already tracked, and `.gitignore` never affects tracked files: you would need `git rm --cached secrets.env` too.
-  + `git status`. If it says #emph[ahead of 'origin/main'], the commit was never pushed.
-]
+If `git status` says your branch is ahead of `origin/main`, you still have local commits to push. After pushing, check the required branch on GitHub and follow the brief's rules for updating a submitted link.
