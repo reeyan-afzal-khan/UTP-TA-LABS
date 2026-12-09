@@ -4,27 +4,32 @@
 #labsection(7, label: <sec:lab07-lacp>)[Link aggregation: several cables, one link]
 
 #labproject[Bundle physical links, then make the bundle negotiate][
-  #strong[Coverage.] Chapter~#ref(<ch:lacp>). \
+  #strong[Read.] Chapter~#ref(<ch:lacp>)
 
-  #strong[Goal.] Build an Eth-Trunk in manual mode, rebuild it in LACP mode, and understand why the second is safer.
+  Compare manual aggregation with LACP and show what happens when one member fails.
 
   #include "visuals/07-flow.typ"
 
-  #strong[Worked implementation: Two switches with two LACP members.]
-  Use fresh lab devices. These blocks target the classic eNSP VRP command family used in the chapter. Match interface names with `display interface brief`. Enter each block on its named device; respond to interactive prompts before continuing.
+  #labstep[Worked example · Two switches with two LACP members]
+  #labsetup[Use fresh eNSP devices with classic VRP. Match interfaces with `display interface brief`. Apply each block to its named device and answer its prompts before moving on.]
 
-  #strong[S1.] Use default Layer-2 member ports in the isolated topology.
+  Use default Layer-2 member ports in this isolated topology. Configure both switches before attaching both parallel cables.
+
+  #labstep[Configure S1]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab07-01.txt", lang: "terminal")
 
-  #strong[S2.] Use default Layer-2 member ports in the isolated topology.
+  #labstep[Configure S2]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab07-02.txt", lang: "terminal")
 
-  #strong[Expected evidence.] Connect GE0/0/1 to GE0/0/1 and GE0/0/2 to GE0/0/2. display eth-trunk 1 should show selected members. Shut one member locally; repeat the management-IP ping, then undo shutdown. Configure the aggregation before attaching both parallel cables.
+  Connect GE0/0/1 to GE0/0/1 and GE0/0/2 to GE0/0/2.
 
-  #v(6pt)
-  #strong[Part A --- Two problems, one solution.]
+  #labnext[`display eth-trunk 1` shows the selected members.]
+
+  Shut one member locally, repeat the management-IP ping, and restore the link with `undo shutdown`.
+
+  #labstep[Part A · Two problems, one solution]
 
   Aggregation solves bandwidth and redundancy together. Four gigabit links behave as one four-gigabit link, and losing one degrades capacity instead of connectivity.
 
@@ -34,8 +39,7 @@
     An Eth-Trunk presents the bundle to spanning tree as a single logical interface, so all four links forward.
   ]
 
-  #v(6pt)
-  #strong[Part B --- Traffic does not split evenly.]
+  #labstep[Part B · Traffic does not split evenly]
 
   #warning[
     A four-link trunk does not give one flow four times the bandwidth.
@@ -45,14 +49,11 @@
     So a single large file transfer uses one link. Aggregation increases #emph[aggregate] capacity across many flows, not the speed of any one of them. Expect uneven utilisation, and choose a hash that matches your traffic --- MAC-based hashing is useless behind a router, where every frame carries the same router MAC.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Manual mode.]
+  #labstep[Part C · Manual mode]
 
   #include "visuals/07-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:lacp>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Configure the aggregate before bringing up both parallel cables. The logical interface represents the bundle, while member status reports usable physical links. A single ping flow demonstrates connectivity and failover, not aggregate bandwidth.
+  Configure the aggregate before bringing up both parallel cables. The logical interface represents the bundle, while member status reports usable physical links. A single ping flow demonstrates connectivity and failover, not aggregate bandwidth.
 
   #include "visuals/07-worked-case.typ"
 
@@ -76,8 +77,9 @@
   <SW1> display eth-trunk 1
   ```
 
-  #v(6pt)
-  #strong[Part D --- Why manual mode is dangerous.]
+  Keep the manual-mode output. Use the same mode at both ends.
+
+  #labstep[Part D · Why manual mode is dangerous]
 
   Manual mode forwards on every member port unconditionally. It never checks that the far end agrees.
 
@@ -87,8 +89,7 @@
     That is a broadcast storm, and it takes the segment down. It is the single best argument for LACP.
   ]
 
-  #v(6pt)
-  #strong[Part E --- Static LACP mode.]
+  #labstep[Part E · Static LACP mode]
 
   ```terminal
   interface Eth-Trunk 1
@@ -99,8 +100,9 @@
 
   Now each end sends LACP protocol frames announcing its system ID, port priorities, and key. A member joins the bundle only when both ends agree it should. Miscabling produces a port that stays out of the bundle --- a fault that is visible, contained, and safe.
 
-  #v(6pt)
-  #strong[Part F --- Priorities decide the active links.]
+  Keep the LACP output separately from the manual-mode run.
+
+  #labstep[Part F · Priorities decide the active links]
 
   LACP allows more member ports than active links. The rest wait as backups.
 
@@ -149,16 +151,12 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:lacp>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/07-lacp-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Capture active members, remove one member link and repeat connectivity tests. Explain which evidence demonstrates redundancy and which additional traffic test would be needed to study load distribution.
+#labnext[the selected-member count agrees with `max active-linknumber` and you can identify the deciding switch from its system priority.]
 
-  - Both manual and LACP modes configured and captured separately.
-  - Both ends use the same mode.
-  - `display eth-trunk 1` shows members Selected, with the count matching `max active-linknumber`.
-  - The deciding switch is identified from system priority.
-  - Failover to a backup member is demonstrated and timed.
-]
+#labstep[Explain and extend]
+
+Capture active members, remove one member link and repeat connectivity tests. Explain which evidence demonstrates redundancy and which additional traffic test would be needed to study load distribution.
+
+Time the failover to a backup member.

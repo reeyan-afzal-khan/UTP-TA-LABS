@@ -3,51 +3,23 @@
 
 = Introduction to FinTech <ch:intro-fintech>
 
-#chapterguide[No specialist background is required; begin with the basic functions of a retail bank.][define FinTech, explain why it emerged, distinguish disintermediation from unbundling, identify its main drivers and advantages, and analyze the pressures faced by both incumbents and FinTech firms.]
+#chapterguide[Start with the basic functions of a retail bank.][Distinguish disintermediation from unbundling and explain what drives each.]
 
-FinTech is not simply “finance on a phone.” The course presents it as a broader re-design of financial services in which modern technology changes the #emph[business model], the #emph[customer interface], the #emph[speed of decisions], the #emph[data used], and sometimes the very need for a traditional financial intermediary.
+== What a traditional bank does
 
-#note[
-  A useful working definition from the lecture material is: #term[FinTech is technology-enabled innovation in financial services that can create new business models, applications, processes, or products and materially change how financial services are provided.]
+#conceptfig([A bank connects savers and borrowers.], [Follow deposits and loans across the top, then interest and repayment along the return arrows.], label: <fig:bank-intermediary>)[
+  #include "../figures/bank-flow.typ"
 ]
 
-== Start with what a traditional bank does
+- #term[Store value.] Hold customer deposits in a regulated institution.
+- #term[Move value.] Support cash, card payments, and transfers.
+- #term[Lend value.] Use funds to make loans to households and businesses.
 
-At the simplest level, the lecture frames retail banking around three core functions:
-
-+ #term[Store value.] Customers place money in a regulated institution that provides a secure place for deposits.
-+ #term[Move value.] Banks support payments through cash, cards, transfers, and related payment infrastructure.
-+ #term[Lend value.] Banks collect funds from savers and lend them to households and businesses.
-
-The traditional model therefore places the bank between two groups. Savers receive interest; borrowers obtain capital; the bank earns a spread and fees for performing intermediation, risk management, compliance, liquidity management, and payment services.
-
-#utpfig([The traditional bank sits between savers and borrowers. It takes deposits, makes loans, and earns a spread and fees for intermediation, risk management, and payment services.], label: <fig:bank-intermediary>)[
-  #canvas({
-    let p = (draw: blue, fill: pale-blue, rounded: 2mm, min-width: 3.2, min-height: 1.25, align: center, font: font("small", weight: "bold", fill: navy))
-    let bank = (draw: navy, fill: navy, text: white, rounded: 2mm, min-width: 3.5, min-height: 1.55, align: center, font: font("small", weight: "bold"))
-    let arr = (line-width: widths.thick, draw: teal, end: arrow-tip("Stealth", length: 2.2mm, line: widths.thick))
-    node((0, 0), [Savers \
-  deposits], name: "s", ..p)
-    node(right-of("s", 1.1), [Traditional bank \
-  intermediary], name: "b", ..bank)
-    node(right-of("b", 1.1), [Borrowers \
-  loans], name: "r", ..p)
-    connect("s", "b", ..arr)
-    node(along("s", "b", t: 50%), [funds], font: font("script"), anchor: "south")
-    connect("b", "r", ..arr)
-    node(along("b", "r", t: 50%), [credit], font: font("script"), anchor: "south")
-    connect("r", "b", bend: 24deg, ..arr, name: "curve-1")
-    node((name: "curve-1", anchor: 50%), [interest + repayment], font: font("script"), anchor: "north")
-    connect("b", "s", bend: 24deg, ..arr, name: "curve-2")
-    node((name: "curve-2", anchor: 50%), [interest], font: font("script"), anchor: "north")
-  })
-]
-
-This integrated model historically enjoyed strong barriers to entry. Large incumbents possessed established brands, branch and payment networks, compliance capability, capital, customer relationships, and institutional knowledge. The lecture’s central argument is that digital technology weakens some of these barriers and makes it possible to compete with only one slice of the old bank value chain.
+Banks earn interest spreads and fees while managing credit risk, liquidity, and compliance. Capital, trusted brands, branch and payment networks, and established customer relationships have historically made this model hard to enter.
 
 == What FinTech changes
 
-The lecture materials describe FinTech companies as firms that combine financial services with modern technology to change the way people pay, transfer money, borrow, lend, invest, insure, and manage wealth. The emphasis is repeatedly placed on five qualities:
+#term[FinTech] is technology-enabled innovation that changes how financial services are provided. It can redesign a product, process, application, or business model. A specialist can use digital distribution, automation, and new data to compete on one service.
 
 #utptable[
   #tabularx(
@@ -62,11 +34,7 @@ The lecture materials describe FinTech companies as firms that combine financial
   )
 ]
 
-The lecture uses definitions associated with the IMF/World Bank and the People’s Bank of China to reinforce that FinTech is not one product category. It can appear in deposits, lending and capital raising, insurance, investment management, payments, clearing, and settlement.
-
-#note[
-  A bank is an organization that happens to use technology. A FinTech proposition starts by asking whether technology can redesign a particular financial job from the customer’s point of view. That distinction explains why a small firm can challenge one profitable process without first reproducing an entire bank.
-]
+The lecture draws on definitions from the IMF/World Bank and the People’s Bank of China. Examples span deposits, lending and capital raising, insurance, investment, payments, clearing, and settlement.
 
 == Why did FinTech emerge?
 
@@ -90,9 +58,7 @@ The lecture cites a TransferWise survey in which respondents identified perceive
 
 == Disintermediation: cutting out part of the middle layer
 
-#term[Disintermediation] means reducing or removing a traditional intermediary from a transaction. In finance, a digital marketplace can connect users directly while the platform performs matching, information, identity, or risk-assessment functions.
-
-#utpfig([Disintermediation. In the traditional model the bank’s balance sheet stands between saver and borrower; a digital marketplace connects them directly while still performing matching, information, and risk-assessment functions.], label: <fig:disintermediation>)[
+#conceptfig([A marketplace can match investors and borrowers directly.], [Read the two paths to see how the role of the intermediary changes.], label: <fig:disintermediation>)[
   #canvas({
     let person = (draw: blue, fill: pale-blue, rounded: 2mm, min-width: 2.7, min-height: 1.1, align: center, font: font("small", weight: "bold", fill: navy))
     let old = (draw: muted, fill: pale-gray, rounded: 2mm, min-width: 3, min-height: 1.1, align: center, font: font("small", weight: "bold", fill: navy))
@@ -113,38 +79,33 @@ The lecture cites a TransferWise survey in which respondents identified perceive
   })
 ]
 
-The slides emphasize why this can be disruptive:
+#term[Disintermediation] reduces or removes a traditional intermediary’s role. A P2P platform can still handle identity checks, risk assessment, contracting, and servicing.
 
-- removing layers may lower borrowing costs and raise returns to fund providers;
-- the investor rather than the platform may carry more direct credit risk;
-- the platform may not need to maintain the same liquidity structure as a deposit-taking bank;
-- revenue can be volume-based rather than primarily based on taking balance-sheet risk.
-
-#warning[
-  Disintermediation does #emph[not] mean “no intermediary of any kind.” A P2P or crowdfunding platform is itself an intermediary in matching, information, contracting, servicing, and often risk assessment. The difference is that it does not necessarily perform all of the functions of a conventional bank.
-]
+- Fewer layers can lower borrowing costs and raise returns to investors.
+- Investors may take on more direct credit risk.
+- A matching platform can earn fees on volume and may need a different liquidity structure from a deposit-taking bank.
 
 == Unbundling: attacking one part of the value chain
 
-#term[Unbundling] is the course’s other central disruption concept. A traditional bank offers many products under one institution. A FinTech firm can focus intensely on a narrow service and attempt to become the “best of breed” in that niche.
-
-#utpfig([Unbundling. A traditional bank offers payments, lending, wealth, insurance, and settlement under one roof; a single-purpose FinTech attacks one slice of that value chain and tries to be the best in that niche.], label: <fig:unbundling>)[
+#conceptfig([A specialist can focus on one service in the bank’s bundle.], [In this example, the entrant targets lending.], label: <fig:unbundling>)[
   #canvas({
-    let service = (draw: blue, fill: pale-blue, rounded: 1.5mm, min-width: 2.25, min-height: 0.85, align: center, font: font("script", weight: "bold", fill: navy))
-    let attack = (draw: orange, fill: pale-orange, rounded: 1.5mm, min-width: 2.25, min-height: 0.85, align: center, font: font("script", weight: "bold", fill: navy))
-    let arr = (line-width: widths.thick, draw: orange, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
-    node((-5, 0), [Payments], name: "p", ..service)
-    node((-2.5, 0), [Lending], name: "l", ..service)
+    let service = (..utpstep, draw: blue, fill: pale-blue, min-width: 2.26,
+      min-height: 0.95, font: font("footnote", weight: "bold", fill: navy))
+    let focus = (..service, draw: orange, fill: pale-orange)
+    let entrant = (..service, draw: teal, fill: pale-teal, min-width: 2.75, min-height: 1.10)
+    node((-5.6, 0), [Payments], name: "p", ..service)
+    node((-2.8, 0), [Lending], name: "l", ..focus)
     node((0, 0), [Wealth], name: "w", ..service)
-    node((2.5, 0), [Insurance], name: "i", ..service)
-    node((5, 0), [Settlement], name: "s", ..service)
-    node((-2.5, -1.6), [Single-purpose \
-  FinTech], name: "x", ..attack)
+    node((2.8, 0), [Insurance], name: "i", ..service)
+    node((5.6, 0), [Settlement], name: "s", ..service)
+    node((-2.8, -1.85), [Single-purpose \ FinTech], name: "x", ..entrant)
     connect("x", "l", ..arr)
-    node((0, -2.55), [A focused entrant does not need to rebuild the whole bank; \
-  it needs to make one high-friction, valuable activity significantly better.], font: font("script", fill: muted), align: center)
+    node((0, -3.02), [A focused entrant does not need to rebuild the whole bank; \
+  it needs to make one high-friction, valuable activity significantly better.], font: font("footnote", fill: muted), align: center)
   })
 ]
+
+#term[Unbundling] separates a service from a wider bundle so a specialist can compete on that service.
 
 The supplied lecture lists examples across the financial system:
 
@@ -318,13 +279,4 @@ When you encounter a new FinTech case, ask four questions:
 
 #exercises[
   Choose one financial app you use or know. Identify: (1) the traditional bank function it replaces or improves, (2) whether it is disintermediating or unbundling, (3) the main source of customer friction it solves, and (4) the new risk created by moving the task online.
-]
-
-#questions[
-  + What are the three basic functions of a retail bank used as the starting point in this course?
-  + How is disintermediation different from unbundling?
-  + Why can customer experience be a strategic source of disruption rather than merely a design issue?
-  + Name four major drivers of FinTech innovation from the lecture.
-  + Why can a successful FinTech still struggle to become profitable?
-  + What is the “friction + profit pool” rule for predicting where disruption is likely?
 ]

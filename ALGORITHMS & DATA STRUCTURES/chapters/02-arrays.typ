@@ -3,23 +3,13 @@
 
 = Arrays and Two-Dimensional Arrays <ch:arrays>
 
-#chapterguide[Know the basic distinction between primitive and non-primitive data structures from #chapref(<ch:introduction>).][define an array, explain contiguous storage and index-based access, distinguish 1D and 2D arrays, trace row/column access, and solve matrix-style tasks with nested loops.]
+#chapterguide[Primitive and composite structures in #chapref(<ch:introduction>).][Index contiguous arrays and traverse a matrix.]
 
-An #term[array] stores a collection of similar data items of the same type. The Week II slides emphasize three properties: same-type elements, contiguous memory locations, and random access through index positions.
-
-#note[
-  Remember the sequence #strong[Store $arrow.r$ Access $arrow.r$ Process]. Arrays make the access step simple because an index identifies the position directly.
-]
+An #term[array] stores same-type values in consecutive memory slots.
 
 == What is an array?
 
-Consider the one-dimensional array
-
-$ [12, space 25, space 18, space 30, space 22]. $
-
-Its indexes are $0,1,2,3,4$ in normal C++ indexing.
-
-#utpfig([A one-dimensional array. The index is a position, not a value: index 3 and the value 30 are different things stored in different places.], label: <fig:array-1d>)[
+#conceptfig([An index selects a position.], [With zero-based indexing, `A[3]` is the fourth element.], label: <fig:array-1d>)[
   #canvas({
     for (i, vv) in (12, 25, 18, 30, 22).enumerate() {
       node((1.55 * i, 0), [#vv], name: "c" + str(i), ..utpcell, min-width: 1.5, min-height: 0.95)
@@ -31,32 +21,9 @@ Its indexes are $0,1,2,3,4$ in normal C++ indexing.
   })
 ]
 
-=== Array properties from the slides
-
-- Every element has the same data type and therefore the same element size.
-- Elements are stored at contiguous memory locations.
-- The first element occupies the smallest memory location in the block.
-- An element can be accessed directly from its index because its address can be calculated from the base address and element size.
-
 == Address calculation
 
-The slides state that the address of an array element can be calculated from the base address and element size. A standard expression for a one-dimensional, zero-based array is
-
-$ op("address")(A[i]) = op("base")(A) + i times op("sizeof")(A[0]). $
-
-#example[
-  If the base address is 1000 and each integer occupies 4 bytes, then the address of `A[3]` is
-
-  $ 1000 + 3(4) = 1012. $
-
-  This arithmetic is the reason direct index access does not require traversing the earlier elements.
-]
-
-#figref(<fig:array-memory>) shows why that single multiplication is the whole story. The
-machine never looks at `A[0]`, `A[1]`, or `A[2]` on the way to
-`A[3]`; it computes one address and reads it.
-
-#utpfig([Contiguous storage turns indexing into arithmetic. Because every element is the same size, the address of any element is one multiply-and-add away from the base address --- so reaching `A[3]` costs the same as reaching `A[0]`.], label: <fig:array-memory>)[
+#conceptfig([Base address + index × element size], [The highlighted slot starts 12 bytes after the array’s base.], label: <fig:array-memory>)[
   #canvas({
     for (i, vv) in (12, 25, 18, 30, 22).enumerate() {
       let addr = int(1000 + 4 * i)
@@ -75,15 +42,19 @@ machine never looks at `A[0]`, `A[1]`, or `A[2]` on the way to
   })
 ]
 
-#note[
-  The formula above is an explanatory expansion of the slide statement about base address and element size. The slides themselves do not provide a numeric address formula.
+A zero-based index is an offset in elements. Multiplying by the element size gives the offset in bytes. Direct access takes #cxg[$O(1)$] time because each index uses the same arithmetic.
+
+$ op("address")(A[i]) = op("base")(A) + i times op("sizeof")(A[0]). $
+
+#example[
+  If the base address is 1000 and each integer occupies 4 bytes, then the address of `A[3]` is
+
+  $ 1000 + 3(4) = 1012. $
 ]
 
 == One-dimensional vs two-dimensional arrays
 
-A 1D array forms a single indexed sequence. A 2D array stores values in rows and columns and is commonly used for tables, grids, and matrices.
-
-#utpfig([A $3 times 3$ array. The first index selects the row, the second selects the column, so `matrix[1][2]` is row~1, column~2 --- the value~6.], label: <fig:array-2d>)[
+#conceptfig([Choose the row, then the column.], [Row~1, column~2 holds 6.], label: <fig:array-2d>)[
   #canvas({
     for r in range(0, 3) {
       for c in range(0, 3) {
@@ -109,15 +80,7 @@ A 1D array forms a single indexed sequence. A 2D array stores values in rows and
   })
 ]
 
-#note[
-  A 2D array is a convenient #emph[notation]; memory itself is still one flat sequence of
-  bytes. C++ stores the rows one after another, an arrangement called #term[row-major order]
-  (#figref(<fig:row-major>)). This is why `matrix[r][c]` can still be resolved with
-  arithmetic, and why walking a matrix row by row is friendlier to the cache than walking it
-  column by column.
-]
-
-#utpfig([Row-major order: the rows of a two-dimensional array are laid end to end in linear memory. The element `matrix[r][c]` sits at flat offset $r times 3+c$, which is how two indices collapse back into one address.], label: <fig:row-major>)[
+#conceptfig([C++ stores matrix rows end to end.], [`matrix[r][c]` is at flat offset $r times 3 + c$ in this grid.], label: <fig:row-major>)[
   #canvas({
     for i in range(0, 9) {
       let vv = int(i + 1)
@@ -145,9 +108,10 @@ A 1D array forms a single indexed sequence. A 2D array stores values in rows and
   })
 ]
 
-In C++:
+This layout is #term[row-major order]. Traversing row by row visits consecutive memory slots and is usually friendlier to the cache.
 
 ```cpp
+int matrix[3][3] = {
     {1, 2, 3},
     {4, 5, 6},
     {7, 8, 9}
@@ -155,8 +119,6 @@ In C++:
 
 cout << matrix[1][2];   // 6
 ```
-
-The first index chooses the row; the second chooses the column.
 
 == Processing a 2D array with nested loops
 
@@ -188,12 +150,7 @@ Arrays are especially useful when the number of elements is known and direct ind
 
 == The cost of an insertion
 
-Contiguity is what makes access cheap, and it is also what makes insertion expensive.
-To place a value in the middle of a full-to-the-left array, every element from that
-position onwards must move up one slot to open a gap
-(#figref(<fig:array-insert>)). Deletion is the mirror image: the survivors must close the gap.
-
-#utpfig([Inserting 99 at index 2. Because the elements must stay contiguous, the tail of the array shifts right one position before the new value can be written. Insertion near the front of a large array therefore costs #cxr[$O(n)$] moves, even though #emph[finding] index 2 costs nothing.], label: <fig:array-insert>)[
+#conceptfig([Open a slot by shifting the tail.], [Inserting 99 moves three elements one position to the right.], label: <fig:array-insert>)[
   #canvas({
     node((-0.7, 0), [before], ..utplabel, anchor: "east")
     for (i, vv) in (12, 25, 18, 30, 22).enumerate() {
@@ -224,6 +181,8 @@ position onwards must move up one slot to open a gap
     })
   })
 ]
+
+Indexing takes #cxg[$O(1)$], but inserting near the front takes #cxr[$O(n)$] moves. Deletion shifts the remaining elements left to close the gap.
 
 == Array access vs later pointer-based access
 
@@ -263,8 +222,4 @@ $ C[i][j] = sum _(t=0)^(k-1) A[i][t]B[t][j]. $
 
 #warning[
   Do not confuse an index with the stored value. In the array `[12,25,18,30,22]`, index 3 is the position and 30 is the value at that position.
-]
-
-#questions[
-  For a $4 times 5$ integer matrix, what do the two indexes in `A[2][4]` represent? Why can a raw array element be accessed directly without walking through earlier elements?
 ]

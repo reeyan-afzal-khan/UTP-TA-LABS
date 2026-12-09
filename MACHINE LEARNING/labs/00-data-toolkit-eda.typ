@@ -7,15 +7,14 @@
 #labproject[Meet a table, examine it, and write down what the model must be told][
   #strong[Read first.] Chapter~#ref(<ch:pydata>) and Chapter~#ref(<ch:eda>). Chapter~@ch:toolkit sets up your tools. Part~E fits a logistic regression before its chapter: treat it as a black box for now, since the point here is what you learn about a table before any model sees it. \
 
-  #strong[Goal.] Use NumPy, pandas and Matplotlib to take a table's first measurements, catch the values that cannot be true, study each column alone and against the target, compare columns with each other, and turn the findings into a first model that is scored honestly. \
+  #strong[Goal.] Use NumPy, pandas and Matplotlib to flag implausible values and explore columns alone, against the target, and in pairs. Use the findings to build and validate a first model. \
 
-  #strong[Scenario.] A clinic hands you a table of 918 patients and asks whether routine measurements could flag heart disease. The table has no blank cells and looks ready to use. It is not, and nothing in the file says so: you have to find out by looking. \
+  #strong[Scenario.] A clinic wants to flag heart disease from routine measurements in 918 patient records. Every cell is filled, so test whether the values make sense. \
 
   #strong[Data.] In `all_datasets/supervised/heart_disease/`: `heart_disease.csv`, 918 patients examined at five hospitals, with eleven clinical measurements and a diagnosis. The `README.md` beside it is its data card. \
 
-  #strong[Notebook.] `all_experiments/lab00_data_toolkit_eda/lab00_data_toolkit_eda_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab00_data_toolkit_eda/lab00_data_toolkit_eda_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, the `results/lab00/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -37,7 +36,7 @@
   [Finish],
   [Save the evidence; then examine women and men separately yourself],
   [18--20],
-  [After],
+  [Practice],
   [Exercises, answers, troubleshooting tips and the checklist],
   [---],
 )
@@ -57,7 +56,7 @@
 
 #labroutine
 
-#strong[How each answer is laid out.] Under every question you will find the code of that cell, then #strong[Read the code], which explains its lines in the order they run, then the #strong[Reference output], and last #strong[What it means]. Type the code yourself the first time; reading it is not the same as writing it.
+#strong[How each answer is laid out.] Type the code yourself on the first pass. Then read the line-by-line notes, compare the reference output, and interpret the result.
 
 #exercises[
   #strong[Warm-up on paper.] Do these before opening the notebook; the code will check you.
@@ -243,13 +242,7 @@
   #strong[What it means.] The left chart has a bar of 172 patients standing alone at 0, far from everyone else. The right chart is the same column without them: one hump with a tail to the right. The table now has 173 blank cells, 1 in `RestingBP` and 172 in `Cholesterol`, and still has 918 rows. From here on pandas leaves the blanks out of every mean and histogram, and the pipeline of Part~E decides how to fill them.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 918 patients and 12 columns: five numbers, six categories and the target. 55.3% have heart disease.
-    - The table had no blank cells, yet 173 values were missing: 172 cholesterol readings and 1 blood pressure were stored as 0.
-    - You can say why this repair may run before the split, and why no row was dropped.
-  ]
-]
+#labnext[you can identify both zero-as-missing fields and explain why the fixed repair preserves all 918 rows.]
 
 #labpartopen([Part~B], [One column at a time], [Questions~6--9 • Data: the 734 training patients], [Set the test patients aside, then describe each column of the training patients: its shape, its five numbers, its extremes and its counts.])
 
@@ -381,14 +374,7 @@
   #strong[What it means.] No category is spelled two ways. Men are 579 of the 734 patients, 79%. Chest pain is `ASY`, no pain, for 403 patients, more than half. The smallest group anywhere is typical angina, `TA`, with 40 patients, 5.4% of the table, and `Down` in `ST_Slope` has 47. Remember those two groups at Question~11.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 734 training patients and 184 test patients, both with about 55% heart disease.
-    - Marking the zeros as missing moved the mean cholesterol from 203.2 to 246.6 and its skew from −0.64 to 1.24.
-    - The cholesterol fences are 109.5 and 377.5, and 20 readings lie outside them. You can say why they stay in the table.
-    - The smallest category, typical angina, has 40 patients.
-  ]
-]
+#labnext[the test rows are set aside and you can explain why the readings outside the cholesterol fences remain in the table.]
 
 #labpartopen([Part~C], [Each column against the target], [Questions~10--12 • Data: the 734 training patients], [Find out which columns, and which gaps, change what you expect of the answer, and how far each finding can be trusted.])
 
@@ -495,14 +481,7 @@
   #strong[What it means.] Of the 129 training patients with no cholesterol reading, 116 have heart disease: 89.9%, against 47.9% of the 605 who were measured. The gap is not random. The table joins five hospitals, and the zeros come from the ones that did not record cholesterol and whose patients were sicker. A model should be told that the value was missing, which Question~16 does with a flag column.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Heart rate, age and `Oldpeak` differ between the two groups, while blood pressure and cholesterol hardly do.
-    - An `Up` ST slope goes with a disease rate of 17.9%, and a `Flat` one with 83.2%.
-    - The rate for typical angina, 45.0% on 40 patients, could be off by 15 points either way.
-    - 89.9% of the patients with no cholesterol reading have heart disease, against 47.9% of the rest.
-  ]
-]
+#labnext[each heart-disease rate has its count and you can explain why typical angina, with 40 patients, has a wide interval.]
 
 #labpartopen([Part~D], [Columns against each other], [Questions~13--14 • Data: the 734 training patients], [Measure how the number columns move together, and see how the zeros of Part~A would have invented a relationship.])
 
@@ -571,13 +550,7 @@
   #strong[What it means.] The cloud of the scatter plot slopes downwards: older patients reach lower heart rates, a correlation of −0.40. The orange dots, the patients with heart disease, sit lower and further right. In the second chart the two boxes are furthest apart for `MaxHR` and `Oldpeak` and nearly level for blood pressure and cholesterol, which is the table of Question~10 as a picture.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The correlation of cholesterol with heart disease is −0.24 with the zeros left in and +0.08 with the zeros marked as missing.
-    - No pair of columns is correlated beyond ±0.41, so no column repeats another.
-    - `melt` turned 734 rows and 5 columns into 3,670 rows.
-  ]
-]
+#labnext[you can reproduce the cholesterol correlation with both treatments of the zeros and explain the sign change.]
 
 #labpartopen([Part~E], [From findings to a first model], [Questions~15--17 • Data: the training patients, then the 184 test patients], [Set the bar with two baselines, build a pipeline that carries out the decisions of Parts A to D, and open the test set once.])
 
@@ -666,18 +639,12 @@
   #strong[What it means.] The model is right for 165 of the 184 test patients, 89.7%, with a ROC AUC of 0.932. It raises 11 false alarms among the 82 healthy patients and misses 8 of the 102 who have the disease. By sex it scores 89.0% on 146 men and 92.1% on 38 women. Do not read much into that gap. Thirty-eight patients is a small group, and only 15.8% of the women in the test set have the disease, so always answering #emph[no disease] would already score 84.2% on them. A result for a small group needs its count and its own baseline beside it.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The bar to beat: 55.3% for always answering disease, and 82.7% for one rule on the ST slope.
-    - The three pipelines score 0.853, 0.847 and 0.857, but only the last gives cholesterol a believable weight.
-    - On the sealed test set: accuracy 0.897, ROC AUC 0.932, 11 false alarms and 8 misses.
-  ]
-]
+#labnext[you have compared all three pipelines on the same folds and evaluated the chosen one once on the sealed test set.]
 
 #labpartopen([Finish], [Save the evidence, then try it yourself], [Questions~18--20], [Write the results folder and the exploration log, then extend the examination yourself before reading one worked solution.])
 
 #labquestion(18)[Save the evidence][
-  Write the tables to the results folder, together with the exploration log: each thing you saw, and what the pipeline does about it. These files are regenerated on every run, so do not edit them by hand.
+  Write the tables to the results folder, together with the exploration log: each thing you saw, and what the pipeline does about it. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -751,7 +718,7 @@
   #strong[What it means.] Women have a much lower disease rate than men, 28.4% against 62.5%, and the order of the chest pain types is the same for both: no chest pain is the worst sign. But the women's table rests on small groups. Nine women have typical angina and one of them has the disease, so the 11.1% printed there means almost nothing. The new column carries real signal, a disease rate of 69.9% with a drop against 36.1% without, yet the cross-validated accuracy only moves from 0.857 to 0.858. The model already had `Oldpeak` itself and the ST slope, which say much the same thing. A feature can be informative and still add nothing, which is why the test is always the model's validation score.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklist], [Extend the lab with the exercises, compare with the answers, and check your work against the checklist before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -782,17 +749,4 @@
   / `Input X contains NaN` in Question~16: The model was fitted outside the pipeline. The imputer inside `make_model` is what fills the blanks, so always fit the whole pipeline.
   / The charts do not appear: In a plain script, `plt.show()` opens one window at a time and waits for you to close it. Every chart is also saved in `results/lab00/`.
   / Your accuracies differ in the third decimal: A different scikit-learn version can do that. The counts, rates and correlations of Parts~A to~D should match exactly.
-]
-
-#labchecklists[
-  #checklist[
-    - You read the data card, and you can say what a 0 means in `RestingBP` and in `Cholesterol`.
-    - The 173 impossible zeros are marked as missing by a fixed rule before the split, and no row was dropped.
-    - The test set was sealed in Question~6 and opened once, in Question~17.
-    - For cholesterol you can state $Q_1$, the median, $Q_3$ and both fences, and say why the 20 readings outside them stay.
-    - Every rate you report has its count beside it, and you can say how far the rate for typical angina could be off.
-    - You can explain why the correlation of cholesterol with heart disease changes sign when the zeros are marked as missing.
-    - The three pipelines are compared on the same five folds, and you can say why the one with the flag is preferred although its score is the same.
-    - `results/lab00/` holds the eight figures and eight tables listed in Question~18, including `exploration_log.csv`.
-  ]
 ]

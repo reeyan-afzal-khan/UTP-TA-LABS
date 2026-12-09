@@ -3,7 +3,7 @@
 
 = How Supervised Learning Works <ch:supervised>
 
-#chapterguide[Stages 1 and 2: prepared data, basic statistics, vectors, and distance measures.][frame a problem as regression or classification; write the objective a model minimizes; compute and compare losses by hand; tell parametric from non-parametric models; and set a baseline every model must beat.]
+#chapterguide[Prepared data, basic statistics, and vectors from Stages 1–2.][Frame a supervised task and set a baseline.]
 
 An apprentice learns by checking finished work against an answer key: try a problem, see the right answer, adjust, repeat. Supervised learning is that loop, with a table as the stack of finished work. The study log has the answers in a column, so a model can guess a mark, compare it with the real one, and improve. This chapter settles what “compare” means. The chapters after it are different ways to guess.
 
@@ -217,12 +217,4 @@ The next six model chapters apply the workflow of the next two chapters, organiz
   - Squaring is a decision to punish one large miss far more than several small ones. Cross-entropy punishes confident mistakes without limit.
   - Parametric models keep a fixed form; non-parametric models grow with the data.
   - A baseline tells you what a model’s score actually means. Always compute one on the same split.
-]
-
-#questions[
-  + How does a regression label differ from a classification label, and what does that change about the kind of prediction produced?
-  + For true marks $50,60,70$ and guesses $55,60,65$, what are the average error, the MAE and the MSE? What does the average error hide?
-  + Why can the loss used for fitting differ from the metric used to report practical performance?
-  + A churn model reports 92% accuracy, and 92% of customers do not churn. What should you conclude?
-  + What does a learned model have to demonstrate beyond beating its own training loss?
 ]

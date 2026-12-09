@@ -7,7 +7,7 @@
 
 = Distributions and Hypothesis Tests <ch:inference>
 
-#chapterguide[#chapref(<ch:foundations>): mean, standard deviation, standard error and the normal curve. #chapref(<ch:eda>): the heart table and the differences found in it.][say what a p-value is and is not; test a difference by shuffling labels, with no formula; name the two ways a test can be wrong; explain why averages are bell-shaped; run a t-test, a chi-square test and an ANOVA by hand; recognise the common distributions; and avoid the three classic ways a p-value misleads.]
+#chapterguide[#chapsref(<ch:foundations>, <ch:eda>).][Use distributions and tests to judge how surprising a result is.]
 
 #chapref(<ch:eda>) ended with a list of differences. Patients with heart disease reached a top heart rate 21 beats lower than the others. Their cholesterol was 10 mg/dl higher. Men had the disease more than twice as often as women. Each of those numbers came from 734 patients who happened to be in the table. A different 734 would have given different numbers. So before building on a difference, ask the question this chapter is about: #emph[could it be luck?]
 
@@ -343,14 +343,4 @@ The simplest defence is the #term[Bonferroni correction]: when you run $m$ tests
 
 #exercises[
   In `demo_exploration.py`, call `shuffle_test` on `Age` and on `Oldpeak` against the diagnosis, and compare the p-values with `scipy.stats.ttest_ind`. Then cut the training patients down to a random 60 with `train.sample(60, random_state=1)` and repeat the test on cholesterol. What happens to the p-value, and what does that say about the sentence "we found no significant difference"?
-]
-
-#questions[
-  + A coin gives 9 heads in 10 flips. In a fair-coin world, 9 or 10 heads have probability $11\/1024$. What is the two-sided p-value, and what would you conclude at $alpha = 0.05$?
-  + In the shuffle test for resting blood pressure, 61 of 10,000 shuffles gave a gap at least as large as the real one. State the p-value, and say in one sentence what it does and does not tell you.
-  + A study of 30 patients reports "no significant difference" between two treatments. Give two different states of the world that would produce that sentence.
-  + Single lead times have a standard deviation of 106.9 days. What spread do you expect for the mean lead time of 400 randomly chosen bookings?
-  + In the chi-square example, why is the expected number of women with heart disease $155 times 406 \/ 734$? Compute it.
-  + On a table of two million rows, a feature has a p-value of $10^(-40)$ against the target and a gap of 0.01 standard deviations between the classes. Would you expect it to improve a model much? Why?
-  + You test 200 candidate features at $alpha = 0.05$, and 14 come out significant. Roughly how many would you expect if none of them mattered? What would you do before trusting the 14?
 ]

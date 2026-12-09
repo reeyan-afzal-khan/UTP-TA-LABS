@@ -12,15 +12,13 @@
 
   #strong[Data.] `all_datasets/lab01-03_airports.csv` and `lab01-03_routes.csv`. \
 
-  #strong[Notebook.] `all_experiments/lab01_search_foundations_worked.ipynb`; Labs 1--3 share `all_experiments/utils/`. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab01/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab01_search_foundations_worked.ipynb`; Labs 1--3 share `all_experiments/utils/`.
 ]
 
 #labsetup[
   + Activate your course environment (Chapter~@ch:toolkit) and confirm that both data files are in `all_datasets/`.
   + Warm up on the robot’s maze, which needs no data. From the course folder, run the command below. Its last line must read `Every number above matches the book.`
-  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells]. Everything runs in a few seconds.
+  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells].
 
   ```terminal
   python all_experiments/demo_robot_maze.py
@@ -39,7 +37,9 @@
   #strong[Warm-up on paper.] Before touching the airline data, trace BFS and UCS by hand on the seven-node graph of #figref(<fig:ucs-vs-bfs>), writing out the frontier after each expansion. You will check your trace with code at the end of this sheet.
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory, so that relative paths resolve.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab01_search_foundations_worked.py", first: 1, last: 7, lang: "python")
 
@@ -65,6 +65,8 @@
 
   #strong[What it means.] Of 10,668 airport rows, 6,464 have a usable code and coordinates; of 67,663 route rows, 37,337 unique directed routes connect two usable airports. Every algorithm below runs on this same graph, so their results can be compared.
 ]
+
+#labnext[The cleaned graph has 6,464 usable airports and 37,337 unique directed routes.]
 
 #labquestion(2)[Define the edge cost][
   BFS and DFS count every route as one step. UCS needs a number: the great-circle (Haversine) distance in kilometres between the two airports. Show the first five routes out of KUL with their distances, and the straight-line distance from KUL to KEF.
@@ -132,6 +134,8 @@
   #strong[What it means.] All nine paths use real routes and their costs equal the sum of their edge distances, so the metrics table can be trusted. The loader already removed unusable endpoints, yet verification still checks the returned edges: a bug in the search would show up here.
 ]
 
+#labnext[All nine paths follow real routes, and each reported distance equals the sum of its leg distances.]
+
 #labquestion(5)[Compare the objectives][
   Show hops and distance side by side for the three algorithms. Then run DFS again with every neighbour list reversed, to show that its answer depends on neighbour order.
 ]
@@ -150,8 +154,10 @@
   #strong[What it means.] BFS minimises the number of legs, so a two-leg route through a distant hub (KUL $arrow.r$ AMS $arrow.r$ KEF) wins even though UCS finds a four-leg route that is over 800~km shorter. Fewest legs and fewest kilometres are different objectives. DFS changes its answer as soon as the neighbour order changes, because it commits to the first branch it sees; it guarantees neither objective.
 ]
 
-#labquestion(6)[Save the evidence][
-  Plot the three KUL $arrow.r$ KEF routes and save the figure next to `metrics.csv`.
+#labquestion(6)[Save and interpret the results][
+  Save the plot as `results/lab01/route_comparison.png` beside `metrics.csv`. In the notebook, identify which method minimises hops and which reaches KEF in 11,461~km. Explain why reversing neighbours changes DFS and which effort measure is comparable across machines.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab01/` files.
 ]
 
 #labanswer[
@@ -194,18 +200,4 @@
   / `ModuleNotFoundError: utils`: Jupyter was not started from `all_experiments/`. Restart it from there, or run the script from the course folder.
   / `FileNotFoundError`: A data file is missing or misnamed. Match Chapter~@ch:toolkit’s names, capitals too.
   / Different counts from the reference: Use the supplied data files and an unedited `utils/core.py`. Runtimes vary by machine; hops, kilometres and expansions should not.
-]
-
-#checklist[
-  - The cleaned graph has 6,464 usable airports and 37,337 unique directed routes.
-  - Every BFS, DFS and UCS path uses real routes, and its cost is the sum of its legs.
-  - BFS returns the fewest hops and UCS the shortest distance on every query; UCS finds the 11,461~km KUL$arrow.r$KEF route.
-  - Reversing the neighbour order changes the DFS route, and you can explain why.
-  - `results/lab01/` holds `metrics.csv` and `route_comparison.png`.
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, including the cells you added for the exercises, and the generated `results/lab01/` folder.
-  - Add a short conclusion: which method minimises hops, which minimises distance, why DFS changes with neighbour order, and which effort measure is comparable across computers.
 ]

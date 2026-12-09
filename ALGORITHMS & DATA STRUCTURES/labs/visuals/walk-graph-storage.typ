@@ -9,14 +9,17 @@
       node((2, -1), [D], name: "D", font: font("small"), ..utpnode)
       node((4, 0), [E], name: "E", font: font("small"), ..utpnode)
       for (u, w) in (("A", "B"), ("A", "C"), ("A", "D"), ("B", "D"), ("B", "E"), ("C", "D"), ("D", "E")) {
-        connect(u, w, ..utpedge)
+        connect(u, w, ..utpedge, draw: muted)
       }
-      for (r, (vertex, neighbours)) in (("A", "B,C,D"), ("B", "A,D,E"), ("C", "A,D"), ("D", "A,B,C,E"), ("E", "B,D")).enumerate() {
-        node((5.3, 1.5 - 0.9 * r), [#vertex], name: "x" + str(r), font: font("small"), ..utptag)
-        node((7.5, 1.5 - 0.9 * r), [#neighbours], name: "y" + str(r), font: font("small"), ..utpcell, min-width: 3.2)
+      node((8.45, 2.55), [Adjacency list], font: font("small", weight: "bold", fill: navy))
+      for (r, (vertex, neighbours)) in (("A", "B, C, D"), ("B", "A, D, E"), ("C", "A, D"), ("D", "A, B, C, E"), ("E", "B, D")).enumerate() {
+        let y = 1.75 - 0.91 * r
+        node((6.05, y), [#vertex], name: "x" + str(r), ..utpnode, min-size: 0.62)
+        node((8.45, y), [#neighbours], name: "y" + str(r), ..utpbox, min-width: 3.2, min-height: 0.66, inner-sep: 2pt)
         connect("x" + str(r), "y" + str(r), ..utparrow)
       }
-      node((1.8, -1.7), [Seven edges; fourteen neighbour entries.], font: font("small"), ..utplabel, anchor: "north")
+      node((1.8, -1.78), [7 graph edges], font: font("footnote", fill: muted), anchor: "north")
+      node((8.45, -2.35), [14 neighbour entries], font: font("footnote", fill: muted), anchor: "north")
     })
   ]
 ]

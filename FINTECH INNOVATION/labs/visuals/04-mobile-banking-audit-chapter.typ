@@ -3,16 +3,16 @@
 #labvisual[Recall the chapter model][
   #labgraphic[
     #canvas({
-      let b = (draw: blue, fill: pale-blue, rounded: 2mm, text-width: 2.6, min-height: 1.1, align: center, font: font("script", weight: "bold", fill: navy))
-      let arr = (line-width: widths.thick, draw: teal, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
-      node((-4.5, 0), [Reactive \
+      let b = (draw: blue, fill: pale-blue, rounded: 2mm, text-width: 2.65,
+        min-height: 1.65, align: center, inner-sep: 2mm, font: font("small", fill: navy))
+      node((0, 0), [*Reactive* \
     “show my balance”], name: "a", ..b)
-      node((-1.5, 0), [Contextual \
+      node(right-of("a", 0.66), [*Contextual* \
     “show my spending”], name: "b", ..b)
-      node((1.5, 0), [Predictive \
+      node(right-of("b", 0.66), [*Predictive* \
     “warn me early”], name: "c", ..b)
-      node((4.5, 0), [Assistive \
-    “help me act”], name: "d", ..b)
+      node(right-of("c", 0.66), [*Assistive* \
+    “help me act”], name: "d", ..b, draw: teal, fill: pale-teal)
       connect("a", "b", ..arr)
       connect("b", "c", ..arr)
       connect("c", "d", ..arr)

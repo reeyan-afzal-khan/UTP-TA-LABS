@@ -3,6 +3,8 @@
 /tools/data/
 /tools/*/runtime/
 /tools/*/data/
+/setup_lab/*/runtime/
+/setup_lab/*/data/
 
 # =========================
 # macOS

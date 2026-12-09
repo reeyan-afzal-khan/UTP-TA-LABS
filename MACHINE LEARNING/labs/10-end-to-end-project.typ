@@ -7,15 +7,14 @@
 #labproject[Take one model from the question to a watched service][
   #strong[Read first.] Chapter~#ref(<ch:project>) and Chapter~#ref(<ch:serving>). The lab uses the pipelines, metrics and validation of Labs~1 to~3, and the hotel bookings that Labs~1 and~2 explored. \
 
-  #strong[Goal.] Work through a whole project on real data: check it against a contract, validate the way the model will be used, keep an experiment log, choose a model by a rule fixed in advance, open the test quarter once, ship the model with one command, tests, a web service and a page for people, and watch it through five months of new bookings. \
+  #strong[Goal.] Check a data contract, validate for real use, log experiments, choose by a fixed rule, and open the test quarter once. Ship with one command, tests, a web service, and a user page. Monitor five months of new bookings. \
 
-  #strong[Scenario.] A hotel group's revenue manager asks, on the first day of each month, how many of the month's bookings will be cancelled, and which ones are worth a call to reconfirm. The model already exists as a project folder. Your job is to understand every decision in it, run it as its users would, and find out how it fares once the world moves on. \
+  #strong[Scenario.] At the start of each month a hotel manager needs a cancellation forecast and a list of guests to call. Run the supplied project as its users would and assess later performance. \
 
   #strong[Data.] In `all_datasets/supervised/hotel_bookings/`: `hotel_bookings.zip`, 119,390 bookings at a city hotel and a resort hotel, arriving from July 2015 to August 2017. The `README.md` beside it is its data card. \
 
-  #strong[Notebook and project.] `all_experiments/lab10_end_to_end_project/lab10_end_to_end_project_worked.ipynb`, with a README beside it. The folder `booking_project/` next to it holds the project of Chapters~32 and~33: `bookings.py`, `train.py`, `serve.py`, `app.py`, `monitor.py`, `test_project.py`, `requirements.txt` and a `Dockerfile`. \
+  #strong[Notebook and project.] `all_experiments/lab10_end_to_end_project/lab10_end_to_end_project_worked.ipynb`, with a README beside it. The folder `booking_project/` next to it holds the project of Chapters~32 and~33: `bookings.py`, `train.py`, `serve.py`, `app.py`, `monitor.py`, `test_project.py`, `requirements.txt` and a `Dockerfile`.
 
-  #strong[Hand in.] The executed notebook, the `results/lab10/` folder, the saved model with its card, and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -37,7 +36,7 @@
   [Finish],
   [Save the evidence; then correct the monthly forecast yourself],
   [22--24],
-  [After],
+  [Practice],
   [Exercises, answers, troubleshooting tips and the checklist],
   [---],
 )
@@ -58,7 +57,7 @@
 
 #labroutine
 
-#strong[How each answer is laid out.] Under every question you will find the code of that cell, then #strong[Read the code], which explains its lines in the order they run, then the #strong[Reference output], and last #strong[What it means]. Type the code yourself the first time; reading it is not the same as writing it.
+#strong[How each answer is laid out.] Type the code yourself on the first pass. Then read the line-by-line notes, compare the reference output, and interpret the result.
 
 #exercises[
   #strong[Warm-up on paper.] Do these before opening the notebook; the lab and its chapters use each of them.
@@ -222,14 +221,7 @@
   #strong[What it means.] `reservation_status` is the outcome written a second time: every `Canceled` and `No-Show` booking is a cancellation, and no `Check-Out` booking is. A model given that column would be perfect and useless, because on the first day of the month the status is not yet written. The room is subtler. Bookings whose room was changed were cancelled only 5.4% of the time, against 41.6% for the rest, because rooms are changed at the front desk when the guest arrives. A changed room says that the guest came; it cannot say whether they will. None of the five columns written too late is among the 26 features.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 119,390 bookings; the share cancelled moves with the season and was higher in 2017.
-    - Five contract findings, each with a decision, and 180 bookings with no guests to ask the hotel about.
-    - A lead time in hours breaks the contract for 78,666 bookings, and would break nothing else.
-    - The five columns written too late are not among the 26 features.
-  ]
-]
+#labnext[all five contract findings have a written decision and none of the five late fields are used as features.]
 
 #labpartopen([Part~B], [Validate the way the model will be used], [Questions~6--9 • Data: hotel bookings], [Cut the project's three periods, compare random folds with folds that respect time, find out why they disagree, and set two baselines on the honest folds.])
 
@@ -339,14 +331,7 @@
   #strong[What it means.] The one-line rule ranks the bookings with an AUC between 0.619 and 0.708. The lookup table does better, 0.689 to 0.765, and stays well below the models (0.856 in Question~7). Now look at the counts: the table expected 3,345 cancellations where 3,371 happened, and 5,951 where 6,072 happened. On average its count is 5.3% short, and in Question~10 the shipped logistic regression is 11.5% short. The model ranks much better and counts worse than a table of group rates. That is a reason to keep reporting both measures, and a hint for the Try-it at the end.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 78,703, 12,828 and 27,859 bookings in the three periods.
-    - Random folds 0.891 and 0.934; forward folds 0.856 and 0.855.
-    - 26,928 repeated bookings, the largest block 180; without repeats the forest's random-fold AUC is 0.853.
-    - The lookup table ranks worse than the model and counts better: 5.3% short.
-  ]
-]
+#labnext[you can explain the random-fold score using the repeated bookings and compare it with forward validation.]
 
 #labpartopen([Part~C], [The experiment log, the choice and the test], [Questions~10--13 • Data: hotel bookings], [Record every idea in a log, choose between the finalists by a rule fixed in advance, open the test quarter once, find where the model's skill lies, and write its card.])
 
@@ -470,14 +455,7 @@
   #strong[What it means.] From a predicted 18% upwards the groups sit close to the diagonal. Below that the model is too optimistic: its three safest tenths are predicted to cancel 0.4%, 3.9% and 7.9% of the time and did so 1.8%, 7.6% and 12.9% of the time. That is where most of the shortfall in the count comes from. The card records it, with the other two limits, beside the facts that `train` collected: the version, the training period and the gate AUC of 0.8549.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The travel agent added 0.017 to the logistic regression. The columns written too late lift the first set from 0.8419 to 0.8841, and are not allowed.
-    - The rule chose the logistic regression: a gap of 0.0020 against a spread of 0.0157.
-    - Test quarter: AUC 0.855, 4,079 cancellations expected against 4,281; 0.793 without a deposit.
-    - The safest tenths cancel more often than predicted.
-  ]
-]
+#labnext[the champion follows the documented rule, the experiment log includes all ten runs (including the two disallowed runs), and the test quarter was evaluated once.]
 
 #labpartopen([Part~D], [Ship it], [Questions~14--17 • Data: hotel bookings], [Run the project as someone else would: train with one command, run the tests, send requests to the web service, and use the page made for the front desk.])
 
@@ -606,14 +584,7 @@
   #strong[What it means.] The page opens at 46%. A non-refundable deposit raises that to 99%, and switching back restores 46%, so the page computes from its fields and keeps no hidden state. The Groups segment raises the chance to 71%. The lead time is the interesting field: with everything else as at the start, the chance climbs from 11% for a booking made on the day to 49% for one made 120 days ahead, and then falls, to 42% at a year and 29% at 600 days. Lab~1 found the share cancelled rising all the way to a year. Both can be true, because bookings made far ahead are often groups with non-refundable deposits, which the model accounts for separately. But the shape comes from two columns, the lead time and its logarithm, whose weights pull in opposite directions, and a shape like this deserves a check before customers meet it. A page made for people is often the quickest way to find one.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - One command trains, checks, gates and logs: gate AUC 0.8549, return code 0.
-    - Seven tests pass.
-    - The service answers a good booking (6.1%), refuses a broken one with its reason, and logs only answers.
-    - The page shows 46% at the start and 99% with a non-refundable deposit; over the lead time it rises to 49% and falls to 29%.
-  ]
-]
+#labnext[`train.py` returns 0, all seven tests pass, and you have exercised the service with valid and broken requests and read the log.]
 
 #labpartopen([Part~E], [Watch it], [Questions~18--21 • Data: hotel bookings, April to August 2017], [Follow the frozen champion through five months of new bookings, read its drift alarms against the right reference, measure the call list that the hotel actually uses, and compare retraining with doing nothing.])
 
@@ -753,19 +724,12 @@
   #strong[What it means.] Every retrained model passed its gate, with AUCs from 0.8393 to 0.8603, all above the 0.80 floor. Retraining raised the AUC in every month, most in July (0.797 against 0.779), and the forecast for the five months rose from 10,526 to 10,876 cancellations, against 11,464 that happened: 350 of the 938 missing cancellations recovered.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The July and August alarms vanish against the same months of 2016.
-    - Without a deposit, 35.3% were cancelled in July 2017 against 28.5% a year earlier.
-    - Calls: the champion reached 1,172 future cancellations, the challenger 1,153, calls at random 517.
-    - Retraining: 10,876 cancellations expected against 11,464, up from 10,526.
-  ]
-]
+#labnext[you can interpret the July drift alarms against the outcomes and justify a model for the call list with the measured results.]
 
 #labpartopen([Finish], [Save the evidence, then try it yourself], [Questions~22--24], [Write the results folder, then correct the monthly count yourself before reading one worked solution.])
 
 #labquestion(22)[Save the evidence][
-  Write the tables behind this lab's findings to the results folder. The experiment log, the model card, the run log and the prediction log were written earlier. These files are regenerated on every run, so do not edit them by hand, with one exception: `runs.csv` keeps one line for every run, which is its purpose.
+  Write the tables behind this lab's findings to the results folder. The experiment log, the model card, the run log and the prediction log were written earlier. These files are regenerated on every run, so do not edit them by hand, with one exception: `runs.csv` keeps one line for every run, which is its purpose. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -823,7 +787,7 @@
   #strong[What it means.] The correction uses only what is known on the first day of each month, and it works. Over the five months the corrected forecast is short by 3.0%, against 8.2% for the model alone and 5.1% for monthly retraining in Question~21, and it is better in four months of five. April is the exception: March's ratio was below one, 0.986, so the correction pushed April the wrong way. A correction like this is a second, very small model on top of the first, and it needs the same care. It is fitted on a single month, so it is noisy, and it should be checked on new months before it is trusted.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklist], [Extend the lab with the exercises, compare with the answers, and check your work against the checklist before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -857,19 +821,4 @@
   / `docker: command not found`: The `Dockerfile` needs Docker, a separate install. Nothing in the lab depends on it.
   / Questions~10 and~21 take a while: Each fits about twenty models. Allow up to a minute for each on a laptop.
   / Your numbers differ in the third decimal: A different version of scikit-learn can do that. The counts of bookings, repeats and contract findings should match exactly.
-]
-
-#labchecklists[
-  #checklist[
-    - The contract check of the raw file gives five findings, each with a written decision, and you can say what the damaged export would have done without the check.
-    - The five columns written too late are not among the 26 features, and you can explain why a changed room predicts cancellation so well.
-    - You can explain why random folds rated the forest 0.934 and the forward folds 0.855, using the block of 180 identical bookings.
-    - `results/lab10/experiment_log.csv` holds ten rows, including the two that are not allowed.
-    - The champion was chosen by the rule before the test quarter was opened, and the test quarter was opened once.
-    - `train.py` ran with return code 0, and the seven tests pass.
-    - You sent the service a good request and a broken one, and read the prediction log.
-    - You can say why the July alarms do not mean that the inputs broke, and what the outcomes showed instead.
-    - You can say which model you would use for the call list, and why, with the numbers.
-    - `results/lab10/` holds the thirteen files listed in Question~22, and `models/` holds `booking_cancellation.joblib` with its card.
-  ]
 ]

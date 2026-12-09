@@ -63,7 +63,14 @@ def start_pytorch(seed=42):
     """
     try:
         import torch
-    except ModuleNotFoundError:
+    except ModuleNotFoundError as error:
+        if error.name != "torch":
+            raise
+        if sys.platform == "darwin" and platform.machine() != "arm64":
+            raise RuntimeError(
+                "Current PyTorch wheels for macOS require native Apple Silicon Python. "
+                "Use a Linux VM or a course-provided Linux runtime for this lab on an Intel Mac."
+            ) from error
         print("PyTorch is not installed for", sys.executable, "- installing the CPU build once ...")
         pip = [sys.executable, "-m", "pip", "install", "torch"]
         if subprocess.run(pip + ["--index-url", "https://download.pytorch.org/whl/cpu"]).returncode != 0:

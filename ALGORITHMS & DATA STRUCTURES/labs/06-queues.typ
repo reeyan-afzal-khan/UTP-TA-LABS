@@ -4,18 +4,17 @@
 #labsection(6, label: <sec:lab06>)[Linear, linked, circular, and priority queues]
 
 #labproject[Implement queues and demonstrate wrap-around][
-  #note[
-    #strong[Official Lab Manual --- Lab VI.] Linear, linked, circular, and priority queues.
-  ]
+  #strong[Official Lab Manual --- Lab VI.] Linear, linked, circular, and priority queues.
 
   #strong[Goal.] Preserve FIFO order across array wrap-around.
 
-  #strong[Recall first.] Review the #link(<ch:queues>)[Queues] chapter.
+  #strong[Read first.] #link(<ch:queues>)[Queues].
 
-  #strong[Complete source files.] Each program below is a separate C++17 file.
-  Copy its code blocks in printed order, including headers, definitions, helpers, and `main()`.
-  The line ranges refer to the supplied file; continued blocks preserve its braces and scope.
-  Save each one in your `Lab06` folder and build it on its own with #strong[Ctrl+Shift+B] (#secref(<sec:build-run>)); the supplied copies are in `all_experiments/Lab06`.
+  #labstep[Build each C++17 program]
+
+  Copy the blocks in line order to reconstruct the complete file, from headers to `main()`.
+  Save it in `Lab06` and build it individually with #strong[Ctrl+Shift+B] (#secref(<sec:build-run>)).
+  Compare with the supplied file in `all_experiments/Lab06`.
 
   #include "programs/linear_queue.typ"
 
@@ -24,8 +23,13 @@
   #include "programs/circular_queue.typ"
 
   #include "programs/priority_queue.typ"
+
+  #labnext[Your program builds and matches the reference output.]
 ]
 
-#element-head([Share a processor in turns])
+#labstep[Share a processor in turns]
 
-An operating system shares one processor among waiting jobs with a circular queue, a policy called round robin. Each job runs for at most 2 time units, and a job that is not finished goes to the back of the queue. Simulate three jobs with your circular queue: A needs 5 units, B needs 2 and C needs 4, and all three arrive at time 0 in that order. Store each job as its name and its remaining time, and print a line each time a job runs. B must finish at time 4, C at 10 and A at 11. Which of the four queues in this lab would serve worst here, and what would go wrong?
++ Simulate round-robin processor scheduling with a circular queue. At time 0, enqueue A, B, and C in that order with `5`, `2`, and `4` units of work.
++ Store each job’s name and remaining time. Run each job for up to `2` units, print its turn, and requeue it if it has work left.
+
+B finishes at time `4`, C at `10`, and A at `11`. Identify which of the lab’s four queues works worst here and explain what would go wrong.

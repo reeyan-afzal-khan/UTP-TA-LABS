@@ -3,7 +3,7 @@
 
 = Cryptocurrencies and Bitcoin <ch:cryptocurrencies>
 
-#chapterguide[Chapter~@ch:blockchain explained the shared ledger, hashes, signatures, blocks, nodes, and proof-of-work context. Week 9 applies those mechanisms to a digital monetary system.][distinguish digital currency from cryptocurrency, explain Bitcoin wallets and double spending, describe mining and forks, evaluate Bitcoin against the three functions of money, and analyze major benefits, risks, and macroeconomic concerns.]
+#chapterguide[Review hashes, signatures, and ledgers in Chapter~@ch:blockchain.][Trace a Bitcoin payment and assess cryptocurrency against the functions of money.]
 
 A cryptocurrency is one application of distributed-ledger ideas. The Week 9 lecture uses Bitcoin as the main example because it combines public-key cryptography, a peer-to-peer network, a blockchain, and proof of work to support electronic transfers without a traditional financial intermediary authorizing every transaction.
 
@@ -61,13 +61,7 @@ The lecture uses these as a design checklist rather than claiming Bitcoin perfec
 
 == The double-spending problem
 
-Digital information can normally be copied. If “digital money” were only a file, Alice could email Bob a copy and still retain the original file, allowing the same unit to be spent again.
-
-This is the #term[double-spending problem]: how can a digital payment system ensure that the same value is not validly spent twice?
-
-Traditional payment systems solve the problem with a central ledger. A bank records Alice’s balance and refuses a second payment after the first has consumed the funds. Bitcoin attempts to solve the problem without that central bank by using a shared transaction history, digital signatures, and network consensus.
-
-#utpfig([The double-spending problem. Alice cannot spend the same coin with both Bob and Charlie, because the shared network validates each payment against the accepted spend history.], label: <fig:double-spending>)[
+#conceptfig([Two conflicting transactions try to spend the same funds.], [Nodes check each signed transaction against the accepted history.], label: <fig:double-spending>)[
   #canvas({
     let p = (draw: blue, fill: pale-blue, rounded: 2mm, text-width: 2.5, min-height: 1, align: center, font: font("script", weight: "bold", fill: navy))
     let net = (draw: teal, fill: pale-teal, rounded: 2mm, text-width: 3.1, min-height: 1.3, align: center, font: font("script", weight: "bold", fill: navy))
@@ -87,7 +81,7 @@ Traditional payment systems solve the problem with a central ledger. A bank reco
   })
 ]
 
-The key is that the network does not treat each file copy as independent money. It evaluates transactions against the accepted ledger state.
+Digital data can be copied. The #term[double-spending problem] is ensuring each unit of value can be spent only once. A bank checks its central ledger. Bitcoin uses signatures and network consensus to agree on spend history.
 
 == Buying and storing Bitcoin
 
@@ -201,14 +195,7 @@ The financial trade-off is important: decentralized validation creates a differe
 
 == Soft forks and hard forks
 
-A #term[fork] changes protocol rules.
-
-/ Soft fork: A backward-compatible rule change in the lecture’s definition; older nodes can still accept blocks created under the new rules.
-/ Hard fork: A non-backward-compatible rule change requiring participating nodes to upgrade; disagreement can split the chain into two persistent rule sets.
-
-The Week 9 deck uses the 2017 Bitcoin Cash split as a hard-fork case. It identifies block-size policy as a central difference and explains that balances before the split are represented on both post-fork chains because both histories share the same pre-fork ledger.
-
-#utpfig([A hard fork. Both chains share the history up to the fork, then follow incompatible rule sets, which is why balances before the split appear on both chains.], label: <fig:hard-fork>)[
+#conceptfig([A hard fork can produce two chains from one history.], [The chains share blocks before the fork and then follow incompatible rules.], label: <fig:hard-fork>)[
   #canvas({
     let b = (draw: blue, fill: pale-blue, rounded: 1.5mm, min-width: 1.8, min-height: 0.7, align: center, font: font("script", weight: "bold", fill: navy))
     let b2 = (draw: orange, fill: pale-orange, rounded: 1.5mm, min-width: 2.2, min-height: 0.7, align: center, font: font("script", weight: "bold", fill: navy))
@@ -227,7 +214,12 @@ The Week 9 deck uses the 2017 Bitcoin Cash split as a hard-fork case. It identif
   })
 ]
 
-A hard fork can split mining power, users, applications, and liquidity across two networks, which is why the lecture describes it as potentially undesirable unless there is sufficient coordination.
+A #term[fork] changes protocol rules.
+
+- #strong[Soft fork.] Older nodes can still accept blocks created under the new rules.
+- #strong[Hard fork.] Participants following the new rules must upgrade. If both rule sets retain support, the chains may split users, mining power, applications, and liquidity.
+
+The 2017 Bitcoin Cash split centred on block-size policy. Pre-fork balances appeared on both chains because both shared the same earlier ledger.
 
 == Bitcoin as money: the three-function test
 
@@ -374,16 +366,4 @@ The final point creates an interesting paradox: a decentralized asset can still 
 
 #exercises[
   Evaluate Bitcoin using the eight-step framework. Your answer should include at least one genuine benefit, one user-level risk, one protocol-level challenge, and one macroeconomic concern. Avoid answering only with price movements.
-]
-
-#questions[
-  + How is cryptocurrency related to the broader category of digital currency?
-  + What is the double-spending problem, and why does a shared ledger help solve it?
-  + What does a wallet actually control in the lecture’s explanation?
-  + What are the main tasks of miners?
-  + What is the difference between a soft fork and a hard fork?
-  + Evaluate Bitcoin as a medium of exchange, unit of account, and store of value.
-  + Why is private-key control simultaneously a benefit and a risk?
-  + Name four technical, regulatory, or macroeconomic challenges discussed in Week 9.
-  + What does cryptoization mean, and why might a central bank care?
 ]

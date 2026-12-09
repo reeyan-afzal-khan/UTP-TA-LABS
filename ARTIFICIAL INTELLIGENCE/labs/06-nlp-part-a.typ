@@ -12,9 +12,7 @@
 
   #strong[Data.] `all_datasets/lab06-ocr-handwritten-prescription.zip`: one label CSV and 89 images. The notebook extracts it next to the archive. \
 
-  #strong[Notebook.] `all_experiments/lab06_handwriting_ocr_worked.ipynb`. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab06/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab06_handwriting_ocr_worked.ipynb`.
 ]
 
 #labsetup[
@@ -55,7 +53,9 @@
   #emph[Answer.] Substitute `o`$arrow.r$`e`, `a`$arrow.r$`e` and `n`$arrow.r$`w`: distance 3. Both strings have 8 characters, so the normalised distance is $3\/8=0.375$.
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab06_handwriting_ocr_worked.py", first: 1, last: 7, lang: "python")
 
@@ -88,6 +88,8 @@
 
   #strong[What it means.] One label file and 89 photographs, each present exactly once. The 89 labels hold 61 distinct medicine names, so some names appear several times in different handwriting. The grid shows what the engine faces: cursive, varied stroke width, uneven lighting and lined paper.
 ]
+
+#labnext[All 89 labelled images appear exactly once in the archive.]
 
 #labquestion(2)[Run the baseline OCR][
   Use one fixed Tesseract configuration for every raw image (LSTM engine, page-segmentation mode 7 = one text line) and normalise both prediction and label to lowercase letters and digits. Record a per-image engine failure instead of dropping the sample or stopping the benchmark.
@@ -170,8 +172,12 @@
   #strong[What it means.] Preprocessing cuts the blank predictions from 44 to 15 and lowers the character error rate by about 0.09, but exact-match accuracy barely moves (one correct name out of 89): the engine now #emph[sees] text on most images yet still cannot read cursive. Because both pipelines were scored on the same 89 images with the same configuration, the difference is attributable to the preprocessing alone. Exact numbers depend on the Tesseract version; the direction of the changes should not.
 ]
 
+#labnext[Both pipelines were scored on the same 89 images with the same OCR settings, counting engine failures.]
+
 #labquestion(6)[Analyse the failures][
-  Take the worst preprocessed predictions by normalised edit distance and tag each as an #emph[engine error], #emph[no text detected], or #emph[character confusion]. Save `error_analysis.csv` and a figure of the six hardest images.
+  Tag the worst preprocessed predictions by normalised edit distance as #emph[engine error], #emph[no text detected], or #emph[character confusion]. Save `error_analysis.csv` and `ocr_failures.png` alongside the predictions, metrics and sample grid in `results/lab06/`. Record the OCR mode and, for a live run, the Tesseract version. Explain which stage improved, which failure remained, and why this pipeline cannot support autonomous clinical transcription.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab06/` files.
 ]
 
 #labanswer[
@@ -212,19 +218,4 @@
   / The first line says `cached` after installing: Restart the Jupyter kernel so it sees the new program, and check that `pytesseract` is installed in the active environment.
   / `predictions.csv is missing` in cached mode: Restore `results/lab06/predictions.csv` from the course package, or install Tesseract.
   / Slightly different numbers in live mode: Expected: Tesseract versions differ. Report your version with your numbers.
-]
-
-#checklist[
-  - All 89 labelled images are present exactly once.
-  - Both pipelines are scored on the same 89 images with the identical OCR configuration, and engine failures are counted, not dropped.
-  - Exact match, normalised edit distance, character error rate and blank predictions are reported for both pipelines.
-  - Preprocessing reduces the blank predictions (from 44 to 15 on the saved run), and you can explain why exact match barely moves.
-  - `results/lab06/` holds `predictions.csv`, `metrics.csv`, `error_analysis.csv`, `sample_grid.png` and `ocr_failures.png`.
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, including the cells you added for the exercises, and the generated `results/lab06/` folder.
-  - Report the OCR mode and, for a live run, the Tesseract version.
-  - State which OCR stage improved, which failure remained, and why this pipeline is not suitable for autonomous clinical transcription.
 ]

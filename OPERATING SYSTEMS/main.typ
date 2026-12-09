@@ -11,7 +11,11 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
-#part[Orientation and Tools]
+#part([Orientation and Tools], body: lab-start(
+  [Open a Linux shell and compile a C program before tracing how the operating system creates processes.],
+  <sec:lab01>,
+  toolkit: <ch:linux-toolkit>,
+))
 #include "chapters/00-getting-started-linux-wsl.typ"
 #include "chapters/01-operating-systems-at-a-glance.typ"
 

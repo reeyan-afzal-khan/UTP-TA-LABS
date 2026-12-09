@@ -3,7 +3,7 @@
 
 = Final Project: Algorithm Comparison <ch:final-project>
 
-#chapterguide[Know how to trace algorithms, state time/space complexity, and implement representative course algorithms in C++.][choose a valid pair of related algorithms, design a fair comparison, instrument operation counts and runtime, build the required interactive app, and structure the written report around evidence rather than claims.]
+#chapterguide[Tracing, C++ implementation, and time and space complexity.][Build an interactive app and benchmark two algorithms fairly.]
 
 The final-project guideline turns the course into a small comparative experiment. The required deliverable is not only a written report: the group must also build an interactive web or mobile application that demonstrates two algorithms from the #emph[same category] side by side.
 

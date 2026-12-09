@@ -4,7 +4,7 @@
 
 = Neural Networks <ch:deep>
 
-#chapterguide[Logistic regression from #chapref(<ch:classification>), gradient descent from #chapref(<ch:learning>), overfitting and validation from #chapref(<ch:training>).][explain what a perceptron could not learn and why hidden layers fix it; run a small network forward by hand; choose an activation for a hidden layer and for an output; choose a loss for a number, a yes/no and one of several classes; compute one backward pass and check it by nudging; and count a network's weights.]
+#chapterguide[Chapters~#ref(<ch:learning>), #ref(<ch:training>), #ref(<ch:classification>)][Trace forward and backward passes through a small network.]
 
 Logistic regression is one dimmer switch: a weighted sum, then a squash. A neural network is many of them wired together, so that the output of one becomes an input to the next. Nothing about the recipe changes. The model is richer, the loss is one you already know, and the optimizer is the same walk downhill. The new part is working out the slope for thousands of weights at once, and it turns out to be the chain rule, applied carefully.
 
@@ -212,14 +212,4 @@ Each dense layer has one weight per input per unit, plus one bias per unit. Lab~
   - Squared error for numbers, cross-entropy for classes. Cross-entropy charges $-ln p$ for the chance given to the truth: 0.105 at 0.9 and 2.303 at 0.1.
   - Backpropagation is the chain rule from the output backward, and a nudge can check any slope.
   - A dense layer has one weight per input per unit, plus a bias per unit; on images, the first layer holds most of them.
-]
-
-#questions[
-  + Why does a network with two linear layers and no activation function have no more power than one linear layer?
-  + For $x=(3,1)$ and the forward-pass network above, what are the hidden values and the output score?
-  + Which activation would you put on the output of a network that predicts a house price, one that predicts whether a loan defaults, and one that sorts photos into seven classes?
-  + Compute the softmax of the scores 1, 1 and 0, to three decimals.
-  + A model gives the true class a chance of 0.2. What does cross-entropy charge? And at 0.8?
-  + In the backward pass above, write the slope for $a$ as a product of four factors. What happens to such a product in a network of twenty sigmoid layers?
-  + How many weights does a dense layer from 128 inputs to 64 units have?
 ]

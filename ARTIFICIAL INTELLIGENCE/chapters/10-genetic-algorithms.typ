@@ -3,7 +3,7 @@
 
 = Genetic Algorithms <ch:ga>
 
-#chapterguide[Know local search from #chapref(<ch:localsearch>), be comfortable with NumPy arrays and random numbers, and know what a regression model and its RMSE are.][name the parts of a genetic algorithm and what each contributes; encode a real-valued problem as a chromosome; implement tournament selection, blend crossover, Gaussian mutation and elitism; evaluate a stochastic optimiser over repeated seeds; and decide when an evolutionary method is justified against an exact one.]
+#chapterguide[#chapref(<ch:localsearch>), NumPy, randomness, regression, and RMSE.][Evolve a model and compare repeated genetic runs with an exact baseline.]
 
 Every search in #chapref(<ch:localsearch>) changes one candidate at a time: one queen on one board, one word added to one sentence. Each option only ever grows by itself. But two half-good solutions often have complementary strengths. What if they could combine?
 
@@ -279,13 +279,4 @@ Integer coefficients, penalties on non-zero coefficients or a plateaued loss wou
   - The encoding decides the operators. Eight digits suit cut-and-join; real coefficients suit blending and Gaussian noise.
   - Verify on a problem with a known answer, then report the median and spread over independent seeds.
   - A GA that matches an exact method has been verified, not vindicated. Race it against something simple, and reach for it when the problem has no formula and no gradient.
-]
-
-#questions[
-  + What is the chromosome in Lab~8, and how many genes does it have?
-  + Why does the lab standardise the predictors before running the GA, when least squares would give the same fit either way?
-  + What can happen to the best fitness in the population without elitism, and why?
-  + Blend crossover with $alpha in [0,1]$ can only produce children between the parents. What does that do to a population over many generations, and which two choices in the lab counteract it?
-  + Ten seeds gave test RMSE within $0.002$ of each other. Why is that a stronger statement than one run that hit the OLS value exactly?
-  + On eight queens, a board has 4 attacking pairs. How many raffle tickets does it hold?
 ]

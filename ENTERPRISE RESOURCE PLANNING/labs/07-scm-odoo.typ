@@ -4,20 +4,16 @@
 #labsection(7, label: <sec:lab07>)[Supply Chain Management: Procure, Receive, and Measure]
 
 #labproject[Build the upstream supply chain for Road Bikes and connect it to SCM performance][
-  #strong[Coverage.] Tutorial 7 + Chapter 7. \
+  #strong[Read.] Tutorial 7 · #link(<ch:scm>)[Supply chain and MRP] \
+  #strong[Tools.] Odoo Purchase + Inventory + Manufacturing
 
-  #strong[Core system.] Odoo Purchase + Inventory + Manufacturing. \
-
-  #strong[Goal.] Demonstrate supplier master data, purchase orders, receipts, inventory availability, and the link between supplier performance and production readiness.
+  Trace suppliers, purchase orders, receipts, and stock to explain production readiness.
 
   #include "visuals/07-flow.typ"
 
-  #note[
-    Tutorial 7 asks students to research an SCM implementation and compare CRM with SCM. The Odoo work gives a concrete supply-chain process you can analyse using metrics such as lead time, fill rate, and on-time performance.
-  ]
+  Use lead time, fill rate, and on-time performance to connect your Odoo evidence to the Tutorial 7 SCM case and CRM comparison.
 
-  #v(6pt)
-  #strong[Part A --- Create vendors and vendor-product links.]
+  #labstep[Part A · Create vendors and vendor-product links]
 
   Create the supplied vendors and link them to raw materials on the product Purchase tab:
 
@@ -30,24 +26,25 @@
 
   #include "visuals/07-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:scm>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Use the supplier mapping in the walkthrough rather than replacing all vendors with one contact. A receipt updates stock; a supplier bill records the financial obligation. Explain each mismatch before closing the procurement task.
+  Use the supplier mapping in the walkthrough rather than replacing all vendors with one contact. A receipt updates stock; a supplier bill records the financial obligation. Explain each mismatch before closing the procurement task.
 
   #include "visuals/07-worked-case.typ"
 
-  #v(6pt)
-  #strong[Part B --- Raise RFQs and confirm Purchase Orders.]
+  #labnext[each vendor is linked to the products it supplies.]
+
+  #labstep[Part B · Raise RFQs and confirm Purchase Orders]
 
   Use one RFQ per vendor. Assign the Purchasing Officer as Buyer. Use the guide’s example quantities or quantities approved by the tutor. Confirm each RFQ so the document becomes a Purchase Order and a Receipt smart button appears.
 
-  #v(6pt)
-  #strong[Part C --- Receive materials.]
+  #labnext[the Purchasing Officer is the Buyer and one RFQ per vendor has become a Purchase Order.]
+
+  #labstep[Part C · Receive materials]
 
   Open the linked Receipt, check quantities, and Validate. Repeat for each supplier. Verify on-hand stock for one component before and after validation.
 
-  #v(6pt)
-  #strong[Part D --- Explain why receipt is not the same as order.]
+  Validate each receipt and record the before-and-after on-hand stock for one component.
+
+  #labstep[Part D · Explain why receipt is not the same as order]
 
   Record one sentence for each:
 
@@ -56,8 +53,7 @@
   - which event makes components usable by Manufacturing;
   - which event should supplier on-time/fill-rate analysis compare against.
 
-  #v(6pt)
-  #strong[Part E --- Build a supplier scorecard concept.]
+  #labstep[Part E · Build a supplier scorecard concept]
 
   For each supplier, define:
 
@@ -68,8 +64,7 @@
 
   You do not need a large history in the demo database. The purpose is to define how repeated Odoo Purchase/Receipt transactions could generate the metric over time.
 
-  #v(6pt)
-  #strong[Part F --- Complete Tutorial 7 research.]
+  #labstep[Part F · Complete Tutorial 7 research]
 
   Group 1: research a manufacturing company that successfully implemented SCM, whether ERP existed before SCM, the challenges, and how success was measured. \
 
@@ -78,17 +73,10 @@
   Use the SCM metrics from Chapter 7 to strengthen the Group 1 analysis and the demand-to-fulfilment hand-off to strengthen the Group 2 comparison.
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:scm>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/07-scm-odoo-chapter.typ"
 
 #include "walkthroughs/07-records.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Trace a partial receipt and its remaining quantity. Compare ordered, received and billed quantities and explain any difference without silently forcing them to agree.
+#labstep[Explain and extend]
 
-  - Each vendor is linked to the products it supplies.
-  - One RFQ per vendor is confirmed into a Purchase Order, with the Purchasing Officer as Buyer.
-  - Each Receipt is validated, and one component’s on-hand stock is recorded before and after.
-  - You can explain why the receipt, not the order, is the event to measure supplier performance against.
-]
+Trace a partial receipt and its remaining quantity. Compare ordered, received and billed quantities and explain any difference without silently forcing them to agree.

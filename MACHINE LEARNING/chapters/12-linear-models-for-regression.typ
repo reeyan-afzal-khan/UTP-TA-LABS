@@ -5,7 +5,7 @@
 
 = Linear Models for Regression <ch:regression>
 
-#chapterguide[#chapref(<ch:supervised>), #chapref(<ch:training>), and vectors and matrices from #chapref(<ch:foundations>).][fit a line by hand and by formula; explain why squared error makes a bowl; read a slope and an intercept; diagnose residuals; add curved and interaction terms; and regularize coefficients with ridge and lasso.]
+#chapterguide[Chapters~#ref(<ch:foundations>), #ref(<ch:supervised>), #ref(<ch:training>)][Fit a line, interpret residuals, and regularize coefficients.]
 
 The tutor wants a formula: type in the hours a student studied, read off the mark to expect. We will build it by keeping to the first six students, whose marks climb in steady steps. Every step of the recipe gets filled in by hand, so you can see each number being produced. This chapter is the template for every model after it.
 
@@ -363,13 +363,4 @@ Validate specialized losses against the task metric and check prediction plausib
   - Squared error makes a bowl with one bottom, and the normal equations jump straight to it.
   - Coefficients are associations in this model and depend on scale. Residual patterns show what the model missed; adding the car’s model lifted Lab~2’s car-price $R^2$ from 0.575 to 0.792.
   - Linear means linear in the parameters, so curves come from added columns. Ridge shrinks and lasso can delete; both are tuned on validation.
-]
-
-#questions[
-  + For $"mark"=3 times "hours"+40$, what does the 3 say, and what does the line predict for 7 hours?
-  + Why can the average of raw errors be zero for a line that is wrong on most rows?
-  + Why must the best line pass through $(macron(x),macron(y))$?
-  + What does a regression coefficient mean when the other modeled features are held fixed, and why is that not automatically a causal effect?
-  + How do ridge and lasso change coefficient estimates differently as regularization becomes stronger?
-  + How can an interaction or polynomial feature let a model remain linear in its parameters while representing a nonlinear relationship in the original inputs?
 ]

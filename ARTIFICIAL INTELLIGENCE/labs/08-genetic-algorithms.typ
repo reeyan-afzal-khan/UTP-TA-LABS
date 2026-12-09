@@ -12,14 +12,12 @@
 
   #strong[Data.] `all_datasets/lab08-insurance.csv` (1,338 policies). \
 
-  #strong[Notebook.] `all_experiments/lab08_genetic_algorithm_regression_worked.ipynb`. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab08/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab08_genetic_algorithm_regression_worked.ipynb`.
 ]
 
 #labsetup[
   + Activate your course environment and confirm that the data file is in `all_datasets/`.
-  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells]. Everything runs in a few seconds.
+  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells].
 
   ```terminal
   cd all_experiments
@@ -39,7 +37,9 @@
   #emph[Answer.] Fitness: $49$, $4$, $4$, $25$. The elite is $x=1$ or $x=5$ (they tie). The tournaments are won by $x=1$ and $x=5$. The blended child is $0.5 times 1+0.5 times 5=3$, with fitness 0, the exact answer. Blending two points either side of the optimum is why crossover is so strong here, and why real problems are rarely this kind.
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab08_genetic_algorithm_regression_worked.py", first: 1, last: 7, lang: "python")
 
@@ -62,6 +62,8 @@
 
   #strong[What it means.] The best individual lands about $10^(-5)$ from $x = 3$ after 80 generations. The loop (evaluate, keep elites, select by tournament, blend, mutate, replace) is the same loop the regression GA uses below, so a bug would show up here first.
 ]
+
+#labnext[The test GA reaches approximately $x = 3$ on $f(x) = (x - 3)^2$ before you apply it to real data.]
 
 #labquestion(2)[Prepare the regression task][
   Predict charges from age, BMI, number of children and smoker status (0/1). Split 80/20 with seed 42, standardise the predictors with training statistics only, and save the split.
@@ -120,6 +122,8 @@
   #strong[What it means.] All ten seeds converge to practically the same solution: the standard deviation of test RMSE across seeds is a few thousandths on a scale of thousands. This is the reproducibility evidence a single lucky run cannot provide.
 ]
 
+#labnext[`ga_10_runs.csv` records training RMSE, test RMSE and runtime for each of the ten seeds.]
+
 #labquestion(5)[Compare with least squares][
   Fit ordinary least squares on the identical split and preprocessing, compare its test RMSE and coefficients with the GA, and plot the best-so-far training RMSE of five seeds against the OLS training RMSE.
 ]
@@ -143,7 +147,9 @@
 ]
 
 #labquestion(6)[Run one sensitivity study][
-  Reduce the population from 100 to 40, repeat the ten seeds, and compare median test RMSE, its spread and runtime for both settings and OLS. Save `ga_sensitivity_pop40.csv` and `summary.csv`.
+  Repeat the ten seeds with a population of 40 and save `ga_sensitivity_pop40.csv` and `summary.csv`. Compare median test RMSE, spread and runtime for both GA populations and OLS. Explain why matching OLS does not beat it, and name one problem change that would make a GA more appropriate.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab08/` files.
 ]
 
 #labanswer[
@@ -189,18 +195,4 @@
   / The GA never approaches OLS: Check the fitness sign (lower is better here) and that `X_train` is the standardised matrix.
   / Results differ on every run: Pass the seed through to `np.random.default_rng(seed)`. Do not use the global NumPy generator.
   / A shape error in `training_mse`: Keep `individuals[:, [0]]` with the inner brackets, so that the intercept column broadcasts across the rows.
-]
-
-#checklist[
-  - The test GA finds $x approx 3$ for $f(x)=(x-3)^2$ before it is used on real data.
-  - The predictors are standardised with training statistics only (1,070 training and 268 test rows).
-  - Ten seeds are run, and `ga_10_runs.csv` records train RMSE, test RMSE and runtime for each.
-  - The GA’s median test RMSE equals the least-squares test RMSE, and you can explain why it cannot beat it on training error.
-  - The population-40 sensitivity run is saved and its larger spread across seeds is explained.
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, including the cells you added for the exercises, and the generated `results/lab08/` folder.
-  - Add a short conclusion: report the median and spread, explain why matching OLS is not beating it, and name one problem change that would make a GA more appropriate.
 ]

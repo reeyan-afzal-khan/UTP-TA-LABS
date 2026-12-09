@@ -4,7 +4,7 @@
 
 = Understanding and Preparing Data <ch:data>
 
-#chapterguide[#chapsref(<ch:toolkit>, <ch:orientation>): the workflow, and the difference between features and a target.][assess a table before modeling, log every cleaning rule, choose a split that imitates the future, spot leakage, handle missing values and categories, scale numbers on purpose, and keep all of it inside a pipeline.]
+#chapterguide[#chapsref(<ch:toolkit>, <ch:orientation>).][Audit, split, and preprocess a table without leakage.]
 
 A good cook reads the recipe, checks the fridge and washes the vegetables before lighting the stove. Nobody praises that part, and it decides how dinner turns out. Data work is the same: most projects that fail do so before any model is fitted, because the table meant something other than the team assumed, or because the model was quietly shown the answers.
 
@@ -443,13 +443,4 @@ Document the data source, collection period, row definition, feature units, labe
 
 #exercises[
   A teammate computes median values, standardization statistics, and a label-informed mean encoding on the complete labeled table, then creates the train--test split. Identify every quantity that carried information from the future holdout backward. Rewrite the order of operations in six lines of pseudocode.
-]
-
-#questions[
-  + Why must train/test splitting happen before any preprocessing step that learns from the data?
-  + What is the difference between an identifier, a feature, and a label?
-  + Why do you need to know the moment of prediction before you can say whether a feature is leakage?
-  + Lab~2’s hotel forest scores ROC AUC 0.841 on a date-order split and 0.911 on a shuffled split. Which number should you report, and why?
-  + A column is coded 1 for red, 2 for green, 3 for blue and fed to a linear model. What false assumption has been added?
-  + In the three-customer example, which step changed the nearest neighbor of $A$, and did it change any customer?
 ]

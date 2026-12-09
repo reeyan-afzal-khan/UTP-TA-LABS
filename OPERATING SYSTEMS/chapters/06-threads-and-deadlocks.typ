@@ -3,7 +3,7 @@
 
 = Threads, Resource Allocation, and Deadlocks <ch:deadlock>
 
-#chapterguide[Chapter 5: shared state, race conditions, and synchronization.][distinguish processes from threads, use a mutex to protect a critical section, identify the four deadlock conditions, and reason about safe states in Lab 6.]
+#chapterguide[Shared state, race conditions, and synchronization.][Protect a critical section, identify deadlock conditions, and test for a safe state.]
 
 == POSIX threads
 
@@ -27,26 +27,7 @@ pthread_join(t, NULL);
 A #term[mutex] protects a critical section so only one thread owns the lock at a time. The normal lifecycle is initialize, lock, access shared state, unlock, then destroy after all users are finished.
 
 #utpfig([What the threads of one process share. Code, globals, and the heap exist once and are seen by every thread; each thread has its own stack and registers, which need no synchronization.], label: <fig:thread-memory>)[
-  #canvas({
-    let seg = (draw: blue, fill: pale-blue, min-width: 3, min-height: 0.8, font: font("script", fill: navy))
-    let shared = (..seg, fill: pale-orange, draw: orange)
-    let stk = (draw: teal, fill: pale-teal, min-width: 1.7, min-height: 0.8, font: font("script", fill: navy))
-    let lab = (font: font("script", fill: muted), align: center)
-    let warn = (font: font("script", fill: orange), align: center)
-    rectangle((-2.1, -2.75), (8.7, 1.75), draw: navy, rounded: 2mm, line-width: 0.8966pt)
-    node((-2, 1.65), [one process], font: font("small", weight: "bold", fill: navy), anchor: "north-west")
-    node((-0.4, 0.85), [code (text)], ..seg)
-    node((-0.4, -0.35), [globals], ..shared)
-    node((-0.4, -1.55), [heap], ..shared)
-    node((-0.4, -2.3), [one copy, seen by every thread], ..lab, text-width: 2.6)
-    for (i, x) in ((1, 2.9), (2, 5.2), (3, 7.5)) {
-      node((x, 0.85), [stack #i], ..stk)
-      node((x, -0.35), [registers #i], ..stk)
-      node((x, -1.08), [thread #i], ..lab)
-    }
-    node((5.2, -2.05), [private to each thread --- no synchronisation needed], ..lab, text-width: 5.6)
-    node((3.3, -3.55), [The orange region is the whole reason a mutex exists. Two threads writing a global without one is a data race, and the outcome depends on scheduling --- which is why such a bug reproduces only sometimes.], ..warn, text-width: 11)
-  })
+  #include "../labs/visuals/06-thread-memory.typ"
 ]
 
 == What deadlock means
@@ -65,24 +46,26 @@ Breaking any one condition prevents this class of deadlock.
 #utpfig([A circular wait. P1 holds R1 and requests R2, while P2 holds R2 and requests R1, so neither can proceed.], label: <fig:circular-wait>)[
   #canvas({
     let proc = (shape: "circle", draw: blue, fill: pale-blue, min-size: 1.05, font: font("small", weight: "bold", fill: navy))
-    let res = (draw: navy, fill: white, min-width: 1.05, min-height: 0.9, font: font("small", weight: "bold", fill: navy))
-    let cyc = (line-width: 0.9963pt, draw: red, end: arrow-tip("Stealth", length: 2.3mm, line: 0.9963pt))
-    let lab = (font: font("script", fill: muted),)
-    let note = (font: font("script", fill: ink), align: center)
+    let res = (draw: muted, fill: pale-gray, rounded: 1.5mm, min-width: 1.15, min-height: 0.9,
+      font: font("small", weight: "bold", fill: navy))
+    let waits = (..utparrow, draw: red, dash: "dashed", end: arrow-tip("Stealth", length: 2.2mm, line: widths.thick))
+    let held = (..utparrow, shorten-end: 0.8pt)
+    let lab = (font: font("footnote", fill: muted), inner-sep: 2pt)
+    let note = (font: font("footnote", fill: ink), align: center)
     node((0, 2.5), [P1], name: "p1", ..proc)
     node((5, 2.5), [R2], name: "r2", ..res)
     node((5, 0), [P2], name: "p2", ..proc)
     node((0, 0), [R1], name: "r1", ..res)
-    connect("p1", "r2", ..cyc)
+    connect("p1", "r2", ..waits)
     node(along("p1", "r2", t: 50%), [requests], ..lab, anchor: "south")
-    connect("r2", "p2", ..cyc)
+    connect("r2", "p2", ..held)
     node(along("r2", "p2", t: 50%), [assigned to], ..lab, anchor: "west")
-    connect("p2", "r1", ..cyc)
+    connect("p2", "r1", ..waits)
     node(along("p2", "r1", t: 50%), [requests], ..lab, anchor: "north")
-    connect("r1", "p1", ..cyc)
+    connect("r1", "p1", ..held)
     node(along("r1", "p1", t: 50%), [assigned to], ..lab, anchor: "east")
-    node((2.5, 1.25), [the cycle #emph[is] the circular wait --- neither process can move, and nothing outside the cycle will move them], ..note, text-width: 4.2)
-    node((2.5, -1.15), [Each resource has one instance, so this cycle is a deadlock. Remove any one arrow --- by preemption, by releasing before requesting, or by ordering the resources --- and the cycle opens.], ..note, text-width: 11, text: muted)
+    node((2.5, 1.25), [*Circular wait* \ Neither process can proceed.], ..note, text-width: 3.9)
+    node((2.5, -1.15), [With one instance per resource, this cycle is a deadlock. Preemption, releasing before requesting, or ordering resources can break the cycle.], ..note, text-width: 11, text: muted)
   })
 ]
 

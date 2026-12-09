@@ -5,7 +5,7 @@
 
 = Dimensionality Reduction and Representation <ch:dimred>
 
-#chapterguide[#chapref(<ch:unsupervised>), correlation and dot products from #chapref(<ch:foundations>), and scaling from #chapref(<ch:data>). Eigenvectors and eigenvalues are introduced here from scratch.][explain PCA as choosing the best shadow; score a direction by hand; compute shares of variance; read a component’s weights; choose how many components to keep from evidence; and read t-SNE and UMAP maps with care.]
+#chapterguide[Chapters~#ref(<ch:data>), #ref(<ch:foundations>), #ref(<ch:unsupervised>)][Project data onto fewer dimensions and read the variance retained.]
 
 The tutor wants all four columns of the study log on one chart. A chart has two axes, and the table has four columns, so that chart cannot be drawn. But you have known the way out since you were a child.
 
@@ -248,13 +248,4 @@ PCA, t-SNE, and UMAP #term[extract] new features; #term[selection] retains origi
   - On the study log, two directions keep 96.5% of four columns: four columns were really two stories.
   - Choose the component count from a variance target and a downstream test: 90% of the variance is not 90% of the usefulness.
   - PCA is linear and sensitive to scale, and variance is not the same as usefulness for a label. t-SNE and UMAP make maps for looking at, not measuring on.
-]
-
-#questions[
-  + What does PCA optimize when it chooses its first principal component?
-  + Two scaled columns have a correlation of 0.80. What spread does the direction $(0.71,0.71)$ keep, and what share of the total?
-  + PCA’s first direction has weights near $0.25$ on four columns of very different meaning. What does that suggest?
-  + Why can standardization change which PCA directions appear most important?
-  + Accuracy falls from 0.841 with 82 components to 0.506 with 2, yet the 2-D plot looks clean. Conclusion?
-  + Why should distances and apparent cluster sizes in a t-SNE or UMAP plot not be interpreted as exact properties of the original high-dimensional data?
 ]

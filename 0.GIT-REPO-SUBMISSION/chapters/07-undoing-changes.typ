@@ -4,11 +4,11 @@
 
 = Undoing changes safely <ch:undo>
 
-Think of a lab report in three states. You can edit a draft, replace a copy you saved for yourself, or send a correction to everyone who has the report. Git has a different undo command for each case.
+#chapterguide[`git status` and the location of your mistake.][Choose an undo command that fits the current state.]
 
 == Choose the right undo <sec:undo-table>
 
-Start with `git status`. Locate the mistake in your working folder, staging area, local commits or shared history (#figref(<fig:four-places>)).
+Use #figref(<fig:four-places>) to distinguish working edits, staging, local commits, and shared history.
 
 #utptable[
   #tabularx(

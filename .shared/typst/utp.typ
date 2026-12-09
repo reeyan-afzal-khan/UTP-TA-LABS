@@ -7,7 +7,7 @@
 //   layout.typ    headings, contents, frontmatter
 //   callouts.typ  Note, Tip and Warning: the only framed asides
 //   elements.typ  unframed teaching elements: chapter guide, example,
-//                 exercises, questions, answers, summary, checklist
+//                 exercises, answers, summary, checklist
 //   labs.typ      lab banners and lab-sheet structure
 //   frames.typ    the frame behind figures, tables and transcripts
 //   figures.typ   figure and table frames     tables.typ    the tabularx house style
@@ -18,10 +18,11 @@
 #import "theme.typ": sizes, skips, fsize, fsize-at, keepspace, em-normal, par-spacing, leading-for, mono-scale
 #import "state.typ": unit, config, cfg, lecture-export
 #import "layout.typ": book, part, substage, chapter-star, contents, mainmatter
+#import "course-start.typ": lab-start, roadmap
 #import "frames.typ": tcb, tcolorbox
 #import "callouts.typ": callout, note, tip, warning
-#import "elements.typ": chapterguide, example, exercises, questions, answers, summary, checklist, submission, element-head
-#import "figures.typ": utpfig, utpfigure, utptable, sourceimage, compactsourceimage, fignote, labvisual, labgraphic, fitted-image
+#import "elements.typ": chapterguide, example, exercises, answers, summary, checklist, submission, element-head
+#import "figures.typ": utpfig, conceptfig, utpfigure, utptable, sourceimage, compactsourceimage, fignote, labvisual, labgraphic, fitted-image
 #import "tables.typ": tabularx, th, multicolumn, navy-bold, mono-cell, italic-cell, rule-color
 #import "listings.typ": lstinput, numbered
 #import "labs.typ": *

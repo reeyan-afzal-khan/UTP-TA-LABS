@@ -7,15 +7,14 @@
 #labproject[Customer segments from two years of invoices, and a compressed view of 15,701 wood-defect images][
   #strong[Read first.] Chapters~#ref(<ch:unsupervised>)--#ref(<ch:dimred>). \
 
-  #strong[Goal.] Turn raw invoice lines into one row per customer, find segments with K-means and DBSCAN and judge them by evidence and usefulness, then compress images with PCA and choose how much to keep by validation, testing once. \
+  #strong[Goal.] Aggregate invoices by customer, assess K-means and DBSCAN segments, and compress images with PCA. Choose dimensions on validation data and test once. \
 
-  #strong[Scenario.] An online gift shop hands you two years of invoices and asks who its customers are, with no labels to learn from. A sawmill’s inspection camera photographs every defect on its boards and asks how much of each photo it really needs to keep. Neither question has an answer key, so the evidence has to come from the data and from what the answer is for. \
+  #strong[Scenario.] A gift shop wants customer segments from two years of invoices. A sawmill wants to keep the useful information in each defect photo. Use the data and goals to judge both results. \
 
   #strong[Data.] In `all_datasets/`: `unsupervised/online_retail_ii/online_retail_ii.zip`, every invoice line of a UK online shop from December 2009 to December 2011, from the UCI repository (Chen, 2012); and `unsupervised/wood_surface_defects/wood_defects.npz`, 15,701 photos of seven kinds of defect on sawn boards, cut from a public industrial dataset (Kodytek, Bodzas and Bilik, 2022). \
 
-  #strong[Notebook.] `all_experiments/lab04_clustering_pca/lab04_clustering_pca_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab04_clustering_pca/lab04_clustering_pca_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, `results/lab04/`, the saved PCA model and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -28,8 +27,8 @@
   [Finish],
   [Save the evidence; then cluster the defect images],
   [12--14],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -215,13 +214,7 @@
   #strong[What it means.] K-means cuts the cloud into four slices, because it always splits the space. DBSCAN draws a different line: its two dense clusters are simply the customers who ordered once and those who came back. Its noise points are the outliers, mostly at the top right, where a few customers have many orders and very large bills, plus a scattering of single unusually large orders.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 779,425 clean lines from 5,878 customers.
-    - The silhouette peaks at $k=2$ (0.439); $k=4$ scores 0.365.
-    - DBSCAN leaves 91 customers as noise, and they bring 30.8% of the revenue.
-  ]
-]
+#labnext[your cleaning rules are listed, the RFM columns are logged and scaled, and you can justify the segment count alongside DBSCAN’s noise findings.]
 
 #labpartopen([Part B], [PCA on wood-defect images], [Questions 7--11 • Data: wood surface defects], [Compress 3,072 pixels with PCA, choose how much to keep on validation, and open the test images once.])
 
@@ -359,17 +352,12 @@
   #strong[What it means.] Four of the five first test images are named correctly, and the miss is the confusion Question~9 predicted: a knot with a crack called a dead knot. The file holds the 253 components, each 3,072 numbers long, and the classifier: the price of compression is storing the directions.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Keeping 99% of the variance takes 248 components and scores 0.6072 on validation, against 0.6168 for all pixels.
-    - On the test boards: 0.6375 for all pixels and 0.6331 with 253 components.
-  ]
-]
+#labnext[whole boards stay together, you have chosen a PCA budget on validation, and the reloaded model predicts the first test images after one test run.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 12--14], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 12--14], [Save the results and try the extension before reading its solution.])
 
 #labquestion(12)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -417,7 +405,7 @@
   #strong[What it means.] The clusters barely match the types: an adjusted Rand index of 0.129, where 1 would be the types exactly and 0 a random split. The purest cluster is only 56% dead knots. The average images show why: K-means grouped the defects by brightness, colour and the direction of the grain, which is what varies most in pixels, not by what a grader calls a defect. Without labels, “similar” means similar pixels.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -442,14 +430,4 @@
   / A `KMeans` memory-leak warning on Windows: scikit-learn suggests setting `OMP_NUM_THREADS`; the results are unaffected.
   / Question~2 is slow: Reading a million lines takes a few seconds.
   / Questions~8 and~9 take a minute each: Logistic regression on 3,072 pixels needs many steps; `max_iter=3000` lets it converge. With the default it stops early and warns.
-]
-
-#labchecklists[
-  #checklist[
-    - The cleaning rules are fixed and listed, and the RFM columns are logged and scaled before clustering.
-    - The choice of $k$ is justified by the silhouette and by what the segments are for.
-    - You can say who DBSCAN’s noise customers are, and why they matter.
-    - Every split keeps whole boards on one side, the PCA budget is chosen on validation rows, and the test boards are scored once.
-    - `models/wood_pca_logistic.joblib` reloads and names the first test images.
-  ]
 ]

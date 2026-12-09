@@ -4,7 +4,7 @@
 
 = Adversarial Search: When Someone Fights Back <ch:games>
 
-#chapterguide[Know the search loop and DFS from #chapref(<ch:uninformed>), and the idea of a heuristic from #chapref(<ch:informed>).][draw a game tree and pass scores up it by minimax; explain why a program must assume its opponent’s best reply; say what alpha-beta pruning saves; explain what an evaluation function trades away; describe the four steps of Monte Carlo Tree Search; and place every search in this book on one cheat sheet.]
+#chapterguide[DFS and heuristics from #chapsref(<ch:uninformed>, <ch:informed>).][Back up game scores with minimax and compare pruning with simulated play.]
 
 So far the robot has played alone. A maze wall does not move to block you, so once a route is found you can simply drive it. Now the robot plays noughts and crosses against a person, and the person is trying to win. This is the last of the five questions from #chapref(<ch:uninformed>): #emph[what if someone fights back?]
 
@@ -98,13 +98,7 @@ What does trusting a guess cost? Test it on our small game. A second robot gets 
 
 == Monte Carlo Tree Search
 
-Go is much harder than chess. A chess player has about 35 moves to choose from each turn, while a Go player has about 250, and it is notoriously difficult to score a Go board by hand. So how do you search a tree that wide when you cannot even write an evaluation function?
-
-Play lots of random games and count who wins. Judging a position by averaging random games is called a #term[Monte Carlo] method. On our halfway board, play 100 games to the end after each of X’s three moves, with both sides moving at random. After the top right, X wins all 100. After the top left it wins 57, and after the centre 49. Those last two are really draws, and they score well only because random opponents make mistakes, but the votes still point at the right move with no evaluation function at all.
-
-Spending the same number of games on every move is wasteful, though, and with 250 moves each turn it adds up quickly. #term[Monte Carlo Tree Search] (MCTS) spends its games more wisely by growing a tree as it plays (#figref(<fig:mcts>)).
-
-#utpfig([One game of MCTS. Walk down the tree, mostly towards moves that have won so far; add one new move; play a random game from there; and pass the result back up. After many games, play the move that was visited most.], label: <fig:mcts>)[
+#conceptfig([Simulations tell the search where to look next.], [One round selects a path, adds a move, simulates play, and passes the result back up.], label: <fig:mcts>)[
   #canvas({
     let n = (shape: "circle", draw: blue, fill: pale-blue, min-size: 0.54, inner-sep: 0pt)
     let hot = (..n, draw: orange, fill: pale-orange, line-width: 0.9963pt)
@@ -178,6 +172,12 @@ Spending the same number of games on every move is wasteful, though, and with 25
   })
 ]
 
+Go is much harder than chess. A chess player has about 35 moves to choose from each turn, while a Go player has about 250, and it is notoriously difficult to score a Go board by hand. So how do you search a tree that wide when you cannot even write an evaluation function?
+
+Play lots of random games and count who wins. Judging a position by averaging random games is called a #term[Monte Carlo] method. On our halfway board, play 100 games to the end after each of X’s three moves, with both sides moving at random. After the top right, X wins all 100. After the top left it wins 57, and after the centre 49. Those last two are really draws, and they score well only because random opponents make mistakes, but the votes still point at the right move with no evaluation function at all.
+
+Spending the same number of games on every move is wasteful, though, and with 250 moves each turn it adds up quickly. #term[Monte Carlo Tree Search] (MCTS) spends its games more wisely by growing a tree as it plays (#figref(<fig:mcts>)).
+
 Each game starts at the top and walks down. Mostly it heads for the moves that have won the most so far for whoever’s turn it is, which is called #term[exploitation]. On the opponent’s turns that means the opponent’s best replies, so the more it plays, the less it counts on mistakes. Now and then it tries a move it has barely tried, which is called #term[exploration]. When the walk reaches a move never tried, MCTS adds it to the tree, plays one random game from there, and adds the result to every move on the way back up.
 
 Think of choosing a restaurant in a new town. You mostly return to the places that have been good, but you try somewhere new now and then in case it is better. Too much of the first and you may never find the best place. Too much of the second and you keep eating badly.
@@ -223,12 +223,4 @@ These searches began as separate names with no lines between them. Here is the s
 
 #exercises[
   Run `python all_experiments/demo_game_search.py` from the course folder and find each number from this chapter. Then choose a different halfway board by editing `HALFWAY`, keeping X to move, and draw its game tree by hand before running the code. Do your minimax values match? Remove the final `assert` first, because it checks the book’s board.
-]
-
-#questions[
-  + In #figref(<fig:game-tree>), why is the top-left move worth 0 even though a $+1$ sits below it?
-  + What does alpha-beta pruning change about minimax’s answer, and what does it change about its work?
-  + Which earlier idea in this book is an evaluation function closest to?
-  + Why does flat Monte Carlo rate the centre move at 49 wins in 100 when minimax says it only draws?
-  + In MCTS, what is the difference between exploitation and exploration?
 ]

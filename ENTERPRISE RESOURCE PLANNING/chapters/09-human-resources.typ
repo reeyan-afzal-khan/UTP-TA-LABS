@@ -3,7 +3,7 @@
 
 = Human Resources Processes and Recruitment <ch:hr>
 
-#chapterguide[You should understand master data, process ownership, and why cross-functional information must be current.][describe an end-to-end recruitment process, identify information problems that harm candidate experience, explain how ERP-supported HR records improve coordination, and distinguish an employee record from an operational system user.]
+#chapterguide[Review master data and process ownership.][Trace recruitment and distinguish employee records from system users.]
 
 #note[
   This chapter follows Tutorial 8 and Chapter 6 of the textbook. The tutorial uses the ABC Company recruitment scenario and asks students to identify information-system problems and draw both a flowchart and a swimlane diagram. The Odoo guide adds department, employee, manager, and user-role setup for West End Bicycles.
@@ -32,36 +32,43 @@ The ABC Company scenario in Tutorial 8 can be expressed as a sequence of busines
 
 #utpfig([The eleven events of the ABC Company scenario, each drawn in the lane of whoever performs it. The value of the lane form is in the crossings: every arrow that changes column is a handover, and every handover is a place where a paper process loses a form, stalls a decision, or leaves the candidate without news.], label: <fig:hr-swimlane>)[
   #canvas({
-    let lane = (font: font("small", weight: "bold", fill: white), align: center)
-    let act = (draw: blue, fill: pale-blue, rounded: 1.5mm, text-width: 3.1, min-height: 0.82, align: center, font: font("script", fill: navy), inner-sep: 1.9925pt)
-    let hr = (..act, fill: pale-teal, draw: teal)
-    let cd = (..act, fill: pale-orange, draw: orange)
-    let pn = (..act, fill: white, draw: navy)
-    let hand = (line-width: widths.semithick, draw: muted, end: arrow-tip("Stealth", length: 2mm, line: widths.semithick))
-    let num = (font: font("tiny", weight: "bold", fill: muted),)
-    for (t, x) in (("Department / manager", 0), ("Human Resources", 4), ("Candidate", 8), ("Selection panel", 12)) {
-      rectangle((x - 1.65, 0.42), (x + 1.65, 1.12), rounded: 1.2mm, fill: navy, draw: none)
-      node((x, 0.77), [#t], ..lane, text-width: 3.1)
+    let pitch = 3.6
+    let lane = (..utpstep, draw: mix(blue, 42%), fill: pale-blue, text-width: 3.0,
+      min-height: 0.83, font: font("footnote", weight: "bold", fill: navy))
+    let act = (..utpstep, draw: blue, fill: pale-blue, text-width: 2.95, min-height: 0.74,
+      font: font("footnote", fill: navy), inner-xsep: 1.5mm, inner-ysep: 1.3mm)
+    let decision = (..act, draw: orange, fill: pale-orange)
+    let offer = (..act, draw: teal, fill: pale-teal)
+
+    for (i, label) in ([Department / manager], [Human Resources], [Candidate], [Selection panel]).enumerate() {
+      node((i * pitch, 0.74), label, ..lane)
+      if i > 0 {
+        let x = (i - 0.5) * pitch
+        connect((x, 0.16), (x, -10.91), ..proclink)
+      }
     }
-    for x in range(2, 11, step: 4) {
-      connect((x, 0.3), (x, -10.15), dash: "dashed", draw: mix(muted, 35%))
-    }
-    node((0, -0.35), [identify a staffing need], name: "s1", ..act)
-    node((0, -1.32), [raise a hiring request with requirements], name: "s2", ..act)
-    node((4, -2.29), [perform job analysis, prepare the posting], name: "s3", ..hr)
-    node((4, -3.26), [advertise the vacancy], name: "s4", ..hr)
-    node((8, -4.23), [submit an application], name: "s5", ..cd)
-    node((4, -5.2), [receive and screen applications], name: "s6", ..hr)
-    node((12, -6.17), [interview the shortlist], name: "s7", ..pn)
-    node((8, -7.14), [complete the skills assessment], name: "s8", ..cd)
-    node((4, -8.11), [complete references and background checks], name: "s9", ..hr)
-    node((12, -9.08), [review the evidence, select a candidate], name: "s10", ..pn)
-    node((4, -10.05), [issue the offer: salary, benefits, start date], name: "s11", ..hr)
-    for (a, b) in (("s1", "s2"), ("s2", "s3"), ("s3", "s4"), ("s4", "s5"), ("s5", "s6"), ("s6", "s7"), ("s7", "s8"), ("s8", "s9"), ("s9", "s10"), ("s10", "s11")) {
-      connect(a, b, ..hand)
-    }
-    for (n, s) in ((1, "s1"), (2, "s2"), (3, "s3"), (4, "s4"), (5, "s5"), (6, "s6"), (7, "s7"), (8, "s8"), (9, "s9"), (10, "s10"), (11, "s11")) {
-      node((rel: (-0.1, 0), to: s + ".west"), [#n], ..num, anchor: "east")
+
+    let events = (
+      (0, [Identify a staffing need], act),
+      (0, [Raise a hiring request with requirements], act),
+      (1, [Perform job analysis, prepare the posting], act),
+      (1, [Advertise the vacancy], act),
+      (2, [Submit an application], act),
+      (1, [Receive and screen applications], act),
+      (3, [Interview the shortlist], act),
+      (2, [Complete the skills assessment], act),
+      (1, [Complete references and background checks], act),
+      (3, [Review the evidence, select a candidate], decision),
+      (1, [Issue the offer: salary, benefits, start date], offer),
+    )
+    for (i, (column, label, style)) in events.enumerate() {
+      let y = -0.38 - 1.01 * i
+      let name = "event-" + str(i)
+      node((column * pitch, y), label, name: name, ..style)
+      node((-2.05, y), [#(i + 1)], font: font("footnote", weight: "bold", fill: muted))
+      if i > 0 {
+        connect("event-" + str(i - 1), name, ..arr)
+      }
     }
   })
 ]
@@ -175,10 +182,4 @@ After hiring, HR information supports other processes:
 
 #exercises[
   Choose one role from the Tutorial 8 “dream job” activity. Create a compact selection matrix with five criteria, the evidence used to judge each criterion, and an importance rating. Then identify which fields belong in long-term employee master data and which belong only in the recruitment transaction.
-]
-
-#questions[
-  + Name three ways a paper-based recruitment process can lose a strong candidate.
-  + Why are an Odoo Employee and an Odoo User conceptually different?
-  + Give one example of HR information needed by another functional area and one example of information HR needs from that area.
 ]

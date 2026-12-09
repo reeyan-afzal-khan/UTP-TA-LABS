@@ -3,7 +3,7 @@
 
 = P2P Lending and Crowdfunding <ch:p2p-crowdfunding>
 
-#chapterguide[Chapter~@ch:financial-inclusion explained why conventional lending can leave small, risky, or thin-file borrowers underserved.][compare traditional and alternative lending, distinguish the major crowdfunding models, explain platform credit scoring and risk mitigation, and analyze the competitive advantages and limitations of P2P finance.]
+#chapterguide[Review underserved borrowers in Chapter~@ch:financial-inclusion.][Compare crowdfunding models, platform credit scoring, and P2P lending risks.]
 
 Week 3 turns the ideas of disintermediation and inclusion into a concrete financial model. Instead of a bank collecting deposits and then choosing which borrowers to fund from its balance sheet, an online platform can match many individual fund providers with borrowers or projects.
 
@@ -252,6 +252,26 @@ P2P platforms use scoring models to estimate creditworthiness. The lecture sugge
 
 == Diversification as a risk-mitigation mechanism
 
+#conceptfig([Splitting the same capital limits any one loss.], [With no recovery from one default, the loss is RM1,000 in the concentrated portfolio and RM50 in the split portfolio.], label: <fig:diversification-loss>)[
+  #canvas({
+    let heading = (font: font("small", weight: "bold", fill: navy), anchor: "west")
+    let result = (font: font("small", weight: "bold", fill: red), anchor: "west")
+    node((0, 1.6), [One borrower], ..heading)
+    rectangle((0, 0.5), (10, 1.2), draw: red, fill: pale-red, rounded: 1.3mm)
+    node((5, 0.85), [RM1,000 in one loan], font: font("script", weight: "bold", fill: red))
+    node((10.3, 0.85), [RM1,000 lost], ..result)
+    node((0, -0.25), [Twenty borrowers], ..heading)
+    for pos in range(20) {
+      let x = 0.5 * pos
+      let loss = pos == 0
+      rectangle((x, -1.35), (x + 0.46, -0.65), draw: if loss { red } else { teal },
+        fill: if loss { pale-red } else { pale-teal })
+    }
+    node((10.3, -1), [RM50 lost], ..result)
+    node((5, -1.7), [RM50 per loan], font: font("script", fill: muted))
+  })
+]
+
 Some platforms reduce lender exposure by limiting the amount invested in one project or forcing investments to be spread across many loans.
 
 Suppose an investor has a fixed amount of capital. Putting everything into one borrower makes the outcome depend heavily on that one borrower’s repayment. Splitting the amount across many independent borrowers reduces the damage caused by any one default.
@@ -345,14 +365,4 @@ When asked to compare a bank loan with P2P lending, do not stop at “P2P is che
 
 #exercises[
   A micro-business needs RM20,000 but has limited collateral and a short operating history. Compare how a traditional bank and a P2P platform might assess the application. Identify one advantage and one risk for the borrower, the fund provider, and the intermediary in each model.
-]
-
-#questions[
-  + Define crowdfunding and P2P lending.
-  + What four crowdfunding models are used in the lecture, and what does the contributor receive in each?
-  + Why are small loans expensive for a high-fixed-cost bank to underwrite?
-  + What is the difference between adverse selection and moral hazard?
-  + How can alternative data help an underbanked borrower?
-  + Why does portfolio diversification reduce but not eliminate P2P investment risk?
-  + Name three competitive advantages and two limitations of P2P lending.
 ]

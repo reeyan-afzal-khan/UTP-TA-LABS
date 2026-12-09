@@ -6,57 +6,57 @@
 #labproject[Data-quality audit: define rules before cleaning][
   #strong[Coverage.] Chapter~#ref(<ch:quality>). \
 
-  #strong[Goal.] You should be able to distinguish missingness, invalid values, inconsistent categories, duplicate records, and structural absence; then choose a defensible treatment based on variable meaning and analytical purpose. \
+  #strong[Goal.] Distinguish missing, invalid, inconsistent, duplicate and structurally absent values. Choose treatments that fit the analysis. \
 
   #strong[Datasets.] `iris_dataset.csv` and `titanic_dataset.csv`; Ames Housing and Red Wine Quality are used as extensions. \
 
-  #strong[Scenario.] You have received data from multiple sources and must decide whether it is fit for analysis. The objective is not to make the data “look clean”, but to identify defects, document rules, and preserve an auditable record of every transformation.
+  #strong[Scenario.] Audit data from several sources for fitness, and document the rule behind each change.
 
   #include "visuals/02-flow.typ"
 
-  #strong[Run the complete script.] Start a clean R session in the course folder. Each step continues the same file; comment headings identify the operation performed by the next block.
+  #labsetup[
+    Run the complete script from the course folder in a fresh R session. Follow its comment headings as you work through the steps.
 
-  ```terminal
-  Rscript all_experiments/lab02_data_quality.R
-  ```
+    ```terminal
+    Rscript all_experiments/lab02_data_quality.R
+    ```
+  ]
 
-  #strong[Step 1.] Load, validate and prepare the data
+  #labstep[Step 1 · Load, validate and prepare the data]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab02_data_quality.R", first: 1, last: 26, lang: "r")
 
-  #strong[Step 2.] Standardise category labels without modifying the raw field.
+  #labstep[Step 2 · Standardise labels and preserve raw categories]
 
   #include "visuals/02-trace.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab02_data_quality.R", first: 27, last: 48, lang: "r")
 
-  #strong[Step 3.] Demonstrate a documented derived field rather than overwriting Age.
+  Record every issue in a data-quality log using #emph[rule $arrow.r$ evidence $arrow.r$ action $arrow.r$ consequence].
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:quality>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Read the assignment and the condition around it before interpreting the count. This is a documented cleaning demonstration. If using imputation in a prediction workflow, learn its replacement value from training rows only.
+  #labstep[Step 3 · Document a derived age field and keep the original]
 
   #include "visuals/02-worked-case.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab02_data_quality.R", first: 49, last: 68, lang: "r")
 
-  #strong[Step 4.] Extension A - Ames Housing: inspect high-missingness fields before assigning meaning.
+  #labnext[you can identify the changed rows, reproduce the count, and recover the original ages. For prediction, learn imputation values from the training rows only.]
+
+  #labstep[Step 4 · Extension A · Inspect missing fields in Ames Housing]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab02_data_quality.R", first: 69, last: 78, lang: "r")
 
-  #strong[Step 5.] Extension B - Red Wine Quality: identical feature rows are not automatically bad records.
+  #labstep[Step 5 · Extension B · Investigate identical feature rows in Red Wine Quality]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab02_data_quality.R", first: 79, last: 85, lang: "r")
 
-  #strong[Chapter connection.] Revisit #link(<ch:quality>)[the chapter explanation] and map its states to the steps below.
+  Use the #link(<ch:quality>)[chapter explanation] to trace what changed at each step.
 
   #include "visuals/02-data-quality-chapter.typ"
 
-  #checklist[
-    #strong[Explain and extend your result.] Audit one cleaning decision with before/after values and a reason. Compare the relevant distribution before and after treatment, including the count of observations.
+  #labstep[Extend your result]
 
-    #strong[Required evidence.] Submit a data-quality log with each issue written as #emph[rule $arrow.r$ evidence $arrow.r$ action $arrow.r$ consequence]. Include at least one issue you deliberately leave unchanged because the evidence is insufficient to justify a transformation.
+  Audit one cleaning decision with before/after values and a reason. Compare the relevant distribution before and after treatment, including the count of observations.
 
-    #strong[Professional standard.] A cleaning step is acceptable only when another analyst can determine what changed, why it changed, and whether the original value is still recoverable.
-  ]
+  Record at least one issue you leave unchanged and explain what evidence is missing. Make each decision auditable using the original and derived values.
 ]

@@ -127,16 +127,3 @@ For an “analyze” or “evaluate” question, use this order:
   + #term[Explain the incumbent or regulatory response.]
   + #term[Conclude with the condition under which the innovation creates sustainable value.]
 ]
-
-#questions[
-  Without looking back, answer these eight prompts in one or two sentences each:
-
-  + Why did the 2008 crisis help create an opening for FinTech?
-  + How do digital financial services change the economics of financial inclusion?
-  + Why can P2P lending serve a borrower rejected by a bank?
-  + Why does a good mobile app still depend on legacy core integration?
-  + Why can a digital-only bank have millions of users and still lose money?
-  + How do hash references make blockchain history tamper-evident?
-  + Why does Big Tech care about financial services even if direct banking profit is modest?
-  + Why is Bitcoin’s private-key model both empowering and risky?
-]

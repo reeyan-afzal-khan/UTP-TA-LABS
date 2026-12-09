@@ -4,7 +4,7 @@
 
 = Searching and debugging history <ch:investigate>
 
-Think of Git history as a shelf of saved drafts. `git log` helps you locate a draft, and `git show` opens it. When you know the change you are looking for, start by narrowing the search.
+#chapterguide[A repository with several commits.][Find a change or isolate the first broken commit.]
 
 == Name commits and compare branches <sec:ranges>
 
@@ -43,9 +43,7 @@ Use `git blame -w -L 12,20 -- index.html` to see which commits last touched line
 
 == Find the first broken version <sec:bisect>
 
-`git bisect` works like guessing a number by asking whether it is higher or lower. You give Git one version that works and one that fails. Each test of a midpoint narrows down the range.
-
-#utpfig([The lines mark the remaining candidate commits after each test. F is the first failing commit.], label: <fig:bisect>)[
+#conceptfig([Test halfway between a good commit and a bad one.], [Each result narrows the search. F is the first bad commit.], label: <fig:bisect>)[
   #canvas({
     let names = ("A", "B", "C", "D", "E", "F", "G", "H", "I")
     for (i, l) in names.enumerate() {

@@ -8,6 +8,7 @@
 
 #cover()
 #contents()
+#include "chapters/course-map.typ"
 #show: mainmatter
 
 // Keep command names within diagrams and captions in the book's text face.
@@ -19,7 +20,9 @@
 #part([Set Up and Submit], body: [
   Git keeps snapshots of your work on your computer. GitHub is where your instructor can see the snapshots you push.
 
-  #image("figures/02-stage-commit-push.svg", width: 100%, alt: "Git add selects work from your folder, git commit records it locally, and git push sends the commit to GitHub.")
+  #utpfigure[
+    #image("figures/02-stage-commit-push.svg", width: 100%, alt: "Git add selects work from your folder, git commit records it locally, and git push sends the commit to GitHub.")
+  ]
 
   #listopts(leftmargin: 1.65em, itemsep: 0.4em, topsep: 0.35em)[
     + Run `git --version`. If Git is missing, start with #chapref(<ch:git-ssh-setup>).

@@ -3,7 +3,7 @@
 
 = Stacks <ch:stacks>
 
-#chapterguide[Linked lists can be used to build other abstract data types; arrays provide a fixed contiguous alternative.][explain a stack as a LIFO ADT, trace push/pop/peek operations, identify overflow and underflow, and implement array-based and linked-list stacks in C++.]
+#chapterguide[Arrays and linked lists.][Trace LIFO operations, overflow, and underflow.]
 
 A #term[stack] is an abstract data type in which access occurs at one end called the #term[top]. The defining rule is #term[LIFO]: Last In, First Out.
 
@@ -250,8 +250,4 @@ output column only ever grows.
     [#emph[end]], [pop remaining], [#hide[x]], [A B C \* + D -],
   )], font: font("small"), anchor: "north-west", inner-sep: 0pt)
   })
-]
-
-#questions[
-  After `push(10)`, `push(20)`, `push(30)`, `pop()`, and `peek()`, what value is returned by `peek()`? What condition causes underflow?
 ]

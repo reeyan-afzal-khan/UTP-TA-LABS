@@ -3,7 +3,7 @@
 
 = Queues <ch:queues>
 
-#chapterguide[Know the constrained-access idea from stacks and the array/linked-list implementation alternatives.][explain FIFO, trace front/rear movement, implement enqueue/dequeue, explain why circular queues reuse array space, and distinguish linear, circular, and priority queues at the level covered by the slides.]
+#chapterguide[Stacks, arrays, and linked lists.][Trace FIFO operations and compare linear, circular, and priority queues.]
 
 A #term[queue] is a linear data structure that follows #term[FIFO]: First In, First Out. Insertion occurs at the #term[rear]; deletion occurs at the #term[front].
 
@@ -250,8 +250,4 @@ It also states that priority queues can be implemented using arrays or linked li
 
 #note[
   #strong[Queue lab manual.] The manual supplies the priority-ordering rules and the array/linked-list implementation options, but it does not specify a particular insertion strategy, heap representation, or priority convention such as whether a numerically larger value means higher priority. Any implementation should document that design choice.
-]
-
-#questions[
-  Why can a simple linear array queue appear full even when unused slots exist near index 0? How does modulo arithmetic fix that issue in a circular queue?
 ]

@@ -4,30 +4,11 @@
 
 = How Git saves your work <ch:saving-work>
 
-#chapterguide[#chapref(<ch:repo-submission>): a repository on your computer, linked to GitHub, with one commit pushed.][name the four places your work lives; read `git status` and `git diff` and act on them; stage part of a change; read history with `git log` and `git show`; write commit messages a reviewer can use; keep secrets, environments and stray files out with `.gitignore`; stop line endings from spoiling your diffs; and submit later updates with confidence.]
-
-Most people learn Git as a list of commands to copy. That works until something unexpected appears on the screen, and then there is nothing to reason with. This chapter gives you the picture instead: where your work sits at each moment, and which command moves it. Every later chapter, including the advanced ones, uses the same picture.
-
-#heading(depth: 3, numbering: none)[The running example]
-
-The chapters in this part follow one small project. You and a teammate run a club, and its plans are lost in a group chat, so the two of you build a to-do page that everyone can read. It starts as a single file, `index.html`, and grows a style sheet, a login page and a dark theme. To follow along, make a folder called `todo-app`, save these two lines in it as `index.html`, and turn it into a repository:
-
-```html
-<h1>To-Do</h1>
-<ul id="tasks"></ul>
-```
-
-```terminal
-cd todo-app
-git init -b main
-git status
-```
-
-You can run every command in this part inside `todo-app` without touching your course repository. Delete the folder whenever you like and start again.
+#chapterguide[A repository with one commit pushed to GitHub. See #chapref(<ch:repo-submission>).][Trace an edit from the working folder to GitHub.]
 
 == The four places your work lives <sec:four-places>
 
-#utpfig([The upper arrows publish a change. The lower arrows show the source Git reads when it restores or fetches a version.], label: <fig:four-places>)[
+#conceptfig([Stage the edit, commit the snapshot, then push it.], [The lower arrows show which version Git reads when you restore or fetch.], label: <fig:four-places>)[
   #canvas({
     let positions = (0, 4.0, 8.0, 12.2)
     node((4.0, 1.66), [On your computer], ..gtitle)
@@ -60,21 +41,36 @@ You can run every command in this part inside `todo-app` without touching your c
 ]
 
 #describe-nextline(31mm)[
-  / Working folder: The ordinary files you open and edit. Git calls it the #term[working tree].
-  / Staging area: A tray on which you pack the changes for your next snapshot. Git also calls it the #term[index].
-  / Local repository: Every snapshot you have saved, kept in the hidden `.git` folder inside your project. Each snapshot is a #term[commit].
-  / Remote: A copy of the repository somewhere else, usually GitHub. Its short name is #term[origin].
+  / Working folder: Files you edit. Git calls it the #term[working tree].
+  / Staging area: Changes selected for the next snapshot. Git calls it the #term[index].
+  / Local repository: Saved snapshots, or #term[commits], in the hidden `.git` folder.
+  / Remote: Another copy of the repository, usually named #term[origin].
 ]
 
 #note[
-  A file can be different in each place at the same time. You may have edited `index.html` (working folder), staged only part of that edit (staging area), while the last commit still holds the old version (local repository) and GitHub holds an even older one. `git status` and `git diff` exist to tell you which differences exist and where.
+  `index.html` can have current edits, a partly staged change, a local commit, and an older version on GitHub. Use `git status` to locate the changes and `git diff` to read them.
 ]
+
+#heading(depth: 3, numbering: none)[Try it in a scratch repository]
+
+Create `todo-app` and save these lines as `index.html`. Later examples add a style sheet, a login page, and a dark theme to this project.
+
+```html
+<h1>To-Do</h1>
+<ul id="tasks"></ul>
+```
+
+```terminal
+cd todo-app
+git init -b main
+git status
+```
 
 == The everyday loop: status, add, commit <sec:everyday-loop>
 
 === Read `git status` first
 
-`git status` changes nothing; it only looks. Run it before and after every other command until reading it becomes a habit. Suppose you have started a task form in `index.html` and written a new `style.css`:
+Run `git status` before and after staging. Here, `index.html` has edits and `style.css` is new.
 
 ```terminal
 $ git status
@@ -104,11 +100,9 @@ no changes added to commit (use "git add" and/or "git commit -a")
   )
 ]
 
-The grey lines in brackets are Git's own hints. They are usually the right next command.
-
 === Why there is a staging area
 
-The task form is half finished, but the style sheet is done. If you saved everything now, the snapshot would contain a broken form, and you could never come back to a version where the styles were finished and the page still worked. The staging area lets you choose:
+Stage just `style.css` to save a working snapshot while you finish the form.
 
 ```terminal
 git add style.css
@@ -149,7 +143,24 @@ git config --global core.editor "code --wait"
 
 == See exactly what changed: `git diff` <sec:diff>
 
-`git status` names the files that differ; `git diff` shows the lines. Which two places it compares depends on how you call it.
+#conceptfig([Pick the two versions to compare.], [Each arrow starts at the baseline for that diff.], label: <fig:diff-versions>)[
+  #canvas({
+    let command(body) = text(size: sizes.small, weight: "semibold", fill: navy, body)
+    node((0, 0), [*Last commit* \ `HEAD`], name: "head", ..gplace)
+    node((4.45, 0), [*Staging area* \ Next commit], name: "index", ..gplace)
+    node((8.9, 0), [*Working folder* \ Current edits], name: "work", ..gplace)
+
+    connect("head", "index", ..gforward)
+    connect("index", "work", ..gforward)
+    node((2.225, -1.0), command[`git diff --staged`], ..gcmdlabel)
+    node((6.675, -1.0), command[`git diff`], ..gcmdlabel)
+
+    connect("head.north", (0, 1.35), (8.9, 1.35), "work.north", ..gforward)
+    node((4.45, 1.45), command[`git diff HEAD`], anchor: "south", ..gcmdlabel)
+  })
+]
+
+`git status` names the files that differ. `git diff` shows the changed lines between the versions selected by the command.
 
 #utptable[
   #tabularx(
@@ -356,6 +367,8 @@ git commit -m "Normalise line endings"
 
 Save your correction, then stage, review, commit and push as in #chapref(<ch:repo-submission>).
 
-#image("../figures/04-push-a-fix.svg", width: 100%, alt: "A new commit updates the repository link. A link to the first commit still opens the first snapshot.")
+#utpfigure[
+  #image("../figures/04-push-a-fix.svg", width: 100%, alt: "A new commit updates the repository link. A link to the first commit still opens the first snapshot.")
+]
 
 If `git status` says your branch is ahead of `origin/main`, you still have local commits to push. After pushing, check the required branch on GitHub and follow the brief's rules for updating a submitted link.

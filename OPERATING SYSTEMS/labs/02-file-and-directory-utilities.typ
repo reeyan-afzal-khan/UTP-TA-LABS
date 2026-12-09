@@ -4,15 +4,13 @@
 #labsection(2, label: <sec:lab02>)[Files, metadata, and reliable CLI utilities]
 
 #labproject[Read file metadata, copy bytes safely, and report search status][
-  #strong[Coverage.] Chapter~#ref(<ch:files-cli>): contents vs. metadata, file descriptors, exit status. \
+  #strong[Read first.] Chapter~#ref(<ch:files-cli>): contents vs. metadata, file descriptors, exit status.
 
-  #strong[Goal.] Run three small utilities and verify them with standard Linux commands. \
-
-  #strong[Explain.] Explain what each utility promises to the user and how it reports failure.
+  #strong[Goal.] Run three small utilities and verify them with standard Linux commands. Explain what each utility promises to the user and how it reports failure.
 
   #include "visuals/02-flow.typ"
 
-  #heading(depth: 2, numbering: none)[Source code]
+  #labstep(outline: true)[Source code]
 
   #labsourcecard[`file_info.c`][Read metadata with `stat()`.][The program does not read the file’s contents; it reads information #emph[about] the file.]
 
@@ -20,9 +18,7 @@
 
   #include "visuals/02-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:files-cli>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Follow the early returns before reading the printed metadata. With no argument, the program shows usage; with a nonexistent path, stat fails; with a valid path, the populated struct is inspected. Inode numbers are machine-specific and should be compared within your own run. Test all three branches and record the exit status immediately after each command.
+  #strong[Trace the code.] Follow the early returns before reading the printed metadata. With no argument, the program shows usage; with a nonexistent path, stat fails; with a valid path, the populated struct is inspected. Inode numbers are machine-specific and should be compared within your own run. Test all three branches and record the exit status immediately after each command.
 
   #include "visuals/02-worked-case.typ"
 
@@ -48,7 +44,7 @@
 
   #numbered[#lstinput("/OPERATING SYSTEMS/all_experiments/Lab02/mini_grep.c", first: 31, last: 39, lang: "c")]
 
-  #heading(depth: 2, numbering: none)[Task 1 --- Build and inspect metadata]
+  #labstep(outline: true)[Task 1 --- Build and inspect metadata]
 
   ```bash
   cd all_experiments/Lab02
@@ -61,7 +57,7 @@
 
   Match at least three fields between the program and `stat`: size, inode, link count, or permissions.
 
-  #heading(depth: 2, numbering: none)[Task 2 --- Verify the copy, not just the message]
+  #labstep(outline: true)[Task 2 --- Verify the copy, not just the message]
 
   ```bash
   ./file_copy sample.txt copy.txt
@@ -70,9 +66,9 @@
   ls -l sample.txt copy.txt
   ```
 
-  A `cmp` status of 0 is independent evidence that the byte contents are equal.
+  #labnext[`cmp` returns status 0 for the original and copy, confirming identical bytes.]
 
-  #heading(depth: 2, numbering: none)[Task 3 --- Treat exit status as part of the interface]
+  #labstep(outline: true)[Task 3 --- Treat exit status as part of the interface]
 
   ```bash
   ./mini_grep kernel sample.txt; echo "status=$?"
@@ -80,9 +76,9 @@
   ./mini_grep kernel missing.txt; echo "status=$?"
   ```
 
-  Create a three-row table: command, visible output, exit status, meaning.
+  Create a three-row table with the command, visible output, exit status, and meaning. Verify that `mini_grep` returns 0 for a match, 1 for no match, and 2 for a missing file.
 
-  #heading(depth: 2, numbering: none)[Task 4 --- Controlled edit in Vim]
+  #labstep(outline: true)[Task 4 --- Controlled edit in Vim]
 
   Open `mini_grep.c`. Change the match output from `FILE:LINE: text` to begin with #raw("MATCH "). Save, recompile, and confirm that the exit status rules did not change.
 
@@ -90,22 +86,10 @@
     A professional CLI tool has two audiences: a person reads its output; another program can read its exit status.
   ]
 
-  #questions[
-    + Which information belongs to file metadata rather than file contents?
-    + Why must a copy program check the return value from `read()` and `write()`?
-    + Why is exit status useful even when a command already prints a message?
-  ]
-
-  #strong[Chapter connection.] Revisit #link(<ch:files-cli>)[the chapter explanation] and map its states to the steps below.
-
   #include "visuals/02-file-and-directory-utilities-chapter.typ"
 
-  #checklist[
-    #strong[Explain and extend your result.] Use a small scratch input with repeated and blank lines. Predict each pipeline stage, run it and compare the final counts with a manual tally.
+  #labstep[Explain and extend your result]
 
-    - At least three metadata fields from `file_info` match `stat`.
-    - `cmp` returns status~0 for the original and the copy.
-    - `mini_grep` returns 0 for a match, 1 for no match, and 2 for a missing file.
-    - After the Vim edit the output begins with `MATCH` and the exit-status rules are unchanged.
-  ]
+  Use a small scratch input with repeated and blank lines. Predict each pipeline stage, run it and compare the final counts with a manual tally.
+
 ]

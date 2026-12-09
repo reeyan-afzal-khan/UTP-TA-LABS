@@ -11,9 +11,11 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
+#part([Foundations: Questions, Data, and Reproducibility], body: lab-start(
+  [Frame a question in R and build a data profile that someone else can reproduce.],
+  <sec:lab01>,
+))
 #include "chapters/00-toolkit.typ"
-
-#part[Foundations: Questions, Data, and Reproducibility]
 #include "chapters/01-data-science-workflow.typ"
 #include "labs/01-data-science-workflow.typ"
 

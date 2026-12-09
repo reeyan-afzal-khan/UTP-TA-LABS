@@ -4,39 +4,44 @@
 #labsection(5, label: <sec:lab05-ftp>)[FTP: a service on top of a working network]
 
 #labproject[Turn a router into a file server, in the right order][
-  #strong[Coverage.] Chapter~#ref(<ch:ftp>). \
+  #strong[Read.] Chapter~#ref(<ch:ftp>)
 
-  #strong[Goal.] Configure an FTP server and client, and internalise the habit of proving each layer before building on it.
+  Verify connectivity, authentication, and file transfer in that order.
 
   #include "visuals/05-flow.typ"
 
-  #strong[Worked implementation: FTP over the verified two-router link.]
-  Use fresh lab devices. These blocks target the classic eNSP VRP command family used in the chapter. Match interface names with `display interface brief`. Enter each block on its named device; respond to interactive prompts before continuing.
+  #labstep[Worked example · FTP over the verified two-router link]
+  #labsetup[Use fresh eNSP devices with classic VRP. Match interfaces with `display interface brief`. Apply each block to its named device and answer its prompts before moving on.]
 
-  #strong[R1 server.] Cable R1 GE0/0/0 to R2 GE0/0/0. This credential is only for the isolated classroom topology.
+  #labstep[R1 server]
+
+  Cable R1 GE0/0/0 to R2 GE0/0/0. This credential is only for the isolated classroom topology.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab05-01.txt", lang: "terminal")
 
-  #strong[R2 client.] Configure R2, then prove connectivity.
+  #labstep[R2 client]
+
+  Configure R2, then prove connectivity.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab05-02.txt", lang: "terminal")
 
-  #strong[Server file.] On R1 save a lab configuration, confirming the prompt. Run dir and use the exact filename shown.
+  #labstep[Server file]
+
+  On R1 save a lab configuration, confirming the prompt. Run dir and use the exact filename shown.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab05-03.txt", lang: "terminal")
 
-  #strong[Client session.] On R2 connect, enter ftpuser and the lab password when prompted. In the FTP prompt run binary, dir and get. If the server stored a different filename, substitute it.
+  #labstep[Client session]
+
+  On R2 connect, enter ftpuser and the lab password when prompted. In the FTP prompt run binary, dir and get. If the server stored a different filename, substitute it.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab05-04.txt", lang: "terminal")
 
-  #strong[Expected evidence.] The retrieved file must exist on R2 and have the same byte count as on R1. A ping alone does not prove a successful FTP transfer.
+  #labnext[R2 holds the retrieved file and its byte count matches the copy on R1.]
 
-  #note[
-    This lab is short, and its real lesson is diagnostic order. Every step below verifies the layer beneath it before adding anything. Skip a verification and a later failure becomes ambiguous --- you will not know whether the problem is routing, authentication, or the file system.
-  ]
+  A successful ping confirms IP reachability. Check the file to verify the transfer.
 
-  #v(6pt)
-  #strong[Step 1 --- Prove IP connectivity first.]
+  #labstep[Step 1 · Prove IP connectivity first]
 
   Before touching FTP, ping the server from the client.
 
@@ -46,14 +51,13 @@
     Ping first. Always. It costs five seconds and eliminates three layers of possible causes.
   ]
 
-  #v(6pt)
-  #strong[Step 2 --- Enable the server and set its directory.]
+  #labnext[the IP connectivity test succeeds.]
+
+  #labstep[Step 2 · Enable the server and set its directory]
 
   #include "visuals/05-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:ftp>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Use the filename from the save step exactly. If authentication succeeds but retrieval fails, inspect the remote directory and transfer result separately. Keep the classroom credentials restricted to this practice topology.
+  Use the filename from the save step exactly. If authentication succeeds but retrieval fails, inspect the remote directory and transfer result separately. Keep the classroom credentials restricted to this practice topology.
 
   #include "visuals/05-worked-case.typ"
 
@@ -68,8 +72,7 @@
   <R1> dir flash:
   ```
 
-  #v(6pt)
-  #strong[Step 3 --- Authorise a user.]
+  #labstep[Step 3 · Authorise a user]
 
   ```terminal
   aaa
@@ -94,15 +97,15 @@
     If login behaves oddly, re-read this block before suspecting the network.
   ]
 
-  #v(6pt)
-  #strong[Step 4 --- Verify the server is listening.]
+  #labstep[Step 4 · Verify the server is listening]
 
   ```terminal
   <R1> display ftp-server
   ```
 
-  #v(6pt)
-  #strong[Step 5 --- Connect from the client.]
+  #labnext[`display ftp-server` confirms that the service is enabled.]
+
+  #labstep[Step 5 · Connect from the client]
 
   ```terminal
   <R2> ftp 192.168.1.1
@@ -138,8 +141,9 @@
     That single observation splits your troubleshooting in half.
   ]
 
-  #v(6pt)
-  #strong[Step 6 --- Transfer in both directions.]
+  Keep the `220`, `331` and `230` replies in your session record.
+
+  #labstep[Step 6 · Transfer in both directions]
 
   ```terminal
   [R2-ftp] dir
@@ -172,16 +176,10 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:ftp>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/05-ftp-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Download the saved demo configuration and compare its byte count and contents with the intended source. Record control-session evidence and transfer evidence separately.
+#labstep[Explain and extend]
 
-  - Ping succeeded before any FTP configuration was attempted.
-  - `display ftp-server` confirms the service is enabled.
-  - Session transcript includes the 220, 331, and 230 codes.
-  - Both `get` and `put` demonstrated, with `binary` set.
-  - Wireshark capture shows the credentials in plaintext.
-]
+Download the saved demo configuration and compare its byte count and contents with the intended source. Record control-session evidence and transfer evidence separately.
+
+Use binary mode for both `get` and `put`. In the existing lab capture, record how the control channel exposes the demonstration credentials.

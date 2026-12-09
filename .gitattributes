@@ -1,0 +1,7 @@
+# Keep lab setup entry points usable across checkouts.
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Published books and other PDF assets contain binary streams.
+*.pdf binary

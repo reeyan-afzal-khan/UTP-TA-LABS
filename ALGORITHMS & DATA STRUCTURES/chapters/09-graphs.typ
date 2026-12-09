@@ -3,7 +3,7 @@
 
 = Graphs <ch:graphs>
 
-#chapterguide[Understand non-linear structures, linked representations, and queue/stack behavior.][define $G(V,E)$, distinguish directed and undirected graphs, represent a graph with an adjacency matrix or adjacency list, trace BFS and DFS, and explain the spanning-tree constraints stated in the slides.]
+#chapterguide[Non-linear structures, links, queues, and stacks.][Represent a graph, trace BFS and DFS, and identify a spanning tree.]
 
 A #term[graph] generalizes the idea of connected data. The graph $G(V,E)$ contains a set of vertices $V$ and a set of edges $E$ that connect vertices.
 
@@ -357,8 +357,4 @@ The lab then asks students to find a #term[minimum spanning tree] of an undirect
 
 #note[
   The deck requests a greedy minimum-spanning-tree implementation but does not name a specific algorithm. Common textbook choices are Prim’s algorithm and Kruskal’s algorithm; naming them here is additional context, not material explicitly taught in the supplied slides.
-]
-
-#questions[
-  Why is an adjacency matrix often more wasteful for a sparse graph than an adjacency list? Which earlier ADT is directly reused by BFS, and which is reused by DFS?
 ]

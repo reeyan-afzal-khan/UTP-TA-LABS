@@ -3,7 +3,7 @@
 
 = Data Types and Data Quality <ch:quality>
 
-#chapterguide[You should be able to load a CSV and inspect its rows, columns, and summaries.][classify variable roles; audit missingness, duplicates, validity, and consistency; and document defensible cleaning decisions.]
+#chapterguide[CSV import and basic summaries.][Audit missing values, duplicates, and invalid records.]
 
 == Type means more than storage format
 
@@ -31,28 +31,7 @@ R reports storage classes such as numeric or character, but analysis also depend
 There is no dataset that is simply “clean” in the abstract. Quality means that the data are sufficiently accurate, complete, consistent, timely, and appropriately sampled for a particular question. A missing measurement may be harmless for one summary and fatal for another model. A duplicated transaction may be legitimate if the unit of analysis is a transaction, but a serious error if the table is supposed to contain one row per customer.
 
 #utpfig([The same table can be adequate for one task and inadequate for another because different questions depend on different fields and assumptions.], label: <fig:quality-purpose>)[
-  #canvas(x: 16.06cm, {
-    let sourcecard = (draw: mix(blue, 75%), fill: pale-blue, rounded: 1.8mm, line-width: 0.7472pt, text-width: 0.15 * 16.06, min-width: 0.19 * 16.06, min-height: 1.15, inner-xsep: 3mm, inner-ysep: 2.5mm, align: center, font: font("script", fill: navy))
-    let taskcard = (draw: mix(blue, 65%), fill: pale-blue, rounded: 1.8mm, line-width: 0.6974pt, text-width: 0.21 * 16.06, min-width: 0.255 * 16.06, min-height: 1.05, inner-xsep: 3.5mm, inner-ysep: 2mm, align: left, font: font("script", fill: navy))
-    let qualityflow = (line-width: 0.8468pt, draw: teal, end: arrow-tip("Stealth", length: 2mm, width: 1.5mm, line: 0.8468pt))
-    node((0.12, 0), [#text(fill: blue)[#strong[SHARED INPUT]] \ #v(2.9888pt)
-   The same dataset], name: "data", ..sourcecard)
-    node((0.43, 0.8), [#text(fill: blue)[#strong[QUESTION A]] \ #v(2.9888pt)
-   Requires a complete target.], name: "q1", ..taskcard)
-    node((0.43, -0.8), [#text(fill: blue)[#strong[QUESTION B]] \ #v(2.9888pt)
-   Requires reliable dates.], name: "q2", ..taskcard)
-    node((0.78, 0.8), [#text(fill: teal)[#strong[QUALITY CHECK]] \ #v(2.9888pt)
-   Is the target complete and reliable?], name: "a1", ..taskcard, draw: mix(teal, 80%), fill: pale-teal)
-    node((0.78, -0.8), [#text(fill: teal)[#strong[QUALITY CHECK]] \ #v(2.9888pt)
-   Are the dates complete and valid?], name: "a2", ..taskcard, draw: mix(teal, 80%), fill: pale-teal)
-    coordinate("split", (0.275, 0))
-    connect("data.east", "split", draw: teal, line-width: 0.8468pt)
-    connect("split", "|-", "q1.west", ..qualityflow)
-    connect("split", "|-", "q2.west", ..qualityflow)
-    connect("q1.east", "a1.west", ..qualityflow)
-    connect("q2.east", "a2.west", ..qualityflow)
-    circle-at("split", 1.2951pt, fill: teal, draw: none)
-  })
+  #include "/DATA SCIENCE/figures/data-quality-purpose.typ"
 ]
 
 == Four dimensions of a practical data audit
@@ -177,13 +156,6 @@ For supervised learning, target quality is especially important. If diagnosis la
     node((2.8, -1), [leaky features \
   treatment or information created after outcome], ..cellbad, min-width: 4, min-height: 1.15, align: center)
   })
-]
-
-#questions[
-  + Why should identifiers usually be excluded from averages and predictive features?
-  + What makes a range check different from a missing-value check?
-  + Why can median imputation make a distribution look less variable than it really is?
-  + Give one example of data leakage.
 ]
 
 == Worked audit: two datasets, two different quality stories

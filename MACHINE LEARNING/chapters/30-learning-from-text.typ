@@ -7,7 +7,7 @@
 
 = Learning from Text <ch:text>
 
-#chapterguide[Pipelines and leakage from #chapref(<ch:data>)\; cosine similarity from #chapref(<ch:foundations>)\; precision, recall and thresholds from #chapref(<ch:evaluation>)\; logistic regression and naive Bayes from #chapref(<ch:classification>) and #chapref(<ch:knn-nb>)\; and the SVD behind PCA from #chapref(<ch:dimred>).][turn messages into a table a model can read; say what a token, a vocabulary and a document-term matrix are; weigh words with tf-idf by hand; decide with evidence whether stop words, stemming and word pairs help; build a spam filter whose threshold protects real messages; search stored text by similarity; and explain what a word vector is, how one is learned without labels, and when it beats counting.]
+#chapterguide[Chapters~#ref(<ch:data>), #ref(<ch:foundations>), #ref(<ch:evaluation>), #ref(<ch:classification>)–#ref(<ch:knn-nb>), #ref(<ch:dimred>)][Represent text for classification and similarity search.]
 
 Suppose you had to sort a sack of letters written in a language you cannot read. You could still do it quite well. Letters that keep using the same unusual words probably belong in the same pile, and a word that appears in every letter tells you nothing about any of them. You would be counting marks on paper without understanding one of them.
 
@@ -512,16 +512,4 @@ A routine that fits most text problems:
 
 #exercises[
   In `demo_text.py`, set `CHECK_BOOK_NUMBERS = False`. Then change the rule in `strict_threshold` from one real message in a thousand to one in a hundred, by calling it with `allowed=0.01`, and run the script. How far does the threshold fall? How many more spam messages are caught in the test, and how many more real messages are lost? Which of the two rules would you choose for a phone, and which for a company's support inbox?
-]
-
-#questions[
-  + Define corpus, document, token and vocabulary, using a collection of customer reviews as the example.
-  + A document-term matrix has 20,000 rows and 50,000 columns, and an average document has 40 different words. What share of its cells is not zero, and why does that matter for memory?
-  + Three documents: "red apple", "green apple", "red red car". Compute the idf of `red`, `apple` and `car` with scikit-learn's formula, and then the tf-idf row of the third document before it is scaled.
-  + Give one task in which removing stop words is likely to hurt, and say which word shows it.
-  + Two messages have the same bag of words and opposite meanings. Name the change to the vectorizer that separates them, and what it costs.
-  + Half of the test messages contained a word never seen in training. What does a word vectorizer do with such a word, and why are character pieces less affected?
-  + A filter is tuned to flag at most one real message in a thousand, on 3,613 real messages. On the test it flags 3 of 903. Explain why this is not surprising.
-  + The word `gt` has one of the largest weights in a spam filter. What do you check, and what might you conclude?
-  + With all the labels, tf-idf beat averaged word vectors. With two labels for each class, it lost. Explain both results.
 ]

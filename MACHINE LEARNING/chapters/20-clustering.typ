@@ -5,7 +5,7 @@
 
 = Clustering <ch:clustering>
 
-#chapterguide[#chapref(<ch:unsupervised>), feature scaling, vectors, distances, and the Gaussian distribution from #chapref(<ch:foundations>).][trace $K$-means by hand; explain why starting points matter; choose $K$ with evidence; compute a silhouette; compare centroid, hierarchical, density and soft clustering; and treat a clustering as a hypothesis.]
+#chapterguide[#chapref(<ch:unsupervised>) and distance, scaling, and Gaussian distributions from #chapref(<ch:foundations>).][Compare cluster shapes and validate a grouping.]
 
 Sort the ten students of the study log into groups of similar students. Nobody has told us what the groups are. Each method in this chapter defines a group differently: $K$-means uses compact groups around a center, hierarchical methods build nested families, DBSCAN follows density, and mixture models give each row partial membership. We start with the first one and follow it by hand.
 
@@ -455,13 +455,4 @@ When reference labels happen to exist (for validation only), agreement measures 
   - Choose $K$ from the bend, the silhouette, stability and usefulness together.
   - Hierarchical clustering gives a tree of groupings, DBSCAN follows density and flags noise, and mixtures and fuzzy $C$-means allow partial membership.
   - A clustering is a hypothesis. Support it with evidence before acting on it.
-]
-
-#questions[
-  + What kind of cluster geometry does $K$-means favor, and why can scaling change the resulting partition?
-  + $K$-means never saw a label, yet it separated the crammers. How?
-  + Starting landmarks are at 2 and 9, and the points are 1, 3, 8, 10. What are the groups, the new landmarks, and the score after one full round?
-  + Why can inertia never tell you when to stop adding clusters?
-  + What does DBSCAN do with observations that do not belong to a sufficiently dense region?
-  + The name “crammers” is in the table above. Where did it come from?
 ]

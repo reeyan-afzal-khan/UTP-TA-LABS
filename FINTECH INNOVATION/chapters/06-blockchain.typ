@@ -3,7 +3,7 @@
 
 = Blockchain and Distributed Ledger Technology <ch:blockchain>
 
-#chapterguide[Earlier chapters focused on new business models built on conventional financial infrastructure. Weeks 6--7 move down a layer and ask whether the shared record itself can be redesigned.][explain blockchain and distributed ledgers, identify the five benefits emphasized in the lecture, describe public/private keys and digital signatures, explain blocks and Merkle trees, trace how new data are added, and compare blockchain with a centralized database.]
+#chapterguide[Review digital business models built on conventional financial infrastructure.][Follow a signed record into a block and compare distributed and central ledgers.]
 
 The lecture defines blockchain as a #term[peer-to-peer system for transacting value without a trusted third party sitting between every transaction]. The record of transactions is maintained as a shared ledger replicated across many nodes.
 
@@ -22,30 +22,7 @@ The lecture emphasizes three properties:
 + the current state is determined through a #term[consensus process] rather than by one authoritative copy.
 
 #utpfig([From a central ledger to a distributed ledger. One organization’s authoritative copy is replaced by many copies held by peers, with consensus rules deciding which records belong in the accepted state.], label: <fig:central-vs-distributed>)[
-  #canvas({
-    let c = (draw: blue, fill: pale-blue, rounded: 2mm, min-width: 2.2, min-height: 0.95, align: center, font: font("script", weight: "bold", fill: navy))
-    let auth = (draw: navy, fill: navy, text: white, rounded: 2mm, min-width: 2.7, min-height: 1.15, align: center, font: font("script", weight: "bold"))
-    let peer = (draw: teal, fill: pale-teal, shape: "circle", min-size: 1.2, align: center, font: font("script", weight: "bold", fill: navy))
-    let arr = (line-width: widths.thick, draw: muted, end: arrow-tip("Stealth", length: 1.8mm, line: widths.thick))
-    node((-4.3, 0), [Central \
-  authoritative ledger], name: "a", ..auth)
-    node((-4.3, 2), [User], name: "u1", ..c)
-    node((-4.3, -2), [User], name: "u2", ..c)
-    connect("u1", "a", ..arr)
-    connect("u2", "a", ..arr)
-    node((1.7, 1.7), [P1], name: "p1", ..peer)
-    node((4.3, 1.7), [P2], name: "p2", ..peer)
-    node((1.7, -1.7), [P3], name: "p3", ..peer)
-    node((4.3, -1.7), [P4], name: "p4", ..peer)
-    connect("p1", "p2", ..arr)
-    connect("p2", "p4", ..arr)
-    connect("p4", "p3", ..arr)
-    connect("p3", "p1", ..arr)
-    connect("p1", "p4", ..arr)
-    connect("p2", "p3", ..arr)
-    node((3, 0), [Distributed copies \
-  \+ consensus rules], font: font("script", fill: muted), align: center)
-  })
+  #include "../figures/ledger-models.typ"
 ]
 
 The advantage is that anyone with appropriate access can obtain a copy and there is no single authoritative copy whose compromise automatically defines the ledger. The disadvantage is that integrity is harder: the network must coordinate agreement across peers.
@@ -180,28 +157,39 @@ The lecture describes a blockchain as ordered units called #term[blocks]. Each b
 
 === Merkle tree
 
-A #term[Merkle tree] combines hashes of individual transactions into higher-level hashes until one top value remains: the #term[Merkle root]. The root acts as a compact commitment to the set of transactions in that block.
-
-#utpfig([A Merkle tree. Transaction hashes are combined pairwise until one value remains, the Merkle root, which commits to every transaction in the block.], label: <fig:merkle-tree>)[
+#conceptfig([One root fingerprint covers every transaction.], [Follow the highlighted path from transaction 2 to the root to see which hashes change after an edit.], label: <fig:merkle-tree>)[
   #canvas({
-    let t = (draw: blue, fill: pale-blue, rounded: 1.5mm, min-width: 2.2, min-height: 0.7, align: center, font: font("script", fill: navy))
-    let h-style = (draw: teal, fill: pale-teal, rounded: 1.5mm, min-width: 2.2, min-height: 0.7, align: center, font: font("script", weight: "bold", fill: navy))
-    let arr = (draw: muted, end: arrow-tip("Stealth", length: 1.7mm, line: 0.4pt))
-    node((-4.2, -2.2), [Transaction 1], name: "t1", ..t)
-    node((-1.4, -2.2), [Transaction 2], name: "t2", ..t)
-    node((1.4, -2.2), [Transaction 3], name: "t3", ..t)
-    node((4.2, -2.2), [Transaction 4], name: "t4", ..t)
-    node((-2.8, -0.7), [Hash(1,2)], name: "h1", ..h-style)
-    node((2.8, -0.7), [Hash(3,4)], name: "h2", ..h-style)
-    node((0, 0.9), [Merkle root], name: "r", ..h-style)
-    connect("t1", "h1", ..arr)
-    connect("t2", "h1", ..arr)
-    connect("t3", "h2", ..arr)
-    connect("t4", "h2", ..arr)
-    connect("h1", "r", ..arr)
-    connect("h2", "r", ..arr)
+    let base = (rounded: 1.5mm, min-width: 2.25, min-height: 0.76, align: center, font: font("script", fill: navy))
+    let input = (..base, draw: blue, fill: pale-blue)
+    let unchanged = (..base, draw: teal, fill: pale-teal)
+    let changed = (..base, draw: orange, fill: pale-orange)
+    let change-arrow = (draw: orange, line-width: widths.thick,
+      end: arrow-tip("Stealth", length: 2.2mm, line: widths.thick, color: orange))
+    for i in range(1, 5) {
+      let x = (i - 2.5) * 3.0
+      let key = str(i)
+      node((x, -3.8), [Transaction #key#(if i == 2 { [ \ edited] })], name: "t" + key,
+        ..(if i == 2 { changed } else { input }))
+      node((x, -2.3), [#raw("H" + key + " = hash(T" + key + ")")], name: "h" + key,
+        ..(if i == 2 { changed } else { unchanged }))
+      connect("t" + key, "h" + key, ..(if i == 2 { change-arrow } else { utparrow }))
+    }
+    node((-3, -0.65), [`H12 = hash(H1 || H2)`], name: "pair12", ..changed, min-width: 3.45)
+    node((3, -0.65), [`H34 = hash(H3 || H4)`], name: "pair34", ..unchanged, min-width: 3.45)
+    node((0, 1.15), [#strong[Merkle root] \ `hash(H12 || H34)`], name: "root", ..changed, min-width: 3.7)
+    connect("h1", "pair12", ..utparrow)
+    connect("h2", "pair12", ..change-arrow)
+    connect("h3", "pair34", ..utparrow)
+    connect("h4", "pair34", ..utparrow)
+    connect("pair12", "root", ..change-arrow)
+    connect("pair34", "root", ..utparrow)
   })
 ]
+
+A #term[Merkle tree] hashes each transaction, then hashes pairs of results from
+left to right until one value remains. The `||` in the figure means concatenate
+the two hashes in order before hashing them. The final #term[Merkle root] is a
+compact commitment to the transactions in the block and their order.
 
 If any transaction changes, its leaf hash changes, which changes higher-level hashes and ultimately the Merkle root.
 
@@ -337,15 +325,4 @@ If the answer to most of these questions is “no,” the added complexity of di
 
 #exercises[
   Analyze a pharmaceutical supply chain. Identify the participants, the shared facts they need to agree on, the provenance problem, one smart-contract opportunity, and one reason a conventional shared database might still be preferable.
-]
-
-#questions[
-  + What changes when a ledger moves from one authoritative copy to replicated peer copies?
-  + Name the five blockchain benefits emphasized in the lecture.
-  + What roles do a private key, public key, hash, and digital signature play?
-  + What is a Merkle root and why does it matter?
-  + Name the six Bitcoin-style block-header elements presented in the lecture.
-  + Why does changing an old block affect later blocks?
-  + What is the difference between a general node and a miner in the course framing?
-  + Give one situation where a normal centralized database may be a better choice than blockchain.
 ]

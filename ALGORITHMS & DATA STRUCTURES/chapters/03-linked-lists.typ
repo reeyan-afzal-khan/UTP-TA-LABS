@@ -3,7 +3,7 @@
 
 = Linked Lists I: Singly and Doubly Linked Lists <ch:linked-lists>
 
-#chapterguide[Know how arrays store data contiguously and provide direct index access.][explain nodes, head pointers, and address fields; compare arrays and linked lists; distinguish singly and doubly linked lists; and trace insertion, deletion, and traversal.]
+#chapterguide[Contiguous arrays and indexed access.][Compare list layouts and trace traversal, insertion, and deletion.]
 
 A linked list is a linear data structure made of a sequence of #term[nodes]. Each node stores data and one or more addresses that connect it to adjacent nodes. Unlike an array, the nodes do not need to occupy one contiguous block of memory.
 
@@ -100,23 +100,7 @@ Every visited node advances the pointer one link. If the desired element is near
 
 === Insert at the beginning
 
-#utpsteps[
-  + Allocate a new node.
-  + Point the new node’s `next` to the current head.
-  + Move `head` to the new node.
-]
-
-```cpp
-    Node* n = new Node{value, head};
-    head = n;
-}
-```
-
-#figref(<fig:sll-insert-head>) shows why the order of those two assignments matters. The new
-node must be told about the old first node #emph[before] `head` is moved. Reversing
-the steps overwrites the only reference to the rest of the list.
-
-#utpfig([Inserting 5 at the front. Step~2 must happen before step~3: once `head` has been reassigned, nothing else points at node 10, and the remainder of the list is unreachable.], label: <fig:sll-insert-head>)[
+#conceptfig([Link to the old head before moving `head`.], [To insert 5, connect it to 10 while `head` still points at 10.], label: <fig:sll-insert-head>)[
   #canvas({
     let dx = 1.62
     node((-1.15, 0), [#strong[1\.] allocate \
@@ -168,16 +152,18 @@ the steps overwrites the only reference to the rest of the list.
   })
 ]
 
+Allocate a new node and set its `next` to the old first node. The initializer below performs both steps. Once the new node links to the rest of the list, move `head` to it. Reassigning `head` before saving the old address loses the only reference to node 10 and the remaining nodes.
+
+```cpp
+void pushFront(Node*& head, int value) {
+    Node* n = new Node{value, head};
+    head = n;
+}
+```
+
 === Delete by value
 
-The Week III lab asks for deletion by value. A singly linked list must preserve access to the previous node so its `next` link can bypass the deleted node.
-
-#figref(<fig:sll-delete>) shows the reason. Deleting node 20 means node 10 must be made to
-point at node 30 --- but from node 20 there is no way back to node 10. The traversal must
-therefore stop one node #emph[early], which is why the loop above tests
-`current->next->data` rather than `current->data`.
-
-#utpfig([Deleting the node holding 20. The predecessor is redirected past the target, and only then is the target freed. Deleting before relinking would leave `current->next` pointing into released memory.], label: <fig:sll-delete>)[
+#conceptfig([Bypass the target before freeing it.], [Point 10 directly at 30, then release node 20.], label: <fig:sll-delete>)[
   #canvas({
     node((-0.6, 0), [before], font: font("small"), ..utplabel, anchor: "east", align: right)
     node((0, 0), [10], name: "x0", font: font("small"), ..utpnode, min-size: 0.85)
@@ -204,7 +190,11 @@ therefore stop one node #emph[early], which is why the loop above tests
   })
 ]
 
+The Week III lab asks for deletion by value. A singly linked list has no link back from node 20 to node 10, so the traversal stops one node early. The loop tests `current->next->data`, which leaves `current` on the node whose link must change. Save the target as `old`, bypass it with `current->next = old->next`, then free it. Freeing it first would leave `current->next` pointing into released memory. If the first node is the target, update `head` before freeing it.
+
+#block(breakable: false)[
 ```cpp
+bool deleteValue(Node*& head, int value) {
     if (head == nullptr) return false;
 
     if (head->data == value) {
@@ -228,6 +218,7 @@ therefore stop one node #emph[early], which is why the loop above tests
     return true;
 }
 ```
+]
 
 == Doubly linked lists
 
@@ -305,8 +296,4 @@ A doubly linked list stores two links in every node: `prev` and `next`. This sup
 
 #warning[
   “Insertion is easy in a linked list” does not mean “finding the insertion position is always fast.” If the program must first search through $n$ nodes to locate the position, that search still costs traversal time.
-]
-
-#questions[
-  Why can a doubly linked list move backward while a singly linked list cannot? If you already have a pointer to a middle node, which representation stores more information that can help with deletion?
 ]

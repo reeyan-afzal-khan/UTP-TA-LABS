@@ -4,7 +4,7 @@
 
 = Anomaly Detection <ch:anomaly>
 
-#chapterguide[#chapref(<ch:unsupervised>), distributions and quantiles from #chapref(<ch:foundations>), plus clustering and density ideas from #chapref(<ch:clustering>).][score anomalies with statistical rules and see how they fail; compare distance, local density and isolation; turn a score into a review list; and evaluate alerts at a real budget.]
+#chapterguide[Chapters~#ref(<ch:foundations>), #ref(<ch:unsupervised>)–#ref(<ch:clustering>)][Rank unusual cases and evaluate alerts within a review budget.]
 
 A security guard on a quiet night watches for whatever does not fit. Nobody gave the guard a catalog of every possible burglar. The guard knows what normal looks like, and notices departures. #term[Anomaly detection] works the same way: it ranks departures from a reference pattern, such as fraud, sensor failures or data-entry errors. Examples of the thing you are looking for are rare, expensive to label, and tomorrow’s may look nothing like yesterday’s.
 
@@ -205,12 +205,4 @@ Define the review process alongside the scoring model.
   - Distance alone penalizes naturally sparse groups; LOF judges a point against its own neighborhood.
   - Isolation forests need no distance: strangers separate after a few random cuts.
   - Evaluate at the real review budget. A ROC AUC of 0.95 and a 39% hit rate in the top 100 describe the same ranking.
-]
-
-#questions[
-  + Why is an anomaly score not automatically a probability of fraud, failure or error?
-  + How does a fixed review capacity turn anomaly detection into a ranking problem?
-  + What is the difference between detecting outliers in the training sample and novelty detection for future observations?
-  + Readings are $5,5,6,4,5,50$. Compute the median and MAD. Is the 50 flagged by a robust z-score above 3?
-  + In the fraud table above, why does recall keep rising when precision falls?
 ]

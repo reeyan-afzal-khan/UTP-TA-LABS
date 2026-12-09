@@ -12,9 +12,11 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
+#part([Observe and Configure], body: lab-start(
+  [Use Wireshark to explain a packet exchange, then build a small routed network in the classroom simulator.],
+  <sec:lab01-wireshark>,
+))
 #include "chapters/00-toolkit.typ"
-
-#part[Observe and Configure]
 #include "chapters/01-foundation.typ"
 
 #include "chapters/02-wireshark.typ"

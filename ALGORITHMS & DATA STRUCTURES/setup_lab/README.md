@@ -1,94 +1,56 @@
-# Lab setup: C++ compiler and VS Code
+# Set up the Algorithms & Data Structures labs
 
-One script gets a computer ready for the Algorithms & Data Structures labs. It installs only what is missing,
-sets up Visual Studio Code for C++17, creates your lab project folder, and builds a small test program to prove
-that everything works. Chapter 1 of the book, *Your Toolkit and Environment Setup*, walks through the same steps
-by hand.
+The lab programs use C++17. The setup installs missing compiler and editor tools, prepares a separate `UTP-ADS` project, and compiles and runs a small C++ program.
 
-## Run it
+## 1. Run the setup
 
-| System | How |
-| --- | --- |
-| Windows 10 or 11 | Double-click `setup.bat`, or run `.\setup.bat` from this folder in PowerShell |
-| macOS | In Terminal: `sh setup.sh` from this folder |
-| Linux, including WSL | In a terminal: `sh setup.sh` from this folder |
+Open the course's `setup_lab` directory in a terminal.
 
-The script first lists what it found and what it is about to install, then waits for you to agree. At the end
-it builds and runs `check_setup.cpp`, which must print `result   : ready for the labs`, and opens your project
-folder in VS Code. Open any `.cpp` file there and press **Ctrl+Shift+B** (**Cmd+Shift+B** on macOS) to build and
-run it, or **F5** to run it in the debugger.
+| Platform | Command | Compiler and debugger |
+| --- | --- | --- |
+| Windows PowerShell | `.\setup.bat` | GCC and GDB from MSYS2 UCRT64. The script uses winget if MSYS2 is missing. |
+| macOS | `sh setup.sh` | Apple Clang and LLDB from the Command Line Tools. Complete Apple's installer when prompted, then rerun setup. |
+| Linux or WSL | `sh setup.sh` | GCC and GDB from apt, dnf, pacman, or zypper. The package manager may ask for your password. |
 
-Run the script again whenever you like. Whatever is already installed is left as it is, so a second run only
-checks.
+On Windows you can also double-click `setup.bat`. It recognizes an existing `g++.exe` on your path or uses the default MSYS2 installation at `C:\msys64`. If you installed MSYS2 elsewhere, set `MSYS2_ROOT` to that folder before starting setup. The script adds the selected MSYS2 UCRT64 bin folder to your Windows user path so the compiler and its runtime are available.
 
-## What it installs
+The setup offers to install VS Code through winget on Windows, Homebrew on macOS, or Snap on Linux, when available. It installs Microsoft's C/C++ extension when it finds the VS Code command-line program. In WSL, use Windows VS Code with the WSL extension. [Visual Studio Code setup](https://code.visualstudio.com/docs/setup/setup-overview)
 
-| | Windows | macOS | Linux |
-| --- | --- | --- | --- |
-| Compiler | GCC from MSYS2 (UCRT64), in `C:\msys64` | Apple clang, from the Command Line Tools | `g++` from apt, dnf, pacman or zypper |
-| Debugger | GDB from MSYS2 | LLDB, from the Command Line Tools | `gdb` |
-| VS Code, if missing | with winget | with Homebrew, if you have it | with snap, if you have it |
-| VS Code extension | Microsoft's C/C++ (`ms-vscode.cpptools`) | the same | the same |
-| Your `Path` | adds `C:\msys64\ucrt64\bin` to your user `Path` | unchanged | unchanged |
-
-On Windows, the first install downloads a few hundred megabytes, and Windows may ask for permission to install
-MSYS2. On Linux, the script asks for your password through `sudo`. Run it as yourself, not with `sudo`.
-
-## Options
+### Options
 
 | Option | Effect |
 | --- | --- |
-| *folder* | Create the project there instead of `UTP-ADS` in your home folder, for example `setup.bat "D:\Uni\UTP-ADS"` or `sh setup.sh ~/uni/UTP-ADS` |
-| `--check` | Report what is installed and build the test program; change nothing |
-| `--no-install` | Install no software (on Windows, still add the compiler to your `Path`); set up the project folder only. Useful on lab computers where the tools are already installed |
-| `--no-open` | Do not open VS Code at the end |
-| `--yes` | Do not ask before installing |
+| Project folder | Choose a folder such as `D:\Uni\UTP-ADS` or `~/uni/UTP-ADS`. The default is `UTP-ADS` in your home directory. |
+| `--check` | Report the compiler, debugger, and editor tools and run the C++17 test in a temporary folder. |
+| `--no-install` | Use existing tools while preparing the project. On Windows, this can still add the detected MSYS2 UCRT64 bin folder to your user path. |
+| `--no-open` | Leave VS Code closed at the end of setup. |
+| `--yes` | Skip the setup script's installation confirmation. |
+| `--help` | Show command usage. |
 
-## Your project folder
+## 2. Confirm the setup
+
+Look for `result   : ready for the labs` from the C++17 test. A compiler is enough for the terminal workflow. VS Code, its C/C++ extension, and the matching debugger are needed for the full editor workflow.
+
+Open your `UTP-ADS` project directory in VS Code and copy the example you want to run into its matching lab folder. Open the C++ file, then press **Ctrl+Shift+B** (**Cmd+Shift+B** on macOS) to build and run it. Use **F5** to debug and **F9** to set a breakpoint. The [first-lab walkthrough](../README.md#2-run-the-first-lab) includes a terminal example.
+
+### Project files
 
 ```text
 UTP-ADS/
-  .vscode/          the five files from vscode/ (below)
-  Lab01/ ... Lab11/ one folder per lab; add each program as you reach it in the book
-  README.md         how to build and run, for anyone who opens the folder
-  .gitignore        keeps built programs out of Git
+  .vscode/          compiler, build task, debugger, and extension settings
+  Lab01/ ... Lab11/ one workspace per lab
+  README.md         project instructions
+  .gitignore        rules for generated files
 ```
 
-The script never overwrites `README.md` or `.gitignore`. If you changed one of the `.vscode` files, it keeps your
-version beside the new one as, for example, `tasks.json.bak`.
+The setup keeps any existing project README and Git ignore file. When a local VS Code file differs from the template, setup keeps a numbered backup if needed, such as `tasks.json.bak.2`. Compare the backup with the new [settings](vscode) before restoring local edits.
 
-## The VS Code settings
+## If you get stuck
 
-The files in [`vscode/`](vscode) are copied into the project's `.vscode` folder. They work on Windows, macOS and
-Linux without changes; on Windows the script points them at your compiler if it is not in `C:\msys64`.
-
-| File | What it does |
+| What you see | What to do |
 | --- | --- |
-| [`tasks.json`](vscode/tasks.json) | **Ctrl+Shift+B** builds the open file with `g++ -std=c++17 -Wall -Wextra -pedantic -g` (clang++ on macOS) and runs it. The task *C++: build* only builds |
-| [`launch.json`](vscode/launch.json) | **F5** builds the open file and runs it in GDB (LLDB on macOS), stopping at your breakpoints |
-| [`c_cpp_properties.json`](vscode/c_cpp_properties.json) | IntelliSense uses the same compiler and C++17, so the editor underlines the errors the compiler would report |
-| [`settings.json`](vscode/settings.json) | Saves files before every build, uses four-space indents, and hides built programs from the Explorer |
-| [`extensions.json`](vscode/extensions.json) | VS Code offers the C/C++ extension when the folder opens |
-
-Each program is built next to its source: `Lab03/singly_linked_list.cpp` becomes `Lab03/singly_linked_list.exe`
-on Windows and `Lab03/singly_linked_list` on macOS and Linux.
-
-## If something goes wrong
-
-| Problem | Fix |
-| --- | --- |
-| `'g++' is not recognized` in a terminal | Close every terminal and VS Code window, then open them again so they read the new `Path`. Check with `where.exe g++` (Windows) or `which g++` |
-| VS Code builds nothing when you press Ctrl+Shift+B | Open the project *folder* (**File > Open Folder**), not a single file: the settings apply only to an open folder. Then open a `.cpp` file and try again |
-| *winget is not available* (Windows) | Install MSYS2 from <https://www.msys2.org> into `C:\msys64` and VS Code from <https://code.visualstudio.com>, then run `setup.bat` again |
-| pacman fails partway (Windows) | Check the internet connection and run `setup.bat` again. If it fails twice, open **MSYS2 UCRT64** from the Start menu and run `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gdb` |
-| A program builds but exits at once with no output (Windows) | The program cannot find GCC's runtime files. Make sure `C:\msys64\ucrt64\bin` is on your `Path` and restart VS Code |
-| F5 says the debugger cannot be found | Windows: run `setup.bat` again, which installs GDB. Linux: install `gdb`. macOS: run `xcode-select --install` |
-| *Command Line Tools* window does not appear (macOS) | Run `xcode-select --install` yourself, finish it, then run `sh setup.sh` again |
-| No apt, dnf, pacman or zypper (Linux) | Install `g++` and `gdb` with your distribution's package manager, then run `sh setup.sh` again |
-
-## Tested on
-
-| System | Result |
-| --- | --- |
-| Windows 11 | `--check` and `--no-install` runs, including a project path containing `&`, spaces and parentheses; settings copy, compiler-folder patching, `.bak` backups and the user `Path` update tested on their own. Not yet run end to end on a computer without MSYS2 |
-| Linux, macOS | Every branch exercised with stand-in commands (no real installs) under `dash` and `bash`. Not yet run on a real Linux or Mac |
+| The terminal cannot find `g++` on Windows | Reopen your terminal and VS Code, then run `where.exe g++`. If MSYS2 is missing, install it or use an existing GCC installation. [MSYS2 installation guide](https://www.msys2.org/) |
+| pacman failed during Windows setup | Open **MSYS2 UCRT64** and run `pacman -Syu`. If prompted, close the shell, reopen it, and run the update again. Then rerun setup. |
+| macOS cannot find `clang++` | Run `xcode-select --install`, complete the install, and rerun setup. |
+| Linux uses another package manager | Install `g++` and `gdb` with your distribution's package manager, then run `sh setup.sh --check`. |
+| VS Code has no build or debug task | Open the configured `UTP-ADS` folder, open a lab source file, and confirm that Microsoft's C/C++ extension is installed. |

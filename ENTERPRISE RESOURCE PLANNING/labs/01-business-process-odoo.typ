@@ -4,20 +4,14 @@
 #labsection(1, label: <sec:lab01>)[Business Process and Odoo Environment Setup]
 
 #labproject[West End Bicycles: map the organisation, then build the ERP foundation][
-  #strong[Coverage.] Tutorial 1 + Chapters 1--2. \
+  #strong[Read.] Tutorial 1 · #link(<ch:business-processes>)[Business processes] · #link(<ch:erp-development>)[ERP development] \
+  #strong[Tools.] Odoo 19 Community Edition
 
-  #strong[Core system.] Odoo 19 Community Edition. \
-
-  #strong[Goal.] Connect functional-area theory to a real ERP structure by creating the company, required apps, departments, employees, and operational users.
+  Build the West End Bicycles company, departments, employees, apps, and user accounts.
 
   #include "visuals/01-flow.typ"
 
-  #note[
-    The tutorial asks students to identify business functions, discuss cross-functional Sales teams, describe information flow between Sales and Finance, and draw a purchasing process. The Odoo build makes those abstract boxes concrete: departments become records, employees become owners, and later transactions will be assigned to them.
-  ]
-
-  #v(6pt)
-  #strong[Part A --- Odoo 19 orientation.]
+  #labstep[Part A · Odoo 19 orientation]
 
   Use the navigation conventions from the supplied guide:
 
@@ -34,17 +28,21 @@
 
   #include "visuals/01-trace.typ"
 
-  #strong[Follow the supplied implementation.] Employee identity, reporting structure and login permission are distinct records or settings. Reuse the provided account instead of creating a duplicate person. Capture the fields that prove the relationship, not only a menu screenshot.
+  Employee identity, reporting structure and login permission are distinct records or settings. Reuse the provided account instead of creating a duplicate person. Capture the fields that prove the relationship, not only a menu screenshot.
 
   #include "visuals/01-worked-case.typ"
 
-  #v(6pt)
-  #strong[Part B --- Create or access the database.]
+  #labstep[Part B · Create or access the database]
 
-  For a local Community installation, use the Database Manager route described in the guide and create a database such as `west_end_bicycles`. Use Malaysia as country so the company context matches the supplied build. If the class deployment is already provisioned, use the assigned database instead.
+  #labsetup[
+    - *Course launcher:* Sign in to `west_end_bicycles_labs`, prepared with Malaysia as the country.
+    - *Classroom deployment:* Use the assigned database.
+    - *Manual installation:* Create the database with the name and country your instructor specifies.
+  ]
 
-  #v(6pt)
-  #strong[Part C --- Install the course apps.]
+  #labnext[you are signed in to your assigned Odoo 19 Community database.]
+
+  #labstep[Part C · Install the course apps]
 
   Install or confirm these eight apps:
 
@@ -64,8 +62,9 @@
     )
   ]
 
-  #v(6pt)
-  #strong[Part D --- Create the company and organisation.]
+  Capture the eight installed apps before you configure the company.
+
+  #labstep[Part D · Create the company and organisation]
 
   Set the company to #strong[West End Bicycles], Ipoh, Perak, Malaysia. Then create four departments:
 
@@ -76,13 +75,17 @@
 
   Add the sample employees from the supplied guide and set department heads. At minimum, ensure Sales Manager, Purchasing Officer, Production Planner, Accountant/Finance role, and HR Officer are present.
 
-  #v(6pt)
-  #strong[Part E --- Create operational users.]
+  Capture the completed company profile, the departments with their managers and one organisation-chart view.
+
+  #labstep[Part E · Create operational users]
 
   The guide distinguishes HR employee records from login users. Create and link user accounts for the operational roles needed later so they can appear in fields such as Salesperson, Buyer, and Responsible.
 
-  #v(6pt)
-  #strong[Part F --- Answer the Tutorial 1 concept questions.]
+  Capture the user list.
+
+  #labnext[the required operational logins are linked to employees and appear in the role fields.]
+
+  #labstep[Part F · Answer the Tutorial 1 concept questions]
 
   Using West End Bicycles, prepare:
 
@@ -95,24 +98,10 @@
     For Question 3, do not write only “Sales sends order data to Finance.” Include the reverse flow too: customer credit/payment status and invoice/payment information must return to Sales so the customer can receive an accurate answer.
   ]
 
-  #v(6pt)
-  #strong[Evidence to capture.]
-
-  - installed-apps screen;
-  - completed company profile;
-  - departments view with managers;
-  - one organisation-chart view;
-  - user list showing the operational logins.
 ]
 
 #include "walkthroughs/01-records.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Trace one employee to department and user account. Demonstrate the intended user’s access using the permitted classroom account and record which business task the assigned role supports.
+#labstep[Explain and extend]
 
-  - The database runs Odoo 19 Community with the company set to West End Bicycles, Ipoh, Malaysia.
-  - All eight course apps are installed.
-  - The four departments exist with their heads, and the sample employees are assigned to them.
-  - The operational roles have linked login users, so they can appear as Salesperson, Buyer, and Responsible.
-  - Your process diagram shows the flow back to Sales as well as the flow from Sales to Finance.
-]
+Trace one employee to department and user account. Demonstrate the intended user’s access using the permitted classroom account and record which business task the assigned role supports.

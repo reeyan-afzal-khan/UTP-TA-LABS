@@ -1,0 +1,9 @@
+numpy
+pandas>=2,<3
+matplotlib
+scipy
+scikit-learn
+pillow
+pytesseract
+pytest
+jupyter

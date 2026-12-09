@@ -5,8 +5,7 @@
 //   #chapterguide[what to know first][what you can do by the end]   opens a chapter
 //   #example[...]                  a worked example; "Example." runs into its first line
 //   #exercises[...]                tasks for the reader to do
-//   #questions[...]                review questions
-//   #answers[...]                  answers to the questions or exercises just above
+//   #answers[...]                  answers to the exercises just above
 //   #summary[...]                  what to carry forward from the chapter
 //   #checklist[...]                points to check finished work against
 //   #checklist(title: [...])[...]  the same under a title of its own
@@ -15,17 +14,16 @@
 //                                  titled elements (such as ML's recipe cards)
 //
 // A course renames a label in its main.typ, for example
-//   titles: (questions: [Self-check], answers: [Self-check answers])
+//   titles: (answers: [Worked answers])
 #import "palette.typ": *
 #import "theme.typ": *
 #import "state.typ": cfg
 
 #let element-labels = (
-  before: [Before you start:],
-  after: [By the end, you can:],
+  before: [Start with],
+  after: [Chapter goal],
   example: [Example.],
   exercises: [Exercises],
-  questions: [Review questions],
   answers: [Answers],
   summary: [Summary],
   checklist: [Checklist],
@@ -51,7 +49,6 @@
 }
 
 #let exercises(body) = element("exercises", body)
-#let questions(body) = element("questions", body)
 #let answers(body) = element("answers", body)
 #let summary(body) = element("summary", body)
 #let checklist(body, title: auto) = element("checklist", body, title: title)
@@ -60,11 +57,14 @@
 // A worked example: the label runs into the example's first line.
 #let example(body) = [#context text(weight: "bold", fill: navy, element-label("example")) #body]
 
-// The opening of a chapter: what to know first, and what the reader can do by
-// the end. A hairline separates it from the chapter's first section.
-#let chapterguide(before, after) = block(width: 100%, above: 0pt, below: 1.5em, {
-  [#context text(weight: "bold", fill: navy, element-label("before")) #before]
-  parbreak()
-  [#context text(weight: "bold", fill: navy, element-label("after")) #after]
-  block(above: 1.1em, below: 0pt, line(length: 100%, stroke: 0.6pt + mix(blue, 30%)))
+// Keep the prerequisite and the main action close to the chapter heading.
+#let chapterguide(before, after) = block(width: 100%, above: 0pt, below: 1.05em, {
+  let cue(key, body) = block(width: 100%, above: 0pt, below: 0pt, {
+    set par(justify: false, leading: leading-for("small"))
+    block(above: 0pt, below: 3pt,
+      context text(size: sizes.footnote, weight: "bold", fill: teal, element-label(key)))
+    text(size: sizes.small, body)
+  })
+  grid(columns: (2fr, 3fr), gutter: 1em, cue("before", before), cue("after", after))
+  block(above: 0.6em, below: 0pt, line(length: 100%, stroke: 0.6pt + mix(blue, 30%)))
 })

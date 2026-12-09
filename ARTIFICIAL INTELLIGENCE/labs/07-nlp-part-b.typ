@@ -12,14 +12,12 @@
 
   #strong[Data.] `all_datasets/lab07-Tweets.csv` (14,640 tweets about six US airlines). \
 
-  #strong[Notebook.] `all_experiments/lab07_airline_sentiment_worked.ipynb`. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab07/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab07_airline_sentiment_worked.ipynb`.
 ]
 
 #labsetup[
   + Activate your course environment and confirm that the data file is in `all_datasets/`.
-  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells]. Everything runs in a few seconds.
+  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells].
 
   ```terminal
   cd all_experiments
@@ -39,7 +37,9 @@
   #emph[Answer.] Negative: $0.635 times 0.00393 times 0.00259 approx 6.5 times 10^(-6)$. Positive: $0.156 times 0.00062 times 0.0203 approx 2.0 times 10^(-6)$. Negative wins, because “delayed” and the class share together outweigh “thanks”.
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab07_airline_sentiment_worked.py", first: 1, last: 7, lang: "python")
 
@@ -84,6 +84,8 @@
 
   #strong[What it means.] Stratification keeps the 63/21/16 class mix in all three subsets. The test subset is now frozen: nothing below looks at it until Question~6.
 ]
+
+#labnext[Cleaning leaves 14,285 unique tweets and `split.csv` records the stratified 70/15/15 split from seed~42.]
 
 #labquestion(3)[Fit text features on training data only][
   Build a bag of words with `CountVectorizer` (English stop words removed, terms in fewer than two training tweets dropped, at most 20,000 features). Fit it on the training texts only and report the vocabulary size for unigrams and for unigrams plus bigrams.
@@ -148,6 +150,8 @@
   #strong[What it means.] Unigrams plus bigrams with light smoothing give the best validation macro F1, about 0.70. The differences between settings are small, which is itself useful: Naive Bayes is not very sensitive to $alpha$ here, and the choice of n-grams matters more than the smoothing.
 ]
 
+#labnext[The vectoriser and candidates were fitted on training data, and the winning settings were chosen by validation macro F1.]
+
 #labquestion(6)[Evaluate once on the test data][
   Refit the vectoriser and the selected model on the training tweets, predict the test tweets once, and report accuracy, macro precision, macro recall and macro F1 for the baseline and the model. Save `metrics.csv`, `test_predictions.csv` and the confusion matrix.
 ]
@@ -171,7 +175,9 @@
 ]
 
 #labquestion(7)[Inspect subgroup performance and review errors][
-  Report per-class precision, recall and F1, then macro F1 per airline (`per_airline_f1.csv`). Finally take the four most confident mistakes for each true class, twelve deterministic errors, tag each with a simple category, and save `error_analysis.csv`.
+  Report per-class precision, recall and F1, then macro F1 per airline in `per_airline_f1.csv`. Take the four most confident mistakes per true class, tag the twelve errors, and save `error_analysis.csv`. Explain why macro F1 is the headline metric, identify the weakest class, and propose a stronger representation under the same evaluation protocol.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab07/` files.
 ]
 
 #labanswer[
@@ -219,18 +225,4 @@
   / Test metrics change between runs: Something is not seeded, or the test set is influencing a choice. Check `random_state=42` in both splits.
   / Scores suspiciously high: Duplicates may have crept across the split. Confirm that `Tweets kept: 14285` appears before the split.
   / `ValueError` about empty vocabulary: You probably passed the wrong column. The vectoriser reads `model_text`.
-]
-
-#checklist[
-  - Duplicates are removed before the split, leaving 14,285 tweets.
-  - The 70/15/15 split is stratified, fixed with seed~42, and saved to `split.csv`.
-  - The vectoriser is fitted on training tweets only, and the settings are chosen by validation macro F1.
-  - The test set is used once: Naive Bayes reaches about 0.70 macro F1 against 0.26 for the majority baseline.
-  - Per-class and per-airline results and the twelve reviewed errors are saved.
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, including the cells you added for the exercises, and the generated `results/lab07/` folder.
-  - Add a short conclusion: explain why macro F1 is the headline metric, name the weakest class, and propose one stronger text representation without changing the evaluation protocol.
 ]

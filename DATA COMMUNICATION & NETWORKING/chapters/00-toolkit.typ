@@ -3,34 +3,37 @@
 
 = Your Toolkit and Environment Setup <ch:toolkit>
 
-#chapterguide[Prepare the Windows environment for Wireshark and Huawei eNSP.][Install Wireshark for Lab~1, set up eNSP and VirtualBox, and verify that a virtual router reaches the VRP prompt.]
+#chapterguide[Use Windows, macOS, or desktop Linux for Lab~1. Arrange classroom Windows access for Labs~2--9.][Verify that Wireshark sees an interface and a virtual router reaches a VRP prompt.]
 
-#strong[#link("https://www.wireshark.org/download.html")[Wireshark]] captures and decodes traffic that reaches a selected network interface; use it for packet observations in Lab~1. Huawei eNSP is the simulator used to build and run topologies in Labs~2--9. It starts virtual routers and switches through Oracle VirtualBox, so an installation is ready only after a device boots to its VRP prompt. Follow the versions specified by your instructor to avoid compatibility problems.
-
-== Follow the course installation sequence
-
-The course walkthrough follows three steps: prepare a Windows~10 virtual
-machine in VirtualBox, install Wireshark for Lab~1, then install eNSP inside
-that Windows environment. Complete them in order.
-
-#utptable[
-  #tabularx(
-    columns: (27%, 1fr),
-    styles: (navy-bold,),
-    column-fill: (mix(pale-blue, 55%), none),
-    [Part 1: Windows], [#strong[#text(fill: blue)[#link("https://www.youtube.com/watch?v=PK8ZYZh7S_w\\&t=2s")[Install Windows 10 in VirtualBox]]]],
-    table.hline(stroke: 0.55pt + rule-color),
-    [Part 2: eNSP], [#strong[#text(fill: blue)[#link("https://youtu.be/YT5YimhyX18?t=5")[Install eNSP in the Windows environment]]]],
-  )
+#conceptfig([Verify a packet capture first, then verify a router console.], [Lab~1 uses your computer. The remaining labs use the course's Windows simulation environment.], label: <fig:network-setup-paths>)[
+  #canvas({
+    let step = (..utpbox, min-width: 3.25, min-height: 0.88)
+    node((0, 0), [Windows, macOS, or Linux], name: "host", ..step)
+    node((4.0, 0), [Wireshark], name: "wireshark", ..step)
+    node((8.0, 0), [Loopback capture], name: "loopback", ..step, fill: pale-teal, draw: teal)
+    node((0, -1.6), [Classroom Windows], name: "windows", ..step)
+    node((4.0, -1.6), [eNSP and VRP], name: "ensp", ..step)
+    node((8.0, -1.6), [Responsive router CLI], name: "console", ..step, fill: pale-teal, draw: teal)
+    for (a, b) in (("host", "wireshark"), ("wireshark", "loopback"), ("windows", "ensp"), ("ensp", "console")) {
+      connect(a, b, ..utparrow)
+    }
+  })
 ]
 
-=== Quick troubleshooting
+Open `setup_lab/README.md` in the course folder for the installation steps and platform commands.
 
-- #strong[Wireshark shows no interfaces:] confirm Npcap was installed,
-  then restart Windows and check that the interface is enabled.
-- #strong[An eNSP device will not start:] verify that VirtualBox is
-  installed and that hardware virtualization is available to the Windows
-  environment; confirm the course-specified versions are being used.
-- #strong[The console has not reached the VRP prompt:] allow the device
-  time to boot. If it remains stuck, record the exact message and ask for
-  help before changing several settings at once.
+== Prepare Wireshark for Lab 1
+
+Install #link("https://www.wireshark.org/download.html")[Wireshark], Python~3.10 or newer, and curl. Include Npcap in the Windows installer. On macOS, install ChmodBPF from the disk image. On Linux, follow your distribution's Wireshark capture-permission instructions.
+
+From this course folder, run `.\setup_lab\setup.bat --smoke` in Windows PowerShell, or `sh setup_lab/setup.sh --smoke` in the macOS or Linux terminal. The smoke test makes a local HTTP request and confirms that Wireshark records its packets on loopback. Use `--check` for a quick dependency and interface check. Then follow Lab~1 to create your own capture in Wireshark.
+
+== Prepare eNSP for Labs 2--9
+
+Use the instructor-approved Windows classroom PC, remote desktop, or supported Windows VM image. The practicals use classic eNSP, the VRP device images supplied for the class, and the VirtualBox version paired with that image.
+
++ Run `.\setup_lab\setup.bat --ensp` inside the Windows environment. Confirm that it finds eNSP, reports the approved versions, and can query VirtualBox.
++ In eNSP, place and boot one of the assigned routers. Open its console and wait for the VRP prompt.
++ Run `display version` and `display interface brief` to confirm the console responds and see the actual interface names. Then proceed to Lab~2.
+
+If a device stays at boot, record the console message and verify the assigned image, VirtualBox version, and virtualization support with your instructor.

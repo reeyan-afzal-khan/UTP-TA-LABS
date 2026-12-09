@@ -1,94 +1,56 @@
 # Data Communication & Networking
 
-**Status: in development.** The book, all nine labs, and their PDFs are in place; the course is still being
-reviewed before it is marked ready.
+Read packet captures in Wireshark and build working routed, switched and WAN topologies in Huawei eNSP. The course includes nine labs and a group project. Classroom validation of the eNSP configurations is pending.
 
-Built from the lecturer's laboratory materials: packet capture with Wireshark, then Huawei eNSP and the VRP
-command line for static and OSPF routing, FTP, DHCP, link aggregation, VLANs and serial WAN links. A reference
-chapter on layers and addresses opens the book; nine chapters in five stages follow, each followed by its lab,
-which asks for a working configuration and the evidence that it works. A group project and a command reference
-close the book.
+**Before you start.** Lab 1 runs on Windows, macOS or Linux. For Labs 2–9, get access to the instructor-approved Windows environment with classic eNSP and its assigned device images.
 
-**[Book (PDF, the complete book)](../.all-pdfs/data-communication-networking/DCN-Book.pdf)** ·
-[Lab bundles](../.all-pdfs/data-communication-networking) ·
-[Typst source](main.typ) ·
-[Lecturer materials](0.from_lecturer) ·
-[All courses](../README.md)
+## 1. Set up the lab
 
-## Stages
+Open a terminal in this course folder. Install Wireshark, Python 3.10 or newer, and curl using the [setup guide](setup_lab/README.md). Then verify that Wireshark can record a request on your own machine.
 
-| Stage | Chapters | Starts on page | Labs |
-| --- | --- | --- | --- |
-| Reference: Foundations: Layers, Addresses, and Frames | | 1 | |
-| 1 Observe and Configure | 1–2 | 5 | 1, 2 |
-| 2 Make Networks Reachable | 3–4 | 22 | 3, 4 |
-| 3 Add Network Services | 5–6 | 39 | 5, 6 |
-| 4 Build the Switched LAN | 7–8 | 55 | 7, 8 |
-| 5 Connect Sites Across a WAN | 9 | 73 | 9 |
-| Group project and command reference | | 83 | |
+| Platform | Verify a Lab 1 capture |
+| --- | --- |
+| Windows PowerShell | `.\setup_lab\setup.bat --smoke` |
+| macOS or Linux | `sh setup_lab/setup.sh --smoke` |
 
-## Labs
+For Labs 2–9, run `.\setup_lab\setup.bat --ensp` in the Windows environment. Then start a router and confirm that its VRP console responds to `display version`.
 
-Lab *N* practises Chapter *N*; every lab also assumes the Foundations chapter, which sits in the Lab 1 folder as
-`Chapter-00.pdf`. Each lab's folder under
-[`.all-pdfs/data-communication-networking/`](../.all-pdfs/data-communication-networking) holds its chapter and
-the lab sheet. Page numbers are the ones printed in the book.
+## 2. Run the first lab
 
-| Lab | Lab sheet | Read first | Page ranges | Lecturer source |
-| --- | --- | --- | --- | --- |
-| 1 | [Capture, filter, and read a live conversation](../.all-pdfs/data-communication-networking/Lab-01/Lab-Activity.pdf) | Foundations, Ch. 1 | See manifest | Lab 1 - Wireshark |
-| 2 | [Build a topology and survive the VRP command line](../.all-pdfs/data-communication-networking/Lab-02/Lab-Activity.pdf) | Ch. 2 | See manifest | Lab 2A, 2B - eNSP Introduction |
-| 3 | [Static routing and the backup route](../.all-pdfs/data-communication-networking/Lab-03/Lab-Activity.pdf) | Ch. 3 | See manifest | Lab 3 - Static Routing |
-| 4 | [OSPF: let the network work it out](../.all-pdfs/data-communication-networking/Lab-04/Lab-Activity.pdf) | Ch. 4 | See manifest | Lab 4 - Dynamic Routing |
-| 5 | [FTP: a service on top of a working network](../.all-pdfs/data-communication-networking/Lab-05/Lab-Activity.pdf) | Ch. 5 | See manifest | Lab 5 - FTP |
-| 6 | [DHCP: addresses without a spreadsheet](../.all-pdfs/data-communication-networking/Lab-06/Lab-Activity.pdf) | Ch. 6 | See manifest | Lab 6 - DHCP server |
-| 7 | [Link aggregation: several cables, one link](../.all-pdfs/data-communication-networking/Lab-07/Lab-Activity.pdf) | Ch. 7 | See manifest | Lab 7 - LACP |
-| 8 | [VLANs: one switch, several networks](../.all-pdfs/data-communication-networking/Lab-08/Lab-Activity.pdf) | Ch. 8 | See manifest | Lab 8 - VLAN Configuration |
-| 9 | [WAN links: HDLC, PPP, and authentication](../.all-pdfs/data-communication-networking/Lab-09/Lab-Activity.pdf) | Ch. 9 | See manifest | Lab 9 - WAN |
-| | [Group project: integrated eNSP network](../.all-pdfs/data-communication-networking/Capstone-Project.pdf) | all | See manifest | Group Project - Template DCN |
-| | [Command quick reference](../.all-pdfs/data-communication-networking/Command-Quick-Reference.pdf) | | See manifest | |
+1. Review [layers and addresses](chapters/01-foundation.typ) and the [Wireshark chapter](chapters/02-wireshark.typ).
+2. Open [Lab 1](labs/01-wireshark-capture.typ), start the course's practice page, and capture the loopback exchange in Wireshark.
+3. Apply `tcp.port == 8000`, identify the TCP handshake and the `200 OK` response, and save the `.pcapng` and the evidence requested in the lab checklist.
 
-## Running the labs
+## 3. Find the remaining labs
 
-The labs need two tools:
+Read the chapter for each lab, then follow the lab sheet and collect the evidence in its checklist. The [worked configurations](labs/configs/) contain command blocks by device. Match interface names to the assigned VRP image.
 
-- **Wireshark** for Lab 1's packet captures;
-- **Huawei eNSP** for Labs 2–9, which are all built and verified on simulated routers and switches. eNSP needs
-  VirtualBox; Lab 2's troubleshooting tips cover devices that will not start.
+| Lab | Lab sheet | Read first |
+| --- | --- | --- |
+| 1 | [Capture, filter and read a live conversation](labs/01-wireshark-capture.typ) | [Wireshark](chapters/02-wireshark.typ) |
+| 2 | [Build a topology and use the VRP command line](labs/02-ensp-vrp.typ) | [eNSP and VRP](chapters/03-ensp-vrp.typ) |
+| 3 | [Static routing and the backup route](labs/03-static-routing.typ) | [Static routing](chapters/04-static-routing.typ) |
+| 4 | [Configure and verify OSPF](labs/04-ospf.typ) | [OSPF](chapters/05-ospf.typ) |
+| 5 | [Run FTP on a working network](labs/05-ftp.typ) | [FTP](chapters/06-ftp.typ) |
+| 6 | [Assign addresses with DHCP](labs/06-dhcp.typ) | [DHCP](chapters/07-dhcp.typ) |
+| 7 | [Aggregate Ethernet links](labs/07-lacp.typ) | [LACP](chapters/08-lacp.typ) |
+| 8 | [Configure VLANs](labs/08-vlan.typ) | [VLANs](chapters/09-vlan.typ) |
+| 9 | [Configure WAN links with HDLC and PPP](labs/09-wan.typ) | [WAN links](chapters/10-wan.typ) |
+| Project | [Build an integrated eNSP network](chapters/capstone-project.typ) | Labs 1–9 |
 
-Each lab ends with a *Checklist*: the `display` commands and captures to hand in.
+Use the [GitHub submission guide](../0.GIT-REPO-SUBMISSION/README.md) if your assignment brief requires a repository or commit link.
 
-## Folder map
+## If you get stuck
 
-```text
-DATA COMMUNICATION & NETWORKING/
-  main.typ            the book: configuration and chapter list
-  chapters/           foundations, Chapters 1-9, the course map, the group project and the command reference
-  labs/               9 lab sheets, each input at the end of its chapter
-  figures/            topology screenshots and slide images the chapters include
-  0.from_lecturer/    the lecturer's lab slides and project template
-```
+| What you see | What to check |
+| --- | --- |
+| Wireshark lists no interfaces | Follow the platform capture-permission steps in the [setup guide](setup_lab/README.md). |
+| The router starts but its console stays blank | Check the assigned device image and compatible VirtualBox version. Capture the error message for your instructor. |
+| A VRP command rejects an interface name | Run `display interface brief` on that device to find the local interface names. |
+| The backup route test returns no replies | Check both directions. The worked static-routing example keeps a direct R3 return path while R1's forward path changes. |
 
-The network diagrams (devices, packet headers, sequence diagrams, VRP transcripts) are drawn with the shared
-[network diagram library](../.shared/typst/utp.typ).
+## Keep reading
 
-## Building and live preview
+[Full book PDF](../.all-pdfs/data-communication-networking/DCN-Book.pdf) · [Course map](chapters/course-map.typ) · [VRP command reference](chapters/command-reference.typ) · [All courses](../README.md)
 
-Open the repository root in VS Code, install the recommended Tinymist extension, and open `main.typ`. Pin this file as the main document and start the preview. See the [portable setup guide](../.typst-setup/README.md).
-
-```sh
-python .typst-setup/scripts/build.py DCN
-python .typst-setup/scripts/publish.py DCN
-```
-
-Run these commands from the repository root. Local builds go to `.build/`; publishing updates `.all-pdfs/`.
-
-## Refined lab walkthroughs
-
-9 labs now use compact visual routes, operation traces, and diagrams reused from the teaching chapters. The course fonts and shared page template are unchanged.
-
-Worked command sequences and per-device configurations are in `labs/configs/`. Match interface names to the actual classic eNSP VRP image. The static-routing example keeps a direct R3 return path while testing R1 forward-path failover.
-
-**Validation:** Configuration text and topology addressing were reviewed. Live eNSP/Wireshark verification remains to be performed on the classroom images.
-
-Command-family references: [Huawei DHCP configuration](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_wlan/en/content/wlan/24_edesk_sta_ip_failure/edesk_sta_ip_failure_edesk003.html), [Huawei LACP troubleshooting](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_ce/en/content/ce/02_edesk_dc_trunk_down/edesk_dc_trunk_down_edesk004.html), and [Huawei routing fundamentals](https://info.support.huawei.com/info-finder/encyclopedia/en/detail?action=queryEntityDetail&keyword=IP+routing). Confirm commands against the selected eNSP image.
+The [book source](main.typ) assembles chapters from `chapters/` and activities from `labs/`. Lab transcripts live in `labs/configs/`, figures live in `figures/`, and the platform launchers live in `setup_lab/`. Use the [Typst guide](../.typst-setup/README.md) with course code `DCN` to build the book or generate individual lab PDFs.

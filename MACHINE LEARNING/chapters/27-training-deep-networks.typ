@@ -7,7 +7,7 @@
 
 = Training Deep Networks <ch:deep-training>
 
-#chapterguide[The network, activations, losses and backpropagation of #chapref(<ch:deep>)\; gradient descent from #chapref(<ch:learning>)\; overfitting, validation and the ROC AUC from #chapref(<ch:evaluation>) and #chapref(<ch:training>).][explain why gradients vanish or explode in a deep stack and what ReLU and batch normalization do about it; say why weights must start random; tell SGD, momentum, RMSprop and Adam apart by their update rules and their training curves; read a learning rate from a training curve; hold back a large network with early stopping, dropout and weight decay; and judge a network against a simpler model on the same test rows.]
+#chapterguide[Chapters~#ref(<ch:learning>), #ref(<ch:evaluation>)–#ref(<ch:training>), #ref(<ch:deep>)][Diagnose unstable training and compare optimizers and regularizers.]
 
 Two people follow the same recipe in two kitchens and serve two different dishes. The recipe was the same; the oven temperature, the timing and the moment each one took the dish out were not. A neural network is the same. The architecture of #chapref(<ch:deep>) fixes what the network can compute. Whether it ever learns to compute it depends on choices that are not part of the architecture at all: how its weights start, how its steps are taken, how big they are, and when training stops.
 
@@ -208,15 +208,4 @@ The network ties the logistic regression and beats gradient boosting with its de
 
 #exercises[
   In `demo_deep_training.py`, set `CHECK_BOOK_NUMBERS = False`. In `vanishing()`, change the network from ten hidden layers to three, `[32] * 3`, and run the script. How large is the first layer's gradient compared with the last's for the sigmoid network now, and does it learn in 20 epochs? Then try twenty layers. How deep can a sigmoid network be before it stops learning on this table?
-]
-
-#questions[
-  + A deep network's training loss sits at the value of predicting the average for every row. Name two likely causes and one check for each.
-  + Why does replacing sigmoid with ReLU in the hidden layers help the gradient reach early layers?
-  + What does batch normalization do to a unit's sums, and why does that help a sigmoid network?
-  + Every weight of a network starts at 0.1. What happens during training, and why?
-  + Write the update rules of SGD with momentum and of RMSprop. What does each add to plain SGD?
-  + A training loss falls quickly, then stops improving at a high value and jumps around. What would you change first?
-  + Name three ways to stop a large network from memorizing its training rows, and say which one should always be used.
-  + A network and a logistic regression score 0.832 and 0.833 on the same test set. Which do you ship, and why?
 ]

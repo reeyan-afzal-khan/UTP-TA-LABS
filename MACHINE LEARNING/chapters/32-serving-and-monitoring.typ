@@ -8,7 +8,7 @@
 
 = Serving and Monitoring <ch:serving>
 
-#chapterguide[The project of #chapref(<ch:project>), its contract, its champion and its challenger\; ROC AUC, the Brier score and the kinds of shift named in #chapref(<ch:evaluation>).][choose between scoring in batches and answering one request at a time; wrap a model in a small web service that checks every request against the contract; time it and size it; log what it answers; say which problems can be seen on the first day and which only when the outcomes arrive; compute a population stability index by hand and read it against the right reference; run a challenger in the shadow; and decide, by rules written in advance, when to retrain, when to switch models and when to roll back.]
+#chapterguide[#chapsref(<ch:project>, <ch:evaluation>).][Serve predictions, monitor drift, and decide when to replace a model.]
 
 A bridge is not finished on the day it opens. For as long as it stands, engineers measure how far it sways, how its cracks grow and how the traffic on it differs from the traffic it was designed for. Most of what they learn could not have been learned before the opening, because it depends on what the world does to the bridge.
 
@@ -337,16 +337,4 @@ Whichever is chosen, keep every version with its card, and put the version in ev
 
 #exercises[
   In `demo_serving.py`, set `CHECK_BOOK_NUMBERS = False`, and in the line that collects the signals above 0.25, change the threshold to 0.1. Run the script. Which months raise alarms now, and on which columns? Compare them with the AUC of those months. Would you want to be woken for these alarms, and what would you change so that only useful ones remain?
-]
-
-#questions[
-  + A bank scores every loan application the moment it is submitted, and also recomputes the risk of all its loans every night. Which of the two jobs is a batch, and which needs a service? What does each fail as?
-  + Name the four promises of the booking service, and say for each what would go wrong without it.
-  + What is training-serving skew, and which test in the project would catch it?
-  + Compute the PSI of a yes/no column whose share of "yes" moves from 20% to 30%.
-  + A drift alarm rings for the market segment every July. What reference would you compare July with, and why?
-  + The AUC fell from 0.857 to 0.797 between two Julys. Give the two reasons found in this chapter, and say which one an input-drift alarm could have seen.
-  + The challenger won the test quarter and was still not promoted then. What made it acceptable to promote it later?
-  + A retrained model has a gate AUC of 0.78 and the floor is 0.80. What happens, and what do you look at next?
-  + Staff call the riskiest bookings to reconfirm them. Why can that make next month's evaluation misleading, and how can it be prevented?
 ]

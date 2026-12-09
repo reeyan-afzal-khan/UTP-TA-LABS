@@ -3,7 +3,7 @@
 
 = Processes and the Linux Process Namespace <ch:processes>
 
-#chapterguide[The OS primer and the basic terminal workflow.][distinguish a program from a process, read PID/PPID relationships, explain what `fork()` creates, and relate directory names to the Linux namespace before Lab 1.]
+#chapterguide[The OS primer and basic terminal commands.][Read PID and PPID, trace `fork()`, and locate names in the Linux namespace.]
 
 == The picture to remember
 

@@ -5,30 +5,9 @@
 
  <ch:overview>
 
-#chapterguide[No operating-systems background is required. Be comfortable opening a terminal and running a command.][explain what an operating system manages, distinguish kernel and user space, and connect processes, files, memory, and devices to the labs that follow.]
+#chapterguide[Opening a terminal and running a command.][Distinguish user space from the kernel and identify what the OS manages.]
 
-#heading(depth: 2, numbering: none)[Start with something you have already done]
-
-Open a terminal and type `ls`. A list of filenames appears. Nothing about that is obvious once you look closely:
-
-- Your shell was running. It had to #emph[stop] doing that and start a different program.
-- `ls` needed memory --- but so does every other program currently running, and none of them interfered.
-- The filenames live as magnetic or flash state on a disk. Something turned that into text.
-- The output reached your screen, which `ls` does not own and cannot address directly.
-
-Four different subsystems cooperated, and you typed two letters. The #term[operating system (OS)] is the software that made all four happen.
-
-#note[
-  An OS does two jobs at once. It is an #emph[abstraction layer], turning awkward hardware into workable objects like processes, files, and memory addresses. It is also a #emph[resource manager], deciding who gets what, for how long, and with what permission.
-
-  Nearly every design decision in this course comes from those two jobs pulling in different directions.
-]
-
-#heading(depth: 2, numbering: none)[The layers involved]
-
-Your program sits at the top. The hardware sits at the bottom. Everything between is the OS’s responsibility.
-
-#utpfig([The layers of a running system, from applications through the system interface and the kernel down to the hardware. Every downward step goes through the interface directly beneath it.], label: <fig:os-layers>)[
+#conceptfig([Applications reach hardware through the kernel.], [Programs request privileged services through the system-call interface.], label: <fig:os-layers>)[
   #canvas({
     let layer-style = (draw: blue, rounded: 2mm, text-width: 12, min-height: 0.85, inner-xsep: 4mm, inner-ysep: 1mm, align: center, font: font("footnote", fill: navy))
     let flow = (line-width: widths.semithick, draw: muted, end: arrow-tip("Stealth", length: 1.6mm, width: 1.3mm, line: widths.semithick))
@@ -46,11 +25,11 @@ Your program sits at the top. The hardware sits at the bottom. Everything betwee
   })
 ]
 
-Read the diagram as a rule about #emph[reach]. An application cannot skip a layer. It cannot address the disk controller, and it cannot read another process’s memory. Every downward step goes through the interface directly beneath it.
+#heading(depth: 2, numbering: none)[What happens when you run `ls`?]
+
+Run `ls` in a terminal. The shell starts a process, which reads directory entries and writes filenames to the terminal. The #term[operating system (OS)] gives it abstractions such as processes and files, allocates CPU time and memory, and checks access permissions.
 
 #heading(depth: 2, numbering: none)[Kernel mode and user mode]
-
-That restriction is enforced by the CPU itself, not by good manners.
 
 Modern processors run in at least two privilege levels. Your programs run in #term[user mode], where privileged instructions and direct hardware access are simply unavailable --- attempting them traps instead of executing. The kernel runs in #term[kernel mode], where everything is permitted.
 
@@ -160,18 +139,4 @@ Two arrows deserve attention, because students routinely confuse them.
 
 #warning[
   “Ready” does not mean idle. A ready process wants the CPU right now and cannot have it, because another process is using it. On a busy machine, the ready queue is where processes spend most of their existence.
-]
-
-#questions[
-  + Why does an application need a system call to create another process?
-  + What do threads in one process share, and what stays private to each?
-  + Name one event that moves a running process into the waiting state.
-  + A process sits in Ready for 200 ms. Is it blocked? What is it waiting for?
-]
-
-#answers[
-  + Creating a process means allocating an address space, a process-table entry, and an identity. All of those are kernel-owned structures, and letting user code write them directly would remove every protection guarantee the OS makes.
-  + Shared: address space, open-file table, code, globals, and the heap. Private: registers, program counter, and stack. Sharing the heap is exactly why two threads writing one variable need a lock.
-  + A read from disk, waiting on a child with `waitpid()`, or blocking on a semaphore --- anything where the process cannot proceed until an external event occurs.
-  + Not blocked. Ready means it is able to run and is waiting only for a turn on the CPU. A blocked process waits for an event; a ready one waits for the scheduler.
 ]

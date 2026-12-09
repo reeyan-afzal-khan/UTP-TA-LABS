@@ -12,14 +12,12 @@
 
   #strong[Data.] The Lab~1 OpenFlights files. \
 
-  #strong[Notebook.] `all_experiments/lab02_informed_search_worked.ipynb` and the shared `all_experiments/utils/`. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab02/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab02_informed_search_worked.ipynb` and the shared `all_experiments/utils/`.
 ]
 
 #labsetup[
   + Activate your course environment and confirm that Lab~1 ran on this machine.
-  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells]. Everything runs in a few seconds.
+  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells].
 
   ```terminal
   cd all_experiments
@@ -39,7 +37,9 @@
   #emph[Answer.] $(6,4)$ has $g=4$, $h=9$, $f=13$. $(3,4)$ has $g=13$, $h=6$, $f=19$. A$""^(star.op)$ reaches the charger at $f=13$ long before $f=19$ comes up.
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab02_informed_search_worked.py", first: 1, last: 7, lang: "python")
 
@@ -64,6 +64,8 @@
 
   #strong[What it means.] UCS reproduces the Lab~1 distances. These are the optimal costs, so an informed method that returns more has traded quality for speed.
 ]
+
+#labnext[UCS reproduces the three Lab~1 costs. Use those as the reference for the informed searches.]
 
 #labquestion(2)[Implement the heuristic and run GBFS and A$""^(star.op)$][
   Use the great-circle distance from the current airport to the goal as $h(n)$. GBFS orders the frontier by $h$ alone; A$""^(star.op)$ by $g + h$. Write the heuristic as a function that fixes the goal, then run both algorithms. #emph[Predict first:] on which queries, if any, will GBFS match the UCS cost?
@@ -110,6 +112,8 @@
   #strong[What it means.] Zero violations in thirty checks: the slack column is never negative, and it runs from 0 up to about 26,000~km. A straight-line distance can never exceed the length of any actual route between the same two points, so Haversine is admissible and consistent by the triangle inequality. The table is an empirical check; the geometry is the guarantee.
 ]
 
+#labnext[None of the thirty Haversine checks has negative slack.]
+
 #labquestion(4)[Compare the methods][
   Put cost, hops, expanded nodes, maximum frontier and runtime for UCS, GBFS and A$""^(star.op)$ in one table, add the optimality gap relative to UCS, and save `metrics.csv`.
 ]
@@ -137,8 +141,10 @@
   #strong[What it means.] Multiplying $h$ by 1.5 makes it inadmissible: it can now overestimate the remaining distance, so a route that #emph[looks] closer to the goal is expanded first and returned. The cost changes when the optimal route detours through airports that are geographically further from the goal than a rival hop (Q1 and Q3). When the optimal route already heads straight for the goal (Q2) nothing changes. Expansions fall to a handful, and the price is a route up to 7 % longer.
 ]
 
-#labquestion(6)[Save the evidence][
-  Save an expanded-nodes figure for UCS, GBFS and A$""^(star.op)$. The two tables were saved above.
+#labquestion(6)[Save and interpret the results][
+  Save the expansion figure as `results/lab02/expanded_nodes.png` beside `metrics.csv` and `heuristic_check.csv`. Explain why A$""^(star.op)$ matches UCS, why GBFS can return longer paths, and which cost guarantee is lost when the heuristic is multiplied by 1.5.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab02/` files.
 ]
 
 #labanswer[
@@ -181,18 +187,4 @@
   / `KeyError` on an airport code: An endpoint was removed during cleaning. Check that the code is in `coords` before searching.
   / A$""^(star.op)$ returns a costlier route than UCS: Check that $h$ is in kilometres and that you did not leave a weight above 1 in `heuristic_to`.
   / Violations in the admissibility check: The reversed graph must reverse every edge. If you edited `reverse`, compare with the listing above.
-]
-
-#checklist[
-  - UCS reproduces the Lab~1 costs for the three standard queries.
-  - A$""^(star.op)$ returns the UCS cost on every query (gap 0 %) while expanding far fewer states; GBFS returns at least one longer route.
-  - The admissibility check finds no negative slack: the Haversine heuristic never overestimates.
-  - With the inflated heuristic $1.5 thin h$ you can say which queries change cost, and why.
-  - `results/lab02/` holds `metrics.csv`, `heuristic_check.csv` and `expanded_nodes.png`.
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, including the cells you added for the exercises, and the generated `results/lab02/` folder.
-  - Add a short conclusion: why A$""^(star.op)$ matches UCS, why GBFS can return a longer route, and what guarantee is lost when the heuristic is multiplied by 1.5.
 ]

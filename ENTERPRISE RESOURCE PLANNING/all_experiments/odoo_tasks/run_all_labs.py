@@ -2,10 +2,9 @@
 
 Run inside an Odoo shell, from the course folder, through the launcher's run command:
 
-    sh tools/mac/odoo.sh run all_experiments/odoo_tasks/run_all_labs.py
+    sh setup_lab/setup.sh run all_experiments/odoo_tasks/run_all_labs.py
 
-On Linux, use sh tools/linux/odoo.sh instead. On Windows, use the odoo launcher in the
-windows folder under tools, which takes the same run command.
+On Windows, pass the same run command to the setup.bat launcher in setup_lab.
 
 The labs follow the tutorial order, but their records depend on each other, so
 this script follows the capstone's order instead: Lab 1, Lab 7, Lab 3, Lab 4,

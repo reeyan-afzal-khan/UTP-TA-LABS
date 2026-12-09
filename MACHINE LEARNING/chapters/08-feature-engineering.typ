@@ -7,7 +7,7 @@
 
 = Feature Engineering <ch:feature-engineering>
 
-#chapterguide[#chapref(<ch:data>): pipelines, leakage, one-hot encoding and scaling. #chapref(<ch:eda>): what a table shows when you look. #chapref(<ch:inference>): skew and the $F$ score.][say which features a given kind of model needs help with; reshape a skewed number with a log or a fitted power; cut a number into bands when its effect bends; build ratios, products and squares; transform a regression target; encode a date, including on a circle; handle a category with a thousand values without leaking the label; and keep a ledger that decides which features stay.]
+#chapterguide[Chapters~#ref(<ch:data>), #ref(<ch:eda>)–#ref(<ch:inference>)][Transform, combine, and encode features inside a pipeline.]
 
 A model does arithmetic on numbers and nothing else. It does not know that 31 August is the end of the summer, that a car with 100,000 miles after three years has been driven hard, or that a booking for zero nights is somebody using a room for the day. #term[Feature engineering] is translation: you take what you know about the world and write it in columns the model's arithmetic can use.
 
@@ -308,14 +308,4 @@ Lab~1 uses the two simplest pruning tools. `SelectKBest(f_classif, k=10)` scores
 
 #exercises[
   In `demo_exploration.py`, give `add_car_features` a fourth column, `high_mileage`: 1 when a car has done more than 15,000 miles for each year of its age, with a line in the ledger. First write down how much you expect the error to fall; then run it and compare.
-]
-
-#questions[
-  + The cancellation rate rises from zero nights to two nights and then falls. Why can a logistic regression given the nights as one number not use this, and what are two different remedies?
-  + A logistic regression on the lead time alone has the same ROC AUC whether the lead time is logged or not, but a better log loss when it is. Explain both halves.
-  + Give one reason why predicting the logarithm of a price cannot produce a negative price, and one reason why it treats a \$5,000 error on a \$10,000 car as worse than on a \$100,000 car.
-  + On the month circle, which month is furthest from March? What is the distance between two neighbouring months, to three decimals?
-  + With $m = 20$ and an overall mean of \$32,892, what is the smoothed encoding of a car model seen 20 times with a mean price of \$50,000?
-  + A colleague target encodes a customer ID column, with one row per customer, and reports an excellent training score. What has the model learned, and what will happen on new customers?
-  + Classify each feature with the safety table: (a) price per area; (b) the median income of the customer's postcode, from the training rows; (c) the mean target of each product category; (d) the customer's orders in the previous 30 days.
 ]

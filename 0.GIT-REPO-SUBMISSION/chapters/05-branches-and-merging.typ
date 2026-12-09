@@ -4,13 +4,11 @@
 
 = Branches, HEAD and merging <ch:branches>
 
-Build a login page on `feature/login` while `main` stays ready to run. Merge the feature when it is ready for the team.
+#chapterguide[A clean `main` branch.][Build and merge `feature/login`.]
 
 == A branch is a label <sec:branch-label>
 
-A branch is a bookmark that moves to your newest commit. When you switch branches, `HEAD` is the marker that shows which bookmark you are using.
-
-#utpfig([`HEAD` points to `feature/login`, the current branch. The new login commit E advances that branch, while `main` stays at D.], label: <fig:branch-label>)[
+#conceptfig([A branch points to a commit. `HEAD` marks your current branch.], [Commit E advances `feature/login`. `main` stays at D.], label: <fig:branch-label>)[
   #canvas({
     let xs = (0, 1.7, 3.4, 5.1, 6.8)
     for (i, l) in ("A", "B", "C", "D").enumerate() {
@@ -73,21 +71,7 @@ Commit the change, or put it aside with `git stash` (#chapref(<ch:power-tools>))
 
 == Merge: fast-forward or merge commit <sec:merge>
 
-`git merge` brings the commits of another branch into the branch you are on. Always switch to the #emph[receiving] branch first:
-
-```terminal
-$ git switch main
-$ git merge feature/login
-Updating 7d3b2f0..4c2a9e1
-Fast-forward
- login.html | 4 ++++
- 1 file changed, 4 insertions(+)
- create mode 100644 login.html
-```
-
-#emph[Fast-forward] means `main` had no new commits of its own since `feature/login` started, so there was nothing to combine: Git simply slid the `main` label forward. When both branches have new commits, Git must combine them, and it records the join as a #term[merge commit], a commit with #emph[two] parents.
-
-#utpfig([In a fast-forward, `main` moves to the existing commit F. After histories diverge, merge commit M joins their two tips, G and F.], label: <fig:merge-kinds>)[
+#conceptfig([A fast-forward moves the branch. A merge commit joins two tips.], [On the left, `main` moves to F. On the right, the new commit M has parents G and F.], label: <fig:merge-kinds>)[
   #canvas({
     node((1.6, 2.22), [Fast-forward], ..gtitle)
     node((0, 0), [D], name: "d1", ..gcommit)
@@ -117,6 +101,20 @@ Fast-forward
   })
 ]
 
+`git merge` brings the commits of another branch into the branch you are on. Switch to the #emph[receiving] branch first.
+
+#emph[Fast-forward] means `main` had no new commits of its own since `feature/login` started. Git slides the `main` label to the existing tip. When both branches have new commits, a normal merge records the join as a #term[merge commit] with #emph[two] parents.
+
+```terminal
+$ git switch main
+$ git merge feature/login
+Updating 7d3b2f0..4c2a9e1
+Fast-forward
+ login.html | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 login.html
+```
+
 Two options change this behaviour:
 
 - `git merge --no-ff feature/login` always makes a merge commit, even when a fast-forward is possible. The history then shows clearly that a group of commits arrived together as one feature. GitHub's default #emph[Merge pull request] button does this (#chapref(<ch:collaboration>)).
@@ -126,9 +124,19 @@ Once a feature is merged, delete its branch with `git branch -d feature/login`. 
 
 == Merge conflicts <sec:conflicts>
 
-Git combines changes to #emph[different] lines, or different files, on its own. When both branches change the #emph[same] lines, Git will not guess which version you want. It stops and asks: that is a #term[merge conflict]. Conflicts are a normal part of working with other people, not an error.
+#conceptfig([Choose the final line, then stage the file.], [Both branches edited the heading. The resolved version can keep either edit or use a new heading.], label: <fig:conflict-resolution>)[
+  #canvas({
+    node((0, 0.8), [*Current* \ Team To-Do], name: "current", ..gplace)
+    node((0, -0.8), [*Incoming* \ My Tasks], name: "incoming", ..gplace)
+    node((4.9, 0), [*Resolved* \ Team Tasks], name: "resolved", ..gplace, fill: pale-teal, draw: teal)
+    node((9.7, 0), [*Staged* \ `git add index.html`], name: "staged", ..gplace)
+    connect("current", "resolved", ..gforward)
+    connect("incoming", "resolved", ..gforward)
+    connect("resolved", "staged", ..gforward)
+  })
+]
 
-Here is how one happens. Your teammate, working directly on `main`, renames the heading to `Team To-Do`, commits and pushes. Meanwhile, on `feature/title`, you rename the same heading to `My Tasks` and colour it teal in `style.css`. You pull your teammate's work into `main`, then merge your branch:
+Git can merge independent edits automatically. In this #term[merge conflict], your teammate changed the heading on `main`, and you changed it on `feature/title` and edited `style.css`. After pulling their work into `main`, merge your branch.
 
 ```terminal
 $ git merge feature/title
@@ -154,7 +162,7 @@ Unmerged paths:
         both modified:   index.html
 ```
 
-Only you changed `style.css`, so Git merged it and staged it already. `index.html` is #emph[both modified]: that file needs you. Inside it, Git has written both versions between #term[conflict markers]:
+Git staged `style.css` automatically. In `index.html` it separated the competing lines with #term[conflict markers].
 
 ```html
 <<<<<<< HEAD
@@ -165,7 +173,7 @@ Only you changed `style.css`, so Git merged it and staged it already. `index.htm
 <ul id="tasks"></ul>
 ```
 
-Between `<<<<<<< HEAD` and `=======` is the version on the branch you are on (`main`, which now has your teammate's rename). Between `=======` and `>>>>>>> feature/title` is the version coming in. Everything outside the markers merged without trouble.
+`HEAD` marks the current branch, `main`. Below `=======` is the incoming `feature/title` version. The list after the markers merged normally.
 
 === Resolve, then add and commit
 

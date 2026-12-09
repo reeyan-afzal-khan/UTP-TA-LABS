@@ -14,9 +14,11 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
+#part([Foundations], body: lab-start(
+  [Build and run a C++ program, then use structured records to practise how data is stored and processed.],
+  <sec:lab01>,
+))
 #include "chapters/00-toolkit.typ"
-
-#part[Foundations]
 #include "chapters/01-introduction.typ"
 #include "labs/01-foundations.typ"
 

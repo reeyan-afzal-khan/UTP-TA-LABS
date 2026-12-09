@@ -3,47 +3,49 @@
 
 = Contiguous Memory Allocation <ch:allocation>
 
-#chapterguide[Basic arithmetic and the idea that a process needs memory while it runs.][trace free holes and requests, distinguish internal from external fragmentation, and compare First Fit, Best Fit, and Worst Fit in Lab 7.]
+#chapterguide[Arithmetic and a process’s memory needs.][Trace First, Best, and Worst Fit and distinguish both types of fragmentation.]
 
 == The allocation problem
 
-In a simple contiguous-allocation model, each request must be placed into one sufficiently large free region, often called a #term[hole]. If a 120-byte request is placed into a 500-byte hole, the remaining 380 bytes become a smaller free hole.
-
-This model is deliberately simpler than modern virtual memory, but it is useful because it makes fragmentation and online allocation decisions visible.
+A request must fit inside one free region, or #term[hole]. Putting 120 bytes into a 500-byte hole leaves a 380-byte hole.
 
 == Internal and external fragmentation
 
-#term[Internal fragmentation] is unused space inside an allocated region. #term[External fragmentation] is free memory split into separate holes such that a large request cannot fit even when the total free space is sufficient.
-
-#example[
-  Suppose the free holes are 70, 40, and 60. Total free memory is 170, but a request for 100 cannot be placed because the largest individual hole is only 70. That is external fragmentation.
+#conceptfig([Wasted space can sit inside a block or between blocks.], [The free holes total 170 bytes, but the largest holds 70. A 100-byte request fails.], label: <fig:fragmentation-types>)[
+  #canvas({
+    let cell-style = (min-height: 0.8)
+    node((0, 0), [Internal], ..utplabel, anchor: "east")
+    node((1.75, 0), [120 used], ..utpcell, ..cell-style, min-width: 2.8)
+    node((3.8, 0), [30 unused], ..utphot, ..cell-style, min-width: 1.3)
+    brace((0.35, 0.49), (4.45, 0.49), ..utpbrace)
+    node((2.4, 0.77), [150-byte allocation], ..utplabel, anchor: "south")
+    node((0, -1.55), [External], ..utplabel, anchor: "east")
+    node((1.3, -1.55), [70 free], ..utphot, ..cell-style, min-width: 1.9)
+    node((3.02, -1.55), [Used], ..utpcell, ..cell-style, min-width: 1.54)
+    node((4.42, -1.55), [40 free], ..utphot, ..cell-style, min-width: 1.25)
+    node((5.94, -1.55), [Used], ..utpcell, ..cell-style, min-width: 1.79)
+    node((7.66, -1.55), [60 free], ..utphot, ..cell-style, min-width: 1.65)
+  })
 ]
 
-== First fit
+#term[Internal fragmentation] is space reserved by an allocation but left unused. #term[External fragmentation] leaves several separate free holes.
 
-First fit scans from the beginning and chooses the first hole large enough for the request. Its main appeal is simple search behaviour: it can stop as soon as a usable hole is found.
+== How placement policies choose a hole
 
-== Best fit
+For a request of 200, start with holes of 120, 500, and 250 in that order.
 
-Best fit chooses the smallest hole that can satisfy the current request. This minimizes the immediate remainder, but a very small remainder may be difficult to use later.
-
-== Worst fit
-
-Worst fit chooses the largest available hole, leaving a large remainder. This can preserve medium-size holes but may also consume the largest flexible region too aggressively.
-
-#note[
-  All three algorithms make an #emph[online] decision. They choose using the requests seen so far; they do not know the complete future workload.
+#utptable[
+  #tabularx(
+    columns: (18%, 1fr, 20%, 23%),
+    styles: (navy-bold,),
+    header: ([Policy], [Search rule], [Selected hole], [Hole sizes after]),
+    [First fit], [Stop at the first sufficient hole.], [500], [120, 300, 250],
+    [Best fit], [Use the smallest sufficient hole.], [250], [120, 500, 50],
+    [Worst fit], [Use the largest hole.], [500], [120, 300, 250],
+  )
 ]
 
-== One worked comparison
-
-For holes 120, 500, and 250 with a request of 200:
-
-- first fit chooses 500 because 120 is too small and 500 is the first sufficient hole;
-- best fit chooses 250 because it is the smallest sufficient hole;
-- worst fit chooses 500 because it is the largest hole.
-
-The policies already create different future hole lists after only one request.
+Best fit can leave a remainder too small for the next request. Worst fit leaves a larger remainder but uses up the largest available hole. All three make an #emph[online] choice using the current request and free list.
 
 == Freeing memory and coalescing holes
 
@@ -74,9 +76,3 @@ Useful summary measures include total free memory, the largest remaining hole, n
 == What the Lab 7 simulator leaves out
 
 The lab intentionally ignores many details of production allocators: metadata overhead, alignment, multiple free lists, coalescing strategies, page-based allocation, and concurrency. Its purpose is to make the placement decision itself easy to see.
-
-#questions[
-  + Can total free memory be greater than a request and still fail? Why?
-  + How is coalescing different from compaction?
-  + Why does “best fit” not mean “best final result”?
-]

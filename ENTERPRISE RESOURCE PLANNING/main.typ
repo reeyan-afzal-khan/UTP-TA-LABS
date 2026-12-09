@@ -13,9 +13,11 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
+#part([ERP Foundations and Business Processes], body: lab-start(
+  [Map the business processes of West End Bicycles and prepare the Odoo company you will use in the practicals.],
+  <sec:lab01>,
+))
 #include "chapters/00-toolkit.typ"
-
-#part[ERP Foundations and Business Processes]
 #include "chapters/01-business-processes.typ"
 #include "chapters/02-erp-development.typ"
 

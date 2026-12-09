@@ -3,59 +3,34 @@
 
 = Packet Sniffing and Wireshark <ch:wireshark>
 
-#chapterguide[A basic understanding of hosts, switches, IP traffic, and why packets move through an interface.][Define packet sniffing and a network traffic trace, navigate the Wireshark interface, capture packets, and connect a packet-list entry to protocol details and raw bytes.]
+#chapterguide[Know how hosts, switches, and IP traffic fit together.][Capture a packet and match its list entry to decoded fields and raw bytes.]
 
 == Purpose and core terms
 
-Before configuring a network, you need a way to observe its traffic. This chapter introduces three linked ideas:
-
-/ Packet sniffing: observing packets as they cross a network.
-/ Network traffic trace: a time-ordered record of packets seen by an interface.
-/ Wireshark: a graphical analyzer for inspecting and troubleshooting packet traffic.
-
-#note[
-  #strong[Generate traffic] $arrow.r$ #strong[capture on the correct interface] $arrow.r$ #strong[find the relevant packet] $arrow.r$ #strong[decode protocol fields] $arrow.r$ #strong[relate the packet to the action that produced it].
+#conceptfig([A capture shows traffic that reaches the selected interface.], [Read the trace from top to bottom to see the order in which packets arrived.], label: <fig:wireshark-sniffing>)[
+  #canvas({
+    node((-4.6, 0), [Sender], name: "sender", ..host, min-width: 2.1, min-height: 0.85)
+    node((0, 0), [Capture interface], name: "capture", ..host, min-width: 3.2, min-height: 0.85)
+    node((4.6, 0), [Receiver], name: "receiver", ..host, min-width: 2.1, min-height: 0.85)
+    connect("sender", "capture", ..activepath)
+    connect("capture", "receiver", ..activepath)
+    node((0, -1.7), [#strong[Trace] \ 01 · request \ 02 · reply], name: "trace", ..utpbox,
+      text-width: 2.8, align: center, font: font("script", fill: navy))
+    connect("capture.south", "trace.north", ..flowarrow)
+  })
 ]
 
-#utpfig([Packet sniffing, as illustrated in the supplied Lab~1 slide. A sniffer records only the traffic that reaches the interface it captures on.], label: <fig:wireshark-sniffing>)[
-  #fitted-image("/DATA COMMUNICATION & NETWORKING/figures/wireshark-sniffing.png", width: 64%, height: 404.7848pt)
-]
+#term[Packet sniffing] observes packets in transit. A #term[trace] lists captured packets in time order. Use #term[Wireshark] to inspect those packets and link them to the action that produced them.
 
 == Where you capture decides what you see
 
-A sniffer records only what physically reaches its interface. On a
-switched network that is much less than beginners expect, because a
-switch forwards a frame to one port rather than all of them.
-
-#utpfig([The same two-host conversation, watched from three places. Only the first and third see it; the middle case is the one that produces an empty capture and an hour of confusion.], label: <fig:capture-placement>)[
-  #canvas({
-    node((1.7, 1.75), [On the host], font: font("script", weight: "bold", fill: green))
-    node((0.6, 0.9), [PC1], name: "a1", ..host, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    node((2.8, 0.9), [SW], name: "a2", ..switch, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    connect("a1", "a2", ..activepath)
-    node((1.7, 0.05), [capture here \
-   sees all of PC1’s traffic], font: font("tiny", fill: green), align: center)
-    node((1.7, -0.62), [works], font: font("script", weight: "bold", fill: green))
-    node((6.2, 1.75), [On a bystander port], font: font("script", weight: "bold", fill: red))
-    node((5.1, 0.9), [PC1], name: "b1", ..host, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    node((7.3, 0.9), [SW], name: "b2", ..switch, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    node((7.3, -0.15), [PC3], name: "b3", ..host, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    connect("b1", "b2", ..activepath)
-    connect("b2", "b3", ..deadpath)
-    node((6, -0.85), [capture on PC3 \
-   sees nothing], font: font("tiny", fill: red), align: center)
-    node((6.2, -1.5), [empty], font: font("script", weight: "bold", fill: red))
-    node((10.7, 1.75), [On a mirrored port], font: font("script", weight: "bold", fill: blue))
-    node((9.6, 0.9), [PC1], name: "c1", ..host, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    node((11.8, 0.9), [SW], name: "c2", ..switch, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    node((11.8, -0.15), [PC3], name: "c3", ..host, min-width: 1.1, min-height: 0.6, font: font("tiny"))
-    connect("c1", "c2", ..activepath)
-    connect("c2", "c3", ..flowarrow, dash: "dashed")
-    node((10.5, -0.85), [switch copies frames \
-   to the analyser], font: font("tiny", fill: blue), align: center)
-    node((10.7, -1.5), [works], font: font("script", weight: "bold", fill: blue))
-  })
+#conceptfig([Capture on the path the frames take.], [The solid teal line marks the PC1–PC2 conversation. The dashed teal arrow shows a copy sent to PC3.], label: <fig:capture-placement>)[
+  #include "../figures/capture-placement.typ"
 ]
+
+A packet capture records frames visible to its interface. A switch sends
+known unicast traffic toward the destination port. A capture on an unrelated
+port may contain other traffic while showing none of the exchange you want.
 
 #note[
   In eNSP you start Wireshark by right-clicking a specific device
@@ -66,17 +41,21 @@ switch forwards a frame to one port rather than all of them.
 
 == A traffic trace is evidence, not just a screenshot
 
-A trace records the sequence of events. If a ping, adjacency, or application session fails, it shows what was sent and whether a reply returned.
-
-#utpfig([The network-traffic trace concept used in the source material. A trace keeps the order of events, so it shows what was sent and whether a reply came back.], label: <fig:wireshark-traffic-trace>)[
-  #fitted-image("/DATA COMMUNICATION & NETWORKING/figures/wireshark-traffic-trace.png", width: 64%, height: 303.5886pt)
+#conceptfig([A trace puts requests and replies in time order.], [Look for the packet sent and its matching reply.], label: <fig:wireshark-traffic-trace>)[
+  #canvas({
+    let packet = (..utpbox, text-width: 5.8, min-height: 0.74, align: left,
+      font: font("small", fill: navy))
+    node((0, 0.58), [#strong[0.000 s] · A $arrow.r$ B · Echo request], name: "request", ..packet)
+    node((0, -0.58), [#strong[0.004 s] · B $arrow.r$ A · Echo reply], name: "reply", ..packet, fill: pale-teal)
+    connect("request", "reply", ..flowarrow)
+  })
 ]
+
+Use timestamps and decoded fields to investigate a failed ping, adjacency, or application session.
 
 == The Wireshark workspace
 
-Wireshark versions differ visually, but the three-pane workflow is consistent.
-
-#utpfig([The Wireshark workspace: the packet list, packet details, and packet bytes panes. The table below says what each pane is for.], label: <fig:wireshark-ui>)[
+#conceptfig([Read one packet through all three panes.], [The layout varies by version. The list, details, and bytes show the same packet at different levels.], label: <fig:wireshark-ui>)[
   #fitted-image("/DATA COMMUNICATION & NETWORKING/figures/wireshark-ui.png", width: 94%, height: 404.7848pt)
 ]
 
@@ -90,6 +69,32 @@ Wireshark versions differ visually, but the three-pane workflow is consistent.
     [Packet bytes], [Raw bytes in hexadecimal and ASCII.],
   )
 ]
+
+== Capture and display filters
+
+#conceptfig([A capture filter saves less. A display filter shows less.], [Apply a capture filter before recording. Use a display filter on the packets already captured.], label: <fig:wireshark-filter-stages>)[
+  #canvas({
+    let stage = (..utpbox, text-width: 2.78, min-height: 1.28, align: center, font: font("small", fill: navy))
+    for (i, (heading, summary)) in (
+      ([Interface], [Frames arrive]),
+      ([Capture filter], [Which frames to record]),
+      ([Capture file], [Recorded frames]),
+      ([Display filter], [Which rows to show]),
+    ).enumerate() {
+      let name = "step-" + str(i)
+      node((i * 3.98, 0), [#strong[ #heading ] \ #summary], name: name,
+        ..stage, fill: if i == 1 or i == 3 { pale-teal } else { pale-blue })
+      if i > 0 { connect("step-" + str(i - 1), name, ..utparrow) }
+    }
+  })
+]
+
+The expressions use different syntax. To capture only TCP traffic on port 8000,
+use the capture filter `tcp port 8000`. To show the same traffic in a saved trace,
+use the display filter `tcp.port == 8000`. Clearing the display filter reveals
+the other recorded frames. Frames excluded during capture require a new capture.
+#link("https://www.wireshark.org/docs/wsug_html_chunked/ChCapCaptureFilterSection.html")[Capture filter reference] ·
+#link("https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html")[Display filter reference]
 
 == A disciplined capture workflow
 
@@ -111,7 +116,7 @@ Wireshark versions differ visually, but the three-pane workflow is consistent.
   reply came back.
 ]
 
-#utpfig([One `ping` as it appears in a capture. The reply reverses both addresses and repeats the sequence number, which is how you pair the rows. A missing row on the right means the request arrived and was not answered; a missing row on the left means it never left.], label: <fig:icmp-trace>)[
+#utpfig([Pair an echo request and reply by their identifier and sequence number. The source and destination addresses swap between the two packets.], label: <fig:icmp-trace>)[
   #canvas({
     seqactor("r1", 0, [R1 (10.0.13.1)], ..host)
     seqactor("r3", 7.2, [R3 (10.0.13.3)], ..server)
@@ -126,6 +131,10 @@ Wireshark versions differ visually, but the three-pane workflow is consistent.
   })
 ]
 
+A missing row only tells you what this capture shows. If you see the request
+without a reply, check the return path or capture at the receiver to see whether
+the request arrived. If you see neither, check the capture interface and filter.
+
 == What to record in a lab submission
 
 A useful screenshot shows the selected packet, relevant decoded fields, and filter expression. Explain what the evidence proves.
@@ -136,11 +145,4 @@ A useful screenshot shows the selected packet, relevant decoded fields, and filt
 
 #warning[
   A capture from the wrong interface, or one buried in unrelated traffic, is poor evidence. Generate controlled traffic and filter by protocol or address.
-]
-
-#questions[
-  + What is the difference between the packet list and packet details panes?
-  + Why is a traffic trace easier to interpret when you deliberately generate known traffic?
-  + Which pane would you use when you need the exact bytes carried in a frame?
-  + If no ping packet appears, which should you question first: the capture location or the packet bytes?
 ]

@@ -15,9 +15,12 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
+#part([Orientation and Tools], body: lab-start(
+  [Set up the Python data toolkit and explore a dataset before fitting your first model.],
+  <sec:lab00-data-toolkit-eda>,
+  lab-number: 0,
+))
 #include "chapters/00-toolkit.typ"
-
-#part[Orientation and Tools]
 #include "chapters/01-where-to-begin-ML.typ"
 #include "chapters/02-python-data-toolkit.typ"
 

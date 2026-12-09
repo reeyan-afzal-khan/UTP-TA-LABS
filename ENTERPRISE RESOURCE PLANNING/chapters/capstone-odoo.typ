@@ -143,9 +143,3 @@ The supplied guide recommends evidence across the entire process. A compact fina
 + Posted invoice;
 + Paid/In Payment invoice;
 + one Graph or Pivot report.
-
-#questions[
-  + If Road Bike stock remains zero after the MO, which upstream records should you inspect?
-  + If the invoice price is different from the Sales Order, what ERP integration principle has failed?
-  + Which capstone steps demonstrate the link between CRM, SCM, and Finance?
-]

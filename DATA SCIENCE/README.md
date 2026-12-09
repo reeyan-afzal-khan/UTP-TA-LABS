@@ -1,18 +1,60 @@
 # Introduction to Data Science
 
-**Status: ready.** The book, all ten lab sheets, and a runnable R script for every lab are complete and published.
+Use R to frame questions, audit and explore data, and evaluate statistical and predictive models. The course has ten practicals and an end-to-end capstone.
 
-Practical data science in R, from framing a question and auditing data quality, through wrangling, exploration,
-visualization and inference, to regression, classification, validation and unsupervised learning, with
-reproducibility and responsible communication throughout. Eleven chapters in four stages, ten labs and a capstone.
+**Before you start**, install R and open a terminal in the `DATA SCIENCE` folder. RStudio is optional for running the practicals. [Install R](https://cran.r-project.org/) · [Install RStudio](https://posit.co/download/rstudio-desktop/)
 
-**[Book (PDF, the complete book)](../.all-pdfs/data-science/DS-Book.pdf)** ·
-[Lab bundles](../.all-pdfs/data-science) ·
-[Dataset guide](all_datasets/DATASET_GUIDE.md) ·
-[Typst source](main.typ) ·
-[All courses](../README.md)
+## 1. Set up the lab
 
-## Stages
+Use the command for your operating system to check R against the first practical and install the five packages used in the chapters.
+
+| System | Command |
+| --- | --- |
+| Windows | `.\setup_lab\setup.bat` |
+| macOS or Linux | `sh setup_lab/setup.sh` |
+
+Add `--check --labs-only` to verify R and the bundled Lab 1 data without installing packages. The [setup guide](setup_lab/README.md) covers R installation, package setup, and selecting an existing R installation.
+
+## 2. Run the first lab
+
+Read [Lab 1](labs/01-data-science-workflow.typ), then run the worked script. Confirm that the output shows 731 daily records, zero count-total mismatches, and plots in `.lab-output/`.
+
+| System | Command |
+| --- | --- |
+| Windows | `.\setup_lab\setup.bat --run lab01_workflow.R` |
+| macOS or Linux | `sh setup_lab/setup.sh --run lab01_workflow.R` |
+
+You can also run `Rscript all_experiments/lab01_workflow.R` from the course folder, or open the script in RStudio and choose **Source** with the course folder as the working directory.
+
+## 3. Find the remaining labs
+
+Use the Typst lab sheets with the runnable scripts and bundled datasets below. Treat files in `all_datasets/` as source data. [Dataset guide](all_datasets/DATASET_GUIDE.md)
+
+| Lab | Lab sheet | Read first | Script | Datasets |
+| --- | --- | --- | --- | --- |
+| 1 | [Frame a question and build a reproducible data profile](labs/01-data-science-workflow.typ) | Ch. 1–2 | [lab01_workflow.R](all_experiments/lab01_workflow.R) | bike sharing (day) |
+| 2 | [Audit missingness, categories, and validity](labs/02-data-quality.typ) | Ch. 3 | [lab02_data_quality.R](all_experiments/lab02_data_quality.R) | Iris, Titanic; Ames housing and red wine as extensions |
+| 3 | [Reshape time-aware data and engineer defensible features](labs/03-data-wrangling.typ) | Ch. 4 | [lab03_wrangling.R](all_experiments/lab03_wrangling.R) | bike sharing (hour) |
+| 4 | [Explore distributions, subgroups, and relationships](labs/04-exploratory-analysis.typ) | Ch. 5 | [lab04_eda.R](all_experiments/lab04_eda.R) | medical cost |
+| 5 | [Design graphics that answer a question](labs/05-visualization.typ) | Ch. 6 | [lab05_visualization.R](all_experiments/lab05_visualization.R) | red wine quality; bike sharing (hour) as an extension |
+| 6 | [Quantify uncertainty with bootstrap and permutation logic](labs/06-inference.typ) | Ch. 7 | [lab06_inference.R](all_experiments/lab06_inference.R) | student performance |
+| 7 | [Build and diagnose a regression model](labs/07-regression.typ) | Ch. 8 | [lab07_regression.R](all_experiments/lab07_regression.R) | Ames housing |
+| 8 | [Evaluate probabilistic classification](labs/08-classification.typ) | Ch. 9 | [lab08_classification.R](all_experiments/lab08_classification.R) | heart failure; breast cancer and digits as extensions |
+| 9 | [Validate an imbalanced classifier without leakage](labs/09-validation-preprocessing.typ) | Ch. 10 | [lab09_validation.R](all_experiments/lab09_validation.R) | credit card fraud; heart failure for calibration |
+| 10 | [Discover structure with clustering and PCA](labs/10-unsupervised-learning.typ) | Ch. 11 | [lab10_unsupervised.R](all_experiments/lab10_unsupervised.R) | mall customers, wine recognition |
+| | [Capstone project](chapters/capstone-project.typ) | all | | your choice |
+
+## If you get stuck
+
+| What you see | What to do |
+| --- | --- |
+| The launcher cannot find Rscript | Install R, reopen the terminal, and retry. Use the `RSCRIPT` option in the [setup guide](setup_lab/README.md) for a custom installation. |
+| R cannot read a dataset | Keep `all_datasets/` beside `all_experiments/` and run from the course folder. |
+| A chapter package cannot install or load | Confirm that the R user library is writable. Add `--labs-only` if you only need the base-R practicals. |
+
+## Keep reading
+
+The [complete book](../.all-pdfs/data-science/DS-Book.pdf) contains every lab sheet and the capstone. The course map and chapters are in [`chapters/`](chapters), and the figures are listed in the [figure manifest](figures/MANIFEST.md). [All courses](../README.md)
 
 | Stage | Chapters | Starts on page | Labs |
 | --- | --- | --- | --- |
@@ -22,71 +64,6 @@ reproducibility and responsible communication throughout. Eleven chapters in fou
 | 4 Unsupervised Learning and Integration | 11 | 91 | 10 |
 | Capstone: an end-to-end analysis | 12 | 101 | |
 
-## Labs
+### Build and preview
 
-Each lab folder under [`.all-pdfs/data-science/`](../.all-pdfs/data-science) holds the chapters to read before the
-lab and the lab sheet. Page numbers are the ones printed in the book.
-
-| Lab | Lab sheet | Read first | Page ranges | Script | Datasets |
-| --- | --- | --- | --- | --- | --- |
-| 1 | [Frame a question and build a reproducible data profile](../.all-pdfs/data-science/Lab-01/Lab-Activity.pdf) | Ch. 1–2 | See manifest | [lab01_workflow.R](all_experiments/lab01_workflow.R) | bike sharing (day) |
-| 2 | [Audit missingness, categories, and validity](../.all-pdfs/data-science/Lab-02/Lab-Activity.pdf) | Ch. 3 | See manifest | [lab02_data_quality.R](all_experiments/lab02_data_quality.R) | Iris, Titanic; Ames housing and red wine as extensions |
-| 3 | [Reshape time-aware data and engineer defensible features](../.all-pdfs/data-science/Lab-03/Lab-Activity.pdf) | Ch. 4 | See manifest | [lab03_wrangling.R](all_experiments/lab03_wrangling.R) | bike sharing (hour) |
-| 4 | [Explore distributions, subgroups, and relationships](../.all-pdfs/data-science/Lab-04/Lab-Activity.pdf) | Ch. 5 | See manifest | [lab04_eda.R](all_experiments/lab04_eda.R) | medical cost |
-| 5 | [Design graphics that answer a question](../.all-pdfs/data-science/Lab-05/Lab-Activity.pdf) | Ch. 6 | See manifest | [lab05_visualization.R](all_experiments/lab05_visualization.R) | red wine quality; bike sharing (hour) as an extension |
-| 6 | [Quantify uncertainty with bootstrap and permutation logic](../.all-pdfs/data-science/Lab-06/Lab-Activity.pdf) | Ch. 7 | See manifest | [lab06_inference.R](all_experiments/lab06_inference.R) | student performance |
-| 7 | [Build and diagnose a regression model](../.all-pdfs/data-science/Lab-07/Lab-Activity.pdf) | Ch. 8 | See manifest | [lab07_regression.R](all_experiments/lab07_regression.R) | Ames housing |
-| 8 | [Evaluate probabilistic classification](../.all-pdfs/data-science/Lab-08/Lab-Activity.pdf) | Ch. 9 | See manifest | [lab08_classification.R](all_experiments/lab08_classification.R) | heart failure; breast cancer and digits as extensions |
-| 9 | [Validate an imbalanced classifier without leakage](../.all-pdfs/data-science/Lab-09/Lab-Activity.pdf) | Ch. 10 | See manifest | [lab09_validation.R](all_experiments/lab09_validation.R) | credit card fraud; heart failure for calibration |
-| 10 | [Discover structure with clustering and PCA](../.all-pdfs/data-science/Lab-10/Lab-Activity.pdf) | Ch. 11 | See manifest | [lab10_unsupervised.R](all_experiments/lab10_unsupervised.R) | mall customers, wine recognition |
-| | [Capstone project](../.all-pdfs/data-science/Capstone-Project.pdf) | all | See manifest | | your choice |
-
-## Running the labs
-
-Install R and RStudio as Chapter 1 describes. The lab scripts use base R only, so they run on a fresh
-installation; the chapters' own examples also use a few packages, installed once:
-
-```r
-install.packages(c("ggplot2", "dplyr", "tidyr", "readr", "broom"))
-```
-
-Run a lab script from the course folder (or from `all_experiments/`, which the scripts also detect):
-
-```bash
-Rscript all_experiments/lab01_workflow.R
-```
-
-or open it in RStudio and choose **Source**. Each lab sheet prints the full script, so the code in the book and
-the code that runs are the same. The scripts read [`all_datasets/`](all_datasets) and never write to it; treat
-the datasets as read-only, as the [dataset guide](all_datasets/DATASET_GUIDE.md) explains.
-
-## Folder map
-
-```text
-DATA SCIENCE/
-  main.typ            the book: configuration and chapter list
-  chapters/           11 chapters, the course map and the capstone
-  labs/               10 lab sheets, each input after its chapter
-  all_datasets/       the bundled CSV files and DATASET_GUIDE.md
-  all_experiments/    one R script per lab
-  figures/            the charts the chapters include, listed in figures/MANIFEST.md
-```
-
-## Building and live preview
-
-Open the repository root in VS Code, install the recommended Tinymist extension, and open `main.typ`. Pin this file as the main document and start the preview. See the [portable setup guide](../.typst-setup/README.md).
-
-```sh
-python .typst-setup/scripts/build.py DS
-python .typst-setup/scripts/publish.py DS
-```
-
-Run these commands from the repository root. Local builds go to `.build/`; publishing updates `.all-pdfs/`.
-
-## Refined lab walkthroughs
-
-10 labs now use compact visual routes, operation traces, and diagrams reused from the teaching chapters. The course fonts and shared page template are unchanged.
-
-Complete R files are shown in consecutive source ranges, with the operation described beside the relevant code. Run `Rscript all_experiments/lab01_workflow.R` from the course folder, substituting the desired lab filename.
-
-**Validation:** All source listings were checked for complete nonblank-line coverage. R execution remains to be checked in the teaching environment because R is not installed on this host.
+Open the repository root in VS Code and preview [`main.typ`](main.typ) with Tinymist. From the repository root, run `python .typst-setup/scripts/build.py DS` for a local build, or `python .typst-setup/scripts/publish.py DS` to regenerate the lab bundles. [Typst setup](../.typst-setup/README.md) · [Published outputs](../.all-pdfs/data-science)

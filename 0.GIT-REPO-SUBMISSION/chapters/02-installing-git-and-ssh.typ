@@ -3,14 +3,13 @@
 
 = Install Git and configure SSH <ch:git-ssh-setup>
 
-#strong[Choose one Git installation method.] Install Git from the official website or use the terminal commands below. If Git is already installed, skip both methods and verify it with `git --version`.
+#chapterguide[Check for Git with `git --version`.][Set your commit identity and verify GitHub SSH access.]
+
+Choose one installation method if Git is missing.
 
 === Option 1: Install Git from the official website
 
 #tcolorbox(back: white, frame: mix(blue, 28%), title-back: navy, rule: 0.6476pt, arc: 2mm, title: [Choose your operating system], title-color: white, left: 3.5mm, right: 3.5mm, top: 2.5mm, bottom: 2.5mm)[
-  #fsize("small")[#text(fill: muted)[Follow Git’s official installation instructions for your platform.]]
-
-  #v(3pt)
   #box(width: 32%)[
     #tcolorbox(width: 100%, height: 2.8cm, valign: horizon, back: mix(pale-blue, 35%), frame: mix(blue, 30%), rule: 0.5479pt, arc: 1.5mm, left: 1mm, right: 1mm, top: 1.5mm, bottom: 1.5mm)[
       #align(center)[#fsize-at(22.9141pt, 24.9066pt)[#text(fill: blue)[#icon-windows]]
@@ -49,7 +48,7 @@
 
 === Option 2: Install Git from the terminal
 
-Use this option instead of the website instructions above. Run the command for your operating system, then reopen the terminal:
+Run your platform’s command, then reopen the terminal.
 
 ```terminal
 # Windows PowerShell
@@ -66,7 +65,7 @@ sudo apt update
 sudo apt install git
 ```
 
-For SSH setup, use #strong[PowerShell] on Windows or #strong[Terminal] on macOS and Linux. The commands are labeled by platform. After either installation method, confirm Git is available:
+Verify the installation.
 
 ```terminal
 git --version
@@ -85,14 +84,11 @@ git config --global init.defaultBranch main
 git config --global --list
 ```
 
-#strong[Choose one SSH setup option.] Option 1 uses video walkthroughs; Option 2 provides written terminal instructions. Both cover the SSH setup, so follow the path you prefer and skip steps already completed.
+#strong[Choose one SSH setup option.] Both lead to the same connection test.
 
 === Option 1: SSH setup with video walkthroughs
 
 #tcolorbox(back: white, frame: mix(blue, 28%), title-back: navy, rule: 0.6476pt, arc: 2mm, title: [Choose your operating system], title-color: white, left: 3.5mm, right: 3.5mm, top: 2.5mm, bottom: 2.5mm)[
-  #fsize("small")[#text(fill: muted)[Open the matching video guide for SSH setup.]]
-
-  #v(3pt)
   #box(width: 32%)[
     #tcolorbox(width: 100%, height: 2.8cm, valign: horizon, back: mix(pale-blue, 35%), frame: mix(blue, 30%), rule: 0.5479pt, arc: 1.5mm, left: 1mm, right: 1mm, top: 1.5mm, bottom: 1.5mm)[
       #align(center)[#fsize-at(22.9141pt, 24.9066pt)[#text(fill: blue)[#icon-windows]]
@@ -131,10 +127,7 @@ git config --global --list
 
 === Option 2: SSH setup from the terminal
 
-SSH lets Git authenticate without asking for a GitHub password on every push.
-The key-generation process is similar across operating systems. Use PowerShell on Windows or Terminal on macOS and Linux. The `ssh-keygen` command is the same; the commands for checking existing keys and loading them into the SSH agent are shown separately by platform.
-
-First check whether this computer already has a key:
+Use PowerShell on Windows or Terminal on macOS and Linux. First check for an existing key.
 
 ```terminal
 # Windows PowerShell
@@ -151,29 +144,16 @@ Enter the email connected to GitHub and choose a passphrase when prompted:
 ssh-keygen -t ed25519 -C "you@example.com"
 ```
 
-The command above displays output similar to this. The save path and randomart may differ on your system:
+Accept the default path for a new key and re-enter the passphrase to confirm it.
 
-#listopts(leftmargin: 1.7em)[
-  + Generating public/private ed25519 key pair.
-  + Enter file in which to save the key (\~/.ssh/id\_ed25519): #emph[(Press Enter to accept the default)]
-  + Enter passphrase (empty for no passphrase): #emph[(Press Enter for no passphrase)]
-  + Enter same passphrase again: #emph[(Press Enter to confirm)]
+#utptable[
+  #tabularx(
+    columns: (40%, 1fr), zebra: true, header-fill: pale-gray, rules: ("mid",),
+    header: ([Generated file], [Next step]),
+    [`id_ed25519`], [Keep private and load into the SSH agent.],
+    [`id_ed25519.pub`], [Add the public key to GitHub.],
+  )
 ]
-
-```terminal
-Your identification has been saved in C:\Users\USERNAME\.ssh\id_ed25519
-Your public key has been saved in C:\Users\USERNAME\.ssh\id_ed25519.pub
-The key's randomart fingerprint is:
-+--[ED25519 256]--+
-|   ..oo+.        |
-|   o.+.= .       |
-|  . o o =        |
-|   . E o         |
-|    o . S        |
-|     o o         |
-|      o          |
-+-----------------+
-```
 
 #pagebreak()
 

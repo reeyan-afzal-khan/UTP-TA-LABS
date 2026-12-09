@@ -3,7 +3,7 @@
 
 = Unsupervised Learning: Clustering and PCA <ch:unsupervised>
 
-#chapterguide[You should understand feature scaling, validation, and supervised targets.][distinguish supervised from unsupervised learning; run k-means clustering; interpret cluster limitations; and use PCA to represent correlated numeric features in fewer dimensions.]
+#chapterguide[Feature scaling and validation.][Group observations with k-means and reduce dimensions with PCA.]
 
 == Unsupervised learning has no target label during fitting
 
@@ -109,13 +109,6 @@ In the Iris lab, species labels are excluded from k-means fitting. After the clu
 
 #note[
   Unsupervised methods discover mathematical structure. Human judgment is still required to decide whether that structure is stable, meaningful, actionable, or merely an artefact of scaling and algorithm choices.
-]
-
-#questions[
-  + What information is missing in unsupervised learning compared with supervised learning?
-  + Why should numeric features often be standardised before k-means?
-  + Why does requesting three clusters not prove that three natural groups exist?
-  + What is the difference between PCA scores and loadings?
 ]
 
 == Beyond Iris: customer segmentation and chemical profiles

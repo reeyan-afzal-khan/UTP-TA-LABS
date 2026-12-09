@@ -1,0 +1,9 @@
+build-essential
+ca-certificates
+gdb
+git
+hostname
+openssh-client
+procps
+util-linux
+vim

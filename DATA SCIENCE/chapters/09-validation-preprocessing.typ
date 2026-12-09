@@ -3,35 +3,14 @@
 
 = Model Validation, Preprocessing, and Responsible Evaluation <ch:validation>
 
-#chapterguide[You should be able to fit and evaluate a supervised model on a held-out test set.][explain cross-validation, avoid preprocessing leakage, compare thresholds, recognise overfitting, and report model limitations responsibly.]
+#chapterguide[A fitted model and a held-out test set.][Validate a pipeline and keep preprocessing inside each split.]
 
 == One split is one random experiment
 
 A single train/test split can produce an optimistic or pessimistic estimate depending on which rows happen to land in the test set. #term[Cross-validation] repeats the evaluation across several held-out folds.
 
 #utpfig([Each fold acts as validation once while the remaining folds train the model. The final performance summary combines the held-out results.], label: <fig:five-fold>)[
-  #canvas(x: 16.06cm, {
-    let foldcell = (draw: mix(blue, 70%), fill: pale-blue, rounded: 1mm, line-width: 0.5978pt, text-width: 0.13 * 16.06, min-height: 0.62, inner-xsep: 1mm, inner-ysep: 1mm, align: center, font: font("script", fill: navy))
-    let heldout = (..foldcell, draw: mix(teal, 80%), fill: pale-teal, font: font("script", weight: "bold", fill: navy))
-    let heading-style = (font: font("script", weight: "bold", fill: navy), inner-sep: 0pt)
-    node((0.095, 0.65), [Run], ..heading-style, anchor: "east")
-    for c in range(0, 5) {
-      let foldnumber = int(c + 1)
-      node((0.2 + c * 0.16, 0.65), [Fold #foldnumber], ..heading-style)
-    }
-    for r in range(0, 5) {
-      let runnumber = int(r + 1)
-      node((0.095, -r * 0.78), [#runnumber], ..heading-style, anchor: "east")
-      for c in range(0, 5) {
-        if r == c {
-          node((0.2 + c * 0.16, -r * 0.78), [Validate], ..heldout)
-        } else {
-          node((0.2 + c * 0.16, -r * 0.78), [Train], ..foldcell)
-        }
-      }
-    }
-    node((0.5, -3.85), [Each run uses four training folds and one held-out validation fold.], font: font("script", fill: muted), align: center, text-width: 0.86 * 16.06)
-  })
+  #include "/DATA SCIENCE/figures/five-fold-validation.typ"
 ]
 
 #utpfig([Each bar is held-out accuracy from a different fold of the same five-fold procedure. The variation is part of the uncertainty in generalisation performance.], label: <fig:validation-fold-variation>)[
@@ -46,24 +25,13 @@ Stratification is useful for classification because it keeps class proportions m
 
 == Preprocessing is learned from data
 
-Centering, scaling, imputation, feature selection, and encoding all estimate information from data. Therefore they belong inside the training process.
-
-Correct order:
-
-#utpsteps[
-  + Split training and validation/test observations.
-  + Estimate preprocessing parameters from training observations only.
-  + Apply those fixed parameters to validation/test observations.
-  + Fit the model on processed training data and evaluate on processed held-out data.
-]
-
-#utpfig([Any step that estimates information from data must be fitted inside the training portion of each fold. The validation rows receive parameters learned elsewhere; they do not help create them.], label: <fig:validation-pipeline>)[
+#conceptfig([Fit preprocessing on training rows only.], [The validation fold receives the fixed transformation. Including validation rows in the fit leaks information.], label: <fig:validation-pipeline>)[
   #canvas(x: 16.06cm, {
     let card = (draw: mix(blue, 70%), fill: pale-blue, rounded: 1.5mm, line-width: 0.5978pt, text-width: 0.26 * 16.06, min-height: 1.45, inner-xsep: 2.5mm, inner-ysep: 2mm, align: center, font: font("script", fill: navy))
     let warning = (..card, draw: mix(red, 80%), fill: pale-red)
     let flow = (line-width: 0.797pt, draw: teal, rounded: 1.5mm, end: arrow-tip("Stealth", length: 2mm, width: 1.5mm, line: 0.797pt))
     let heading-style = (font: font("script", weight: "bold", fill: navy), anchor: "west")
-    node((-0.145, 1.1), [Correct: learn preprocessing from training rows only], ..heading-style, text: mix(teal, 85%, other: black))
+    node((-0.145, 1.1), [Fit within the fold], ..heading-style, text: mix(teal, 85%, other: black))
     node((0, 0), [#strong[Training fold] \ #v(3.9851pt)
    Training observations \
   only], name: "tr", ..card)
@@ -80,7 +48,7 @@ Correct order:
     connect("fit.east", "ev.west", ..flow)
     connect("va.east", (0.67, -1.8), "ev.south", ..flow)
     connect((-0.145, -2.9), (0.815, -2.9), line-width: 0.4981pt, draw: mix(muted, 35%))
-    node((-0.145, -3.3), [Leaky: validation rows influence preprocessing], ..heading-style, text: mix(red, 85%, other: black))
+    node((-0.145, -3.3), [Fit before splitting], ..heading-style, text: mix(red, 85%, other: black))
     node((0, -4.4), [#strong[All observations] \ #v(3.9851pt)
    Training and validation \
   rows combined], name: "all", ..warning)
@@ -93,6 +61,17 @@ Correct order:
     connect("all.east", "leakyfit.west", ..flow, draw: mix(red, 80%))
     connect("leakyfit.east", "split.west", ..flow, draw: mix(red, 80%))
   })
+]
+
+Centering, scaling, imputation, feature selection, and encoding all estimate information from data. Therefore they belong inside the training process.
+
+Correct order:
+
+#utpsteps[
+  + Split training and validation/test observations.
+  + Estimate preprocessing parameters from training observations only.
+  + Apply those fixed parameters to validation/test observations.
+  + Fit the model on processed training data and evaluate on processed held-out data.
 ]
 
 #warning[
@@ -147,13 +126,6 @@ Check performance by meaningful subgroups when appropriate, report data provenan
 
 #example[
   Lab 9 estimates scaling parameters separately inside each fold before fitting logistic regression. This small implementation detail is a core scientific principle: held-out data must remain genuinely held out.
-]
-
-#questions[
-  + What does cross-validation improve compared with one random split?
-  + Which data should determine the scaling mean and standard deviation?
-  + Name one symptom of overfitting.
-  + Why might two stakeholders choose different classification thresholds for the same model?
 ]
 
 == Worked validation problem: rare-event fraud detection

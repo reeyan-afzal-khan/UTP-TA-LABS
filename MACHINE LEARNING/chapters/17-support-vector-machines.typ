@@ -4,7 +4,7 @@
 
 = Support Vector Machines and Supervised Synthesis <ch:svm>
 
-#chapterguide[Linear classifiers from #chapref(<ch:classification>), model-capacity ideas from #chapref(<ch:training>), and dot products and norms from #chapref(<ch:foundations>).][find a maximum-margin line on a small example; compute hinge loss; explain what $C$ and $gamma$ do; check the kernel trick with numbers; scale and tune an SVM inside validation; and choose among all the supervised families in this book.]
+#chapterguide[Chapters~#ref(<ch:foundations>), #ref(<ch:training>), #ref(<ch:classification>)][Find a margin, trace a kernel calculation, and tune an SVM.]
 
 Two neighborhoods sit on either side of open ground, and the council wants to build a road between them. Many routes would keep every house on the correct side. The sensible one is the route that leaves the widest clearance, because a slightly misplaced new house is then still on the correct side. A #term[support vector machine (SVM)] chooses its boundary by the same reasoning, and only the houses at the edge of the road affect where it runs.
 
@@ -352,12 +352,4 @@ Start with regularized linear models, and add complexity only for validated gain
   - Mapping to richer features can make curved boundaries straight, and a kernel computes the needed dot products without visiting that space.
   - $gamma$ sets how far one point’s influence reaches. Tune $C$ and $gamma$ together, with scaling inside the folds.
   - Across the supervised families, start simple and keep complexity only when validation pays for it.
-]
-
-#questions[
-  + What is the geometric meaning of a larger separating margin in an SVM?
-  + In the six-point example, what happens to the fitted line if you delete the point $(4,3)$? Why?
-  + A point has $y(bold(w)^(sans(T))bold(x)+b)=0.7$. What is its hinge loss, and where is it?
-  + How do $C$ and, for an RBF kernel, $gamma$ change the flexibility of the fitted decision boundary?
-  + Why should scaling and SVM tuning both happen inside the validation procedure?
 ]

@@ -4,24 +4,28 @@
 #labsection(4, label: <sec:lab04>)[Circular linked-list operations]
 
 #labproject[Maintain a circular list without breaking the loop][
-  #note[
-    #strong[Official Lab Manual --- Lab IV.] Circular linked-list insertion/deletion; compare list representations.
-  ]
+  #strong[Official Lab Manual --- Lab IV.] Circular linked-list insertion/deletion; compare list representations.
 
   #strong[Goal.] Insert, delete, and traverse without breaking the ring.
 
-  #strong[Recall first.] Review the #link(<ch:circular-list>)[Circular Linked Lists] chapter.
+  #strong[Read first.] #link(<ch:circular-list>)[Circular Linked Lists].
 
-  #strong[Complete source files.] Each program below is a separate C++17 file.
-  Copy its code blocks in printed order, including headers, definitions, helpers, and `main()`.
-  The line ranges refer to the supplied file; continued blocks preserve its braces and scope.
-  Save each one in your `Lab04` folder and build it on its own with #strong[Ctrl+Shift+B] (#secref(<sec:build-run>)); the supplied copies are in `all_experiments/Lab04`.
+  #labstep[Build each C++17 program]
+
+  Copy the blocks in line order to reconstruct the complete file, from headers to `main()`.
+  Save it in `Lab04` and build it individually with #strong[Ctrl+Shift+B] (#secref(<sec:build-run>)).
+  Compare with the supplied file in `all_experiments/Lab04`.
 
   #include "programs/circular_linked_list.typ"
 
   #include "programs/list_comparison.typ"
+
+  #labnext[Your program builds and matches the reference output.]
 ]
 
-#element-head([The Josephus circle])
+#labstep[The Josephus circle]
 
-Seven people stand in a circle, numbered 1 to 7. Counting starts at person 1, every third person leaves, and the count goes on from the next person until one is left. Simulate it with the circular list from Program 1: build the ring 1 to 7, start from the last node (person 7), and repeat two steps forward followed by deleting the node after you. The program must print the leaving order 3 6 2 7 5 1 and the survivor, 4. Then explain where the ring saved you work: what would a list ending in `nullptr` need at every step?
++ Build the ring `1` through `7` with Program 1. Count from person 1 by starting your pointer at node 7.
++ Move two nodes forward and delete the next node. Resume counting at the successor and repeat until one node remains.
+
+The removal order is `3 6 2 7 5 1`, leaving `4`. Explain the extra work needed to continue counting in a list ending in `nullptr`.

@@ -3,7 +3,7 @@
 
 = Supply Chain Management, MRP, Purchasing, and Inventory <ch:scm>
 
-#chapterguide[You should understand forecasts, production plans, and bills of materials.][explain supply-chain integration, calculate basic material requirements, distinguish gross from net requirements, connect lead time and lot sizing to purchasing, and evaluate supply-chain performance with operational metrics.]
+#chapterguide[Review forecasts, production plans, and bills of materials.][Calculate net material needs and use lead times and lot sizes to plan purchases.]
 
 #note[
   This chapter follows Tutorial 7 and Chapter 4 of the textbook. Tutorial 7 asks
@@ -21,25 +21,7 @@ and distribution to the customer. Three different things flow along the same
 chain, and they do not all flow the same way.
 
 #utpfig([Materials move downstream, money moves upstream, and information must move both ways. A chain that passes only goods and invoices --- with no demand signal --- forces every party to guess and hold its own buffer.], label: <fig:three-flows>)[
-  #canvas({
-    connect((13.4, 1.5), (0.2, 1.5), ..procback, line-width: 1.0959pt)
-    node((6.8, 1.66), [#strong[information --- forecasts, orders, and status, both ways]], ..proccap, anchor: "south", text: orange)
-    connect((0.2, 1.5), (0.2, 0.5), ..proclink)
-    connect((13.4, 1.5), (13.4, 0.5), ..proclink)
-    for (i, n) in ((0, "Supplier"), (1, "Purchase"), (2, "Receive, store"), (3, "Manufacture"), (4, "Deliver"), (5, "Customer")) {
-      let x = 0.2 + i * 2.64
-      node((x, 0), [#n], name: "n" + str(i), ..procstep, min-width: 2.35, min-height: 0.85, text-width: 2.1)
-    }
-    for i in range(0, 5) {
-      let j = int(i + 1)
-      connect("n" + str(i), "n" + str(j), line-width: widths.semithick, draw: teal, end: arrow-tip("Stealth", length: 1.8mm, line: widths.semithick))
-    }
-    node((6.8, -0.6), [#strong[materials --- physical goods, one direction only]], ..proccap, anchor: "north", text: teal)
-    connect((13.4, -1.6), (0.2, -1.6), draw: green, line-width: 1.0959pt, end: arrow-tip("Stealth", length: 2.2mm, line: 1.0959pt))
-    node((6.8, -1.76), [#strong[money --- payment, back up the chain]], ..proccap, anchor: "north", text: green)
-    connect((0.2, -0.5), (0.2, -1.6), ..proclink)
-    connect((13.4, -0.5), (13.4, -1.6), ..proclink)
-  })
+  #include "../figures/supply-chain-flows.typ"
 ]
 
 A traditional view treats each company as an isolated optimiser: the buyer
@@ -58,13 +40,9 @@ $ "Gross Requirement"_j = sum _i ("Planned Quantity"_i times "BOM Quantity"_(i j
 That is a #term[gross requirement] --- the amount needed before considering what
 is already available.
 
-== MRP: gross requirements are not purchase orders
+== MRP: from gross requirements to planned orders
 
-#term[Material Requirements Planning (MRP)] determines the quantity #emph[and]
-timing of supply. It takes the gross requirement and reduces it by what already
-exists or is already coming, then adjusts what remains to a purchasable quantity.
-
-#utpfig([The three adjustments between what production needs and what Purchasing actually orders. Skipping any of them produces either a stockout or excess stock, and the order quantity usually matches the net requirement only by coincidence.], label: <fig:gross-to-net>)[
+#conceptfig([Order the shortfall, rounded to a buying lot.], [Twelve tyres on hand leave a shortfall of 28. Three boxes supply 30.], label: <fig:gross-to-net>)[
   #canvas({
     node((1.5, 0), [Gross requirement \
   #fsize("tiny")[#text(weight: "regular")[40 tyres]]], name: "g", ..procstep, min-width: 2.9, min-height: 1)
@@ -80,10 +58,18 @@ exists or is already coming, then adjusts what remains to a purchasable quantity
     node((12.9, -2.15), [Planned order \
   #fsize("tiny")[#text(weight: "regular")[30 tyres --- 3 boxes of 10]]], name: "d", ..procgood, min-width: 4.2, min-height: 1)
     connect("c", "d", ..procflow)
-    node(along("c", "d", t: 50%), [round up to the supplier’s lot size], ..procnote, text-width: 2.4, anchor: "west")
-    node((0, -2.15), [#emph[Safety stock] is added to the requirement before netting; #emph[lead time] then decides how many weeks earlier the order must be released. Neither changes what production needs --- only what Purchasing does about it.], ..procnote, anchor: "west", text-width: 8.4, align: left)
+    node(along("c", "d", t: 50%), [round up to a full lot], ..procnote, text-width: 2.0, anchor: "east")
   })
 ]
+
+#term[Material Requirements Planning (MRP)] determines the quantity and timing of
+supply. Subtract stock on hand and scheduled receipts from what production needs,
+then convert the shortfall into a quantity the supplier sells. Skipping these
+adjustments can leave production short or create excess stock.
+
+Add the desired safety stock before calculating the net requirement. Lead time
+determines how many periods earlier the resulting order must be released. These
+adjustments affect what Purchasing does with the production requirement.
 
 $ "Net Requirement" = max(0, med "Gross"+"Desired Ending Stock"-"Available Supply"). $
 
@@ -269,10 +255,4 @@ poor fill rate by delivering punctually but short every time.
   of 12 frames, 70 tyres, 18 brake sets, 20 gear sets, and 15 chains. Calculate the
   net requirement for each component, then add one realistic lot-size rule and
   recalculate the purchase quantity.
-]
-
-#questions[
-  + What is the difference between gross and net material requirements?
-  + Why must lead time appear in MRP rather than only the required quantity?
-  + How do CRM and SCM interact in a customer-order process?
 ]

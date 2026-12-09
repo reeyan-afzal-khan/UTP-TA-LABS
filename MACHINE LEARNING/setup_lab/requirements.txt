@@ -1,0 +1,14 @@
+numpy
+pandas>=2,<3
+matplotlib
+scipy
+# Match the version used to serialize the worked scikit-learn models.
+scikit-learn==1.7.2
+joblib
+jupyter
+# Intel macOS no longer receives current PyTorch wheels.
+torch>=2.6,<3; sys_platform != "darwin" or platform_machine == "arm64"
+nltk
+flask
+streamlit
+pytest

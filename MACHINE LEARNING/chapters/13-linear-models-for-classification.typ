@@ -5,7 +5,7 @@
 
 = Linear Models for Classification <ch:classification>
 
-#chapterguide[#chapref(<ch:regression>), #chapref(<ch:training>), the gradient-descent walk of #secref(<sec:gradient-descent>), and probability from #chapref(<ch:foundations>).][explain why a line cannot output a probability; turn a score into a probability with the sigmoid; compute log loss by hand and say why it beats squared error; fit a logistic model by gradient descent; move a threshold on purpose; and compare softmax, LDA, QDA and the perceptron.]
+#chapterguide[Chapters~#ref(<ch:foundations>), #ref(<ch:training>)–#ref(<ch:regression>)][Turn model scores into probabilities and decisions.]
 
 The tutor’s next question has a different kind of answer: will this student pass? A mark can be any number, but a pass is yes or no. And because a wrong answer costs something (a student who needed help gets none, or tutoring hours go to a student who was fine), the tutor wants more than a verdict. The tutor wants to know how sure the model is.
 
@@ -370,13 +370,4 @@ Correct predictions cause no update. Separable data yields convergence; otherwis
   + A teammate lowers the probability threshold until test-set recall reaches the desired value, then reports that same test recall as final performance. Explain the leakage in model selection and show where threshold tuning belongs instead.
 
   + For a rare positive class, choose between an unweighted logistic model, class weighting, and a lower decision threshold. State which quantity each intervention changes, which validation metric you would inspect, and why the three options are not interchangeable.
-]
-
-#questions[
-  + A score is exactly 0. What probability does the sigmoid give, and why?
-  + With the fitted model, what chance of passing does a student with 7 lectures get, and which side of a 0.5 threshold is that?
-  + A model gives 0.95 to a case that turns out negative. What does it pay in log loss? And for a case that turns out positive?
-  + Why is logistic regression called a linear classifier even though it outputs a nonlinear sigmoid probability?
-  + Why should the probability model and the operational classification threshold be treated as separate objects?
-  + What changes when binary logistic regression is extended to a multiclass softmax model?
 ]

@@ -37,22 +37,32 @@ Everything else is ordinary text, under a short bold label (`typst/elements.typ`
 
 | Element | Label | Use it for |
 | --- | --- | --- |
-| `#chapterguide[before][after]` | Before you start / By the end, you can | the opening of every chapter |
+| `#chapterguide[before][after]` | Start with / Chapter goal | one prerequisite and one action for the chapter |
 | `#example[...]` | Example. (run into the first line) | a calculation or trace to follow with a pen |
 | `#exercises[...]` | Exercises | tasks for the reader; several tasks are one numbered list |
-| `#questions[...]` | Review questions | short questions that check the chapter |
-| `#answers[...]` | Answers | answers to the questions or exercises just above |
+| `#answers[...]` | Answers | worked answers to the accompanying exercises |
 | `#summary[...]` | Summary | what to carry forward from the chapter |
 | `#checklist[...]`, `#checklist(title: [...])[...]` | Checklist, or the title given | points to check finished work against |
 | `#submission[...]` | Submission | what to hand in |
 
-A chapter ends in this order: `summary`, `exercises`, `questions`, `answers`.
+Use `summary` for a chapter recap. Put practice tasks in `exercises` or in the corresponding lab.
 
-Labs open with `#labsection(4, label: <sec:lab04>)[Title]`, then `#labproject[Lab title][brief]`. Inside a lab, `#labroadmap(...)` maps the parts, `#labsetup[...]` lists what to run first, `#labpartopen(...)` opens a part, `#labquestion(n)[Title][prompt]` and `#labanswer[...]` give a question and its solution, and `#labcheckpoint[...]` closes a part. None of these is framed.
+## Lab instruction cues
+
+Start with `#labsection(4, label: <sec:lab04>)[Title]` and `#labproject[Project title][brief]`. In a longer lab, use `#labroadmap(...)` to show the parts before the instructions.
+
+| Cue | Colour | Use it for |
+| --- | --- | --- |
+| `#labsetup[...]`, `#labstep[Title]`, `#labquestion(n)[Title][prompt]` | Blue | Setup and the next action or question |
+| `#labnext[...]`, `#labcheckpoint[...]`, `#refoutput[...]` | Teal | A result to check before proceeding, or output beside a worked step |
+
+Use a short action heading and one step per list item. Put the relevant command or example next to the step. Add a brief continuation cue only when the next action depends on a specific result. Place any file-saving or recording instruction beside the action that produces the evidence. Keep longer explanations and `#labanswer[...]` in the regular page flow. Use a Tip for practical advice and a Warning for a mistake with consequences.
+
+Use `#courselabflow(...)` for a four-step sequence and `#courselabtrace(...)` for a three-stage worked trace. Keep the labels short enough to read at the printed size and leave a visible gap between nodes for each arrow.
 
 ## Renaming a label
 
-Labels are defined once: `callout-labels` in `typst/callouts.typ` and `element-labels` in `typst/elements.typ`. A course can rename any of them in its `main.typ`, for example `titles: (questions: [Self-check], solution: [Worked answer])`. Callout colours are `callout-colors` in `typst/palette.typ`.
+The callout labels live in `typst/callouts.typ` and the teaching element labels in `typst/elements.typ`. A course can rename a label in `main.typ` with an option such as `titles: (solution: [Worked answer])`. Callout colours are set in `typst/palette.typ`.
 
 ## From the LaTeX books
 
@@ -63,7 +73,7 @@ Labels are defined once: `callout-labels` in `typst/callouts.typ` and `element-l
 | `\begin{troubleshoot}`, `recommendedworkflow` | `#tip[...]` |
 | `\begin{workedexample}` | `#example[...]` |
 | `\begin{tryit}`, `yourturn`, `debugtask` | `#exercises[...]` |
-| `\begin{quickcheck}`, `checkanswers`, `chapterrecap` | `#questions[...]`, `#answers[...]`, `#summary[...]` |
+| `\begin{checkanswers}`, `chapterrecap` | `#answers[...]`, `#summary[...]` |
 | `\begin{verification}`, `labdeliverable` | `#checklist[...]`, `#submission[...]` |
 | `\begin{utpfig}[short]{caption}{label}` | `#utpfig([caption], label: <label>)[...]` |
 | `tabularx` / `tabular` | `#tabularx(columns: ..., header: (...), ...)` |
@@ -72,6 +82,16 @@ Labels are defined once: `callout-labels` in `typst/callouts.typ` and `element-l
 | a pgfplots `axis` | `#canvas({ axis(..., addplot(...)) })` |
 
 ## Drawings
+
+When a concept depends on a sequence, a comparison, or a change of state, lead with the visual. Use `#conceptfig([One-sentence takeaway], [What to notice], label: <fig:unique-name>)[...]` near the start of the section. Use short labels and let the layout or marks show the relationship. Follow the figure with the definitions, reasoning, worked example, or exceptions the reader needs.
+
+Use `#roadmap([Course title], [One-sentence overview], ([Stage title], [Topics], [Checkpoint], [Action links]), ...)` for the full-page Course Map. The shared template draws the numbered path. Give each stage a short title, three or four topic cues, an observable checkpoint, and up to three links to the relevant reading, labs, or project. Use `final-label` for a named final milestone and `resources` for a compact line of links to setup or reference material. Render the page to confirm that it fits and all stages read in order.
+
+Keep chapter prerequisites and goals short enough to scan before the first section. Introduce the concept with one useful visual or example. Keep definitions, reasoning, and exceptions near the point where they matter, and avoid restating the whole figure in the caption and the prose.
+
+Use `#utpfig([Caption], label: <fig:unique-name>)[...]` for figures that need numbering or a reference. Use `#utpfigure[...]` for an unnumbered visual and `#labvisual([Title])[...]` for a titled lab panel. The shared figure styles give drawings, plots, screenshots, and tables the same border. Keep a figure's caption close to the visual and use the shared palette for labels and marks.
+
+Use pale blue for ordinary states, pale teal for results, pale orange for the current selection, and gray for inactive content. Name a state in the label or legend when colour carries meaning. Align related nodes, leave room for arrowheads, and give arrow labels enough clearance to sit beside their paths. Align matrix cells in a regular grid and retain established colour meanings in charts, network layers, and other domain-specific figures.
 
 A drawing is CeTZ code in the chapter or lab that shows it, written with the vocabulary of `typst/diagrams.typ`. That file mirrors TikZ: coordinates are centimetres, options take TikZ's names in Typst form, and the house styles are dictionaries spread into a node or path.
 

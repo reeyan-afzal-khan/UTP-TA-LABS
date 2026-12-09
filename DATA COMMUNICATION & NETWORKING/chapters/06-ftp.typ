@@ -3,42 +3,42 @@
 
 = FTP Service and File Transfer <ch:ftp>
 
-#chapterguide[Direct IPv4 reachability between two routers and basic VRP user/configuration views.][Enable an FTP server, configure an authorized FTP user, connect from a client router, list files, transfer files in binary mode, verify transfers, close the session, and clean up safely.]
+#chapterguide[Confirm direct IPv4 reachability and review the basic VRP views.][Transfer a file in binary mode using an authorized FTP account.]
 
 == Service model
 
 FTP transfers files between a client and server. Here R1 is the server, R2 the client, and both share `10.0.12.0/24`.
 
-#utpfig([The R1--R2 FTP topology from the supplied Lab~5 slide. R1 is the server and R2 the client, both on `10.0.12.0/24`.], label: <fig:ftp-topology>)[
-  #fitted-image("/DATA COMMUNICATION & NETWORKING/figures/ftp-topology.png", width: 76%, height: 404.7848pt)
+#utpfig([Lab~5. Verify IP reachability on this link before opening FTP.], label: <fig:ftp-topology>)[
+  #canvas({
+    node((0, 0), [R1], name: "server", ..router)
+    node((8, 0), [R2], name: "client", ..router)
+    connect("server", "client", draw: blue, line-width: widths.thick)
+    node((4, 0.12), [`10.0.12.0/24`], ..netlabel, anchor: "south")
+    node((0, -0.68), [*FTP server* \ `G0/0/1` · `10.0.12.1`], ..netlabel, anchor: "north", align: center)
+    node((8, -0.68), [*FTP client* \ `G0/0/1` · `10.0.12.2`], ..netlabel, anchor: "north", align: center)
+  })
 ]
 
-=== FTP uses two connections, not one
+=== The two FTP connections
 
-This is the detail that makes FTP behave oddly through firewalls and the
-reason a transfer can stall while the session still responds. Commands
-travel on one TCP connection; file data travels on a second one opened
-per transfer.
-
-#utpfig([The control channel stays open for the whole session. A separate data channel opens for each `dir`, `get` or `put`, and closes when that transfer ends.], label: <fig:ftp-channels>)[
+#conceptfig([Commands stay connected. Data moves separately.], [The solid control connection stays open. Each listing or file transfer uses a separate data connection.], label: <fig:ftp-channels>)[
   #canvas({
     node((0, 0), [R2], name: "c", ..router)
     node((7, 0), [R1], name: "s", ..server)
     node(below-of("c", 0.1), [client 10.0.12.2], ..netlabel)
     node(below-of("s", 0.1), [server 10.0.12.1], ..netlabel)
     connect((rel: (0.55, 0.45), to: "c"), (rel: (-0.9, 0.45), to: "s"), ..flowarrow, draw: teal, start: arrow-tip("to", line: 0.4pt), end: arrow-tip("to", line: 0.4pt))
-    node(along((rel: (0.55, 0.45), to: "c"), (rel: (-0.9, 0.45), to: "s"), t: 50%), [control --- TCP port 21], ..netlabel, text: teal, anchor: "south")
+    node(along((rel: (0.55, 0.45), to: "c"), (rel: (-0.9, 0.45), to: "s"), t: 50%), [Control • TCP port 21], font: font("small", weight: "bold", fill: teal), anchor: "south")
     connect((rel: (0.55, -0.45), to: "c"), (rel: (-0.9, -0.45), to: "s"), ..flowarrow, draw: orange, dash: "dashed", start: arrow-tip("to", line: 0.4pt), end: arrow-tip("to", line: 0.4pt))
-    node(along((rel: (0.55, -0.45), to: "c"), (rel: (-0.9, -0.45), to: "s"), t: 50%), [data --- TCP port 20, one per transfer], ..netlabel, text: orange, anchor: "north")
-    node((-0.4, -1.6), [#strong[Control] carries `USER`, `PASS`, `dir`, `get`, `bye` --- and every reply code.], anchor: "west", font: font("script", fill: muted), text-width: 5.2, align: left)
-    node((5.4, -1.6), [#strong[Data] carries the file bytes and the directory listing. It opens and closes around each command.], anchor: "west", font: font("script", fill: muted), text-width: 5.2, align: left)
+    node(along((rel: (0.55, -0.45), to: "c"), (rel: (-0.9, -0.45), to: "s"), t: 50%), [Data • one transfer], font: font("small", weight: "bold", fill: orange), anchor: "north")
   })
 ]
 
+Login, commands such as `dir`, `get` and `put`, and status replies travel over the #term[control connection]. The listing or file bytes use the #term[data connection]. In active mode, the server normally starts that connection from TCP port 20. In passive mode, the client connects to the data port announced by the server. The data connection closes when the transfer ends. #link("https://www.rfc-editor.org/info/rfc959")[RFC 959]
+
 #note[
-  A login that succeeds but a `dir` that hangs is the signature of a
-  blocked data channel: the control connection is clearly working, since
-  the login was answered.
+  If login succeeds and `dir` stalls, check the data connection first. The login reply already confirms that the control connection works.
 ]
 
 #utptable[
@@ -136,13 +136,24 @@ The `[R2-ftp]` prompt confirms that the device is now in the FTP client session 
 
 == Step 6: inspect, download, and upload files
 
+#conceptfig([Read transfer direction from the client.], [`get` downloads from R1 to R2. `put` uploads from R2 to R1.], label: <fig:ftp-transfer-direction>)[
+  #canvas({
+    let endpoint = (..utpbox, min-width: 3.3, min-height: 1.5)
+    node((0, 0), [#strong[R1] \ FTP server], name: "server", ..endpoint)
+    node((8, 0), [#strong[R2] \ FTP client], name: "client", ..endpoint)
+    connect((rel: (0, 0.31), to: "server.east"), (rel: (0, 0.31), to: "client.west"), ..utparrow)
+    node((4, 0.44), [#strong[`get`] • download], font: font("small", fill: teal), anchor: "south")
+    connect((rel: (0, -0.31), to: "client.west"), (rel: (0, -0.31), to: "server.east"), ..flowarrow)
+    node((4, -0.44), [#strong[`put`] • upload], font: font("small", fill: blue), anchor: "north")
+  })
+]
+
 Use `dir` before and after transfers, and select binary mode for the configuration archive.
 
 ```terminal
 [R2-ftp] dir
 [R2-ftp] binary
 [R2-ftp] get vrpcfg.zip vrpnew.zip
-[R2-ftp] bye
 ```
 
 If `vrpcfg.zip` is absent on R1, run `save` to create it.
@@ -153,11 +164,7 @@ To upload a file:
 [R2-ftp] put vrpnew.zip vrpnew2.zip
 ```
 
-Then check the server directory.
-
-#note[
-  #strong[dir] = inspect remote files #h(1em)$|$ #h(1em)#strong[get] = server $arrow.r$ client #h(1em)$|$ #h(1em)#strong[put] = client $arrow.r$ server #h(1em)$|$ #h(1em)#strong[bye] = close the FTP session.
-]
+Check the server directory with `dir` to confirm that the upload arrived, then close the FTP session with `bye`.
 
 == Step 7: clean up carefully
 
@@ -181,11 +188,4 @@ Remove only the test files created by the exercise.
   + Attempt login and distinguish a connectivity failure from an authentication failure.
   + Use `dir` to verify the expected file and directory before transfer.
   + After `get` or `put`, inspect the destination directory to prove the file arrived.
-]
-
-#questions[
-  + Why does the lab ping R2 before configuring the FTP application?
-  + Which command proves that the FTP server is running?
-  + What is the direction of a `get` operation?
-  + Why does the lab use `dir` both before and after transfers?
 ]

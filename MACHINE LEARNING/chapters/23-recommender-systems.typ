@@ -8,7 +8,7 @@
 
 = Recommender Systems <ch:recommenders>
 
-#chapterguide[Cosine similarity from #chapref(<ch:foundations>)\; nearest neighbours from #chapref(<ch:knn-nb>)\; the SVD behind PCA from #chapref(<ch:dimred>)\; splits that imitate the future from #secref(<sec:data-splits>)\; and the shop’s sales, cleaned in Lab~4.][explain why recommending is ranking; build a customer-product matrix from raw sales; test recommenders on what customers bought next; build five of them and read what each learned; choose their settings on a separate window; serve new customers and new products; and judge a list by its variety as well as its accuracy.]
+#chapterguide[Chapters~#ref(<ch:foundations>), #ref(<ch:knn-nb>), #ref(<ch:dimred>)][Rank products and test recommendations against later purchases.]
 
 A shop window has room for a few things. The gift shop of Lab~4 sold 4,619 different products to 5,852 customers in two years, and a page of its website has room for perhaps ten. Which ten should each customer see? Showing everyone the same best sellers is easy, and this chapter measures that it is already far better than chance. Showing each customer the ten products they are most likely to want next is the job of a #term[recommender system]. Most online shops, streaming services and news sites run one.
 
@@ -452,16 +452,4 @@ An offline test rewards a list for predicting what customers bought without it. 
 
 #exercises[
   In `demo_recommenders.py`, set `CHECK_BOOK_NUMBERS = False`. Change `TOP` from 10 to 3 and run the script; then change it to 30. Which recommender gains the most from a longer list? Why does the hit rate rise while the precision falls? A phone screen shows three products and a page of a catalogue thirty: would you choose the same recommender for both?
-]
-
-#questions[
-  + Why is an empty cell in a purchase matrix not a "no"? Name one consequence for how a recommender is tested.
-  + One product has 40 buyers, another has 90, and 12 customers bought both. What is their cosine similarity?
-  + Why does the test count only products the customer had never bought? What would a "buy again" list rank by instead?
-  + Best sellers reached a hit rate of 0.300 and ten random products 0.058. What does each number tell you about the next method you try?
-  + In user-based filtering, what happens to the lists as the number of neighbours grows very large, and why?
-  + A factorization with 300 tastes did worse on validation than one with 100. Explain why more tastes can hurt.
-  + A new customer has just placed a first order of 20 products. Which recommenders can serve them without being refitted, and how?
-  + A new product arrives with a name and no buyers. Which recommender can place it, and how would you combine it with the others?
-  + The factorization showed 1,062 different products and the best sellers 77. Why does that matter to the shop, beyond the hit rate?
 ]

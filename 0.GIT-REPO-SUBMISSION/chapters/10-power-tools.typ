@@ -4,11 +4,11 @@
 
 = Stashes, tags and other power tools <ch:power-tools>
 
-== Put unfinished work in a drawer <sec:stash>
+#chapterguide[A repository with unfinished changes.][Park edits, mark a version, or reuse a commit.]
 
-You are halfway through a login form when a teammate asks for a quick fix on `main`. A stash is a local drawer for edits. Put the form away, switch branches, then bring the edits back when you return.
+== Set aside unfinished edits <sec:stash>
 
-#utpfig([A stash keeps unfinished edits on your computer while you work on another branch.], label: <fig:stash-drawer>)[
+#conceptfig([Stash edits before switching tasks.], [Return to your branch before applying the stash.], label: <fig:stash-drawer>)[
   #canvas({
     node((0, 0), [#strong[Working folder] \ Unfinished edits], name: "folder", ..gplace, min-width: 3.35)
     node((8.8, 0), [#strong[Stash] \ Saved locally], name: "drawer", ..gremoteplace, min-width: 3.35)

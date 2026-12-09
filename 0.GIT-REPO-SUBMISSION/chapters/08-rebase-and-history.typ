@@ -4,13 +4,11 @@
 
 = Rebasing and rewriting history <ch:rebase>
 
-Think of your commits as a stack of edit instructions. If the base document changes, you can apply the instructions to its new version in the same order. That is what `git rebase` does. Each replayed commit has a new parent and gets a new commit ID.
+#chapterguide[A feature branch and its base branch.][Replay or reorder commits and verify the new history.]
 
 == Replay a branch onto a new base <sec:what-rebase-does>
 
-From your feature branch, `git rebase main` uses the local `main` as the base. Update `main` first if you need its latest shared commits.
-
-#utpfig([Git replays the changes from C and D on E. The feature branch ends at D′, and `main` stays at E.], label: <fig:rebase>)[
+#conceptfig([Replay your changes on a new base.], [Git replays C and D on E as C′ and D′. `main` still points to E.], label: <fig:rebase>)[
   #canvas({
     node((2.1, 2.15), [Before rebase], ..gtitle)
     node((0, 0), [A], name: "a1", ..gcommit)
@@ -44,6 +42,10 @@ From your feature branch, `git rebase main` uses the local `main` as the base. U
     node((11.55, 1.05), [Old commits], anchor: "west", ..gnote)
   })
 ]
+
+Think of your commits as a stack of edit instructions. If the base document changes, you can apply the instructions to its new version in the same order. That is what `git rebase` does. Each replayed commit has a new parent and gets a new commit ID.
+
+From your feature branch, `git rebase main` uses the local `main` as the base. Update `main` first if you need its latest shared commits.
 
 #utptable[
   #tabularx(

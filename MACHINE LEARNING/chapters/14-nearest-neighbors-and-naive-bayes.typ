@@ -4,7 +4,7 @@
 
 = Nearest Neighbors and Naive Bayes <ch:knn-nb>
 
-#chapterguide[Distance measures from #chapref(<ch:foundations>), Bayes’ theorem from #chapref(<ch:foundations>), and model-selection ideas from #chapref(<ch:training>).][classify and regress with $k$ nearest neighbors by hand; explain what $k$ and scaling do; compute a naive Bayes prediction from counts; explain smoothing; and say what each method assumes.]
+#chapterguide[Distance and Bayes’ theorem in #chapref(<ch:foundations>). Model selection in #chapref(<ch:training>).][Predict by neighbor votes or class probabilities.]
 
 New in town and looking for a good place to eat? You could read a theory of restaurants, or you could ask a few people who live nearby what they like. $k$-nearest neighbors does the second. Naive Bayes is more like a detective weighing clues: each clue shifts the odds a little, and the clues are combined as if they had nothing to do with each other. Both are quick to build, easy to check by hand, and useful baselines.
 
@@ -226,12 +226,4 @@ where $V$ is vocabulary size. Smoothing prevents zero probabilities.
   - It depends entirely on the distance: scale the features, and beware of many weak ones.
   - Naive Bayes multiplies a prior by per-feature clues, treating them as independent. That is often good enough to rank, and rarely good enough to trust as a probability.
   - Smoothing stops one unseen word from zeroing out a class. Work in logs to avoid underflow.
-]
-
-#questions[
-  + Why is feature scaling usually essential for $k$-NN, and what role does $k$ play in the bias--variance trade-off?
-  + Why can $k$-NN become expensive at prediction time even though its training step is simple?
-  + Training points are $(0,0)$ Red, $(1,0)$ Red, $(3,0)$ Blue, $(4,0)$ Blue. With $k=3$, what is predicted for $(1,1)$?
-  + In the spam example, what would $P("lunch" mid "spam")$ be with and without Laplace smoothing?
-  + Naive Bayes gave 0.875 where the true rate was 0.965. Which assumption explains the gap?
 ]

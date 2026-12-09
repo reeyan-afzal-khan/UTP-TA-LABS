@@ -4,7 +4,7 @@
 
 = Semi-Supervised and Active Learning <ch:semi-supervised>
 
-#chapterguide[Supervised learning, validation, classification probabilities, and similarity measures. Lab~5 follows this chapter and also uses #chapref(<ch:anomaly>).][say when unlabeled data can help; trace self-training and label propagation by hand; explain how pseudo-labels can reinforce mistakes; choose what to label by uncertainty; and judge any such method against a labeled-only baseline on genuine labels.]
+#chapterguide[Classification probabilities, validation, and similarity. Lab~5 also uses #chapref(<ch:anomaly>).][Compare learned and requested labels against a labeled-data baseline.]
 
 Back to the map question: does your log hold the answers? So far the answer was yes or no. Often it is “some of them.” Photos, scans and messages are cheap to collect, and a person’s time to label them is not.
 
@@ -217,12 +217,4 @@ On the official test messages the lead holds, 0.725 against 0.682 with 1,054 lab
   - Self-training adopts confident predictions as labels, and label propagation spreads known labels over a similarity graph. Both can turn mistakes into facts.
   - Active learning spends a labeling budget where the model is least sure.
   - Keep human-labeled validation and test sets, and compare with a labeled-only baseline. In Lab~5 the baseline showed that self-training gained nothing, and that trusting it more made it worse.
-]
-
-#questions[
-  + Why can pseudo-labeling reinforce mistakes even when the model is highly confident?
-  + What does an active-learning query strategy try to spend the labeling budget on?
-  + Why must final validation and test labels come from a genuine labeling source rather than from the model itself?
-  + Chain nodes hold $1, space ?, space ?, space 0$. At rest, what are the two unknown values?
-  + Self-training scored 0.632 and labels-only 0.638 in Lab~5. Which do you ship, and what would you try before giving up on the unlabeled messages?
 ]

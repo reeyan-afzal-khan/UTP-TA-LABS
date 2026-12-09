@@ -5,7 +5,7 @@
 
 = How Machine Learning Works <ch:learning>
 
-#chapterguide[#chapref(<ch:orientation>)’s recipe and #chapref(<ch:data>): a trustworthy table and a split that matches the real prediction setting.][say what feedback a problem offers and which learning setting follows; state a learning objective; walk downhill by gradient descent by hand; choose a sensible learning rate; and separate lowering a training loss from generalizing.]
+#chapterguide[#chapsref(<ch:orientation>, <ch:data>).][Choose a learning objective and trace a gradient-descent update.]
 
 #chapref(<ch:orientation>) gave the recipe in three words: model, loss, optimizer. This chapter looks at what fills each blank. The feedback in your data decides the first two. The third is, more often than not, a walk down a hill in thick fog.
 
@@ -179,13 +179,4 @@ The bowl above has exactly one lowest point, so any sensible walk ends in the sa
   - Gradient descent walks downhill: measure the slope, step against it, repeat. You can measure a slope by nudging, with no calculus.
   - The learning rate is the stride. At $alpha =0.1$ the practice bowl took 30 steps to reach 3.995; at $alpha =1.1$ the walk diverged.
   - A low training loss is not the goal. Generalization is.
-]
-
-#questions[
-  + What feedback signal separates supervised, unsupervised, limited-label and reinforcement-learning problems?
-  + On the bowl $J(v)=(v-4)^2$, standing at $v=6$ with $alpha =0.1$, what is the next value of $v$?
-  + Why does the size of each step shrink on a bowl, even though $alpha$ stays the same?
-  + Your training loss rises steadily from the first epoch. Which setting do you check first, and in which direction do you change it?
-  + Why can two learning settings share data preparation and monitoring while needing different fitting objectives?
-  + What is the difference between reducing a training objective and demonstrating generalization?
 ]

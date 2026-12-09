@@ -4,33 +4,26 @@
 #labsection(3, label: <sec:lab03>)[Production Planning and Manufacturing in Odoo]
 
 #labproject[Turn a production plan into products, a BOM, and a completed Manufacturing Order][
-  #strong[Coverage.] Tutorial 3 + Chapter 5. \
+  #strong[Read.] Tutorial 3 · #link(<ch:production-planning>)[Production planning] \
+  #strong[Tools.] Odoo Products, Purchase, Inventory, and Manufacturing
 
-  #strong[Core system.] Odoo Products, Purchase, Inventory, and Manufacturing. \
-
-  #strong[Goal.] Connect production-planning concepts to the master data and transactions required to manufacture Road Bikes.
+  Create production records and verify the stock changes from manufacturing Road Bikes.
 
   #include "visuals/03-flow.typ"
 
-  #note[
-    Tutorial 3 asks for a production approach, forecast, and S&OP plan. Odoo does not replace those planning calculations in this course. Instead, it demonstrates how an approved plan becomes executable master data and manufacturing transactions.
-  ]
+  Complete the production approach, forecast, and S&OP plan in Tutorial 3. Use Odoo to put the plan into operation.
 
-  #v(6pt)
-  #strong[Part A --- Choose the production approach.]
+  #labstep[Part A · Choose the production approach]
 
   For your Tutorial 3 business venture, justify make-to-stock, make-to-order, or a more customised approach. For West End Bicycles, use the supplied guide’s make-to-stock story: build finished bikes before the customer delivery.
 
   #include "visuals/03-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:production-planning>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Check the product and units before confirming the manufacturing order. Reservations describe planned availability; they are not the same as consumption. Record any shortage and receipt before marking the production task complete.
+  Check the product and units before confirming the manufacturing order. Reservations describe planned availability; they are not the same as consumption. Record any shortage and receipt before marking the production task complete.
 
   #include "visuals/03-worked-case.typ"
 
-  #v(6pt)
-  #strong[Part B --- Create finished products.]
+  #labstep[Part B · Create finished products]
 
   Create Road Bike and, if required by the class, the additional sample finished products. For Road Bike:
 
@@ -39,13 +32,13 @@
   - Can be Sold = enabled;
   - Sales Price = RM 1,000.
 
-  #v(6pt)
-  #strong[Part C --- Create raw materials.]
+  #labstep[Part C · Create raw materials]
 
   Create Aluminium Frame, Rubber Tires, Brake Set, Gear Set, and Bicycle Chain as Goods with Track Inventory enabled and Can be Purchased enabled. Use the guide costs as reference values.
 
-  #v(6pt)
-  #strong[Part D --- Build the Road Bike BOM.]
+  #labnext[the finished bike and its tracked raw materials are all recorded as Goods.]
+
+  #labstep[Part D · Build the Road Bike BOM]
 
   Use #pathmenu[Manufacturing →Products →Bills of Materials]. Create a BOM for 1 Road Bike with:
 
@@ -57,13 +50,15 @@
 
   Before manufacturing, verify that components have actually been received into stock. The SCM lab explains purchasing in depth; for this lab, use stock created through the supplied purchase/receipt steps or the instructor’s prepared database.
 
-  #v(6pt)
-  #strong[Part E --- Manufacture 5 Road Bikes.]
+  #labnext[the Road Bike BOM lists every component and quantity, and the components are in stock.]
+
+  #labstep[Part E · Manufacture 5 Road Bikes]
 
   Create a Manufacturing Order for quantity 5, assign the Production Planner as Responsible, confirm the order, check component availability, and complete production using the Odoo 19 flow described in the supplied guide. Mark the MO Done.
 
-  #v(6pt)
-  #strong[Part F --- Verify the inventory transformation.]
+  #labnext[the Manufacturing Order for five Road Bikes is `Done`.]
+
+  #labstep[Part F · Verify the inventory transformation]
 
   Before completion, record component on-hand quantities. After completion, verify:
 
@@ -74,24 +69,17 @@
 
   This is the ERP evidence that the manufacturing event changed the shared inventory data.
 
-  #v(6pt)
-  #strong[Part G --- Complete the Tutorial 3 planning work.]
+  Reconcile the actual stock moves: five frames, ten tyres and five of each other component consumed, with five finished bikes added.
+
+  #labstep[Part G · Complete the Tutorial 3 planning work]
 
   Prepare the sales forecast and S&OP table required by the tutorial, including the selected product mix and the 90--95% utilisation requirement specified in that tutorial. Keep the planning units consistent.
 ]
-
-#strong[Chapter connection.] Revisit #link(<ch:production-planning>)[the chapter explanation] and map its states to the steps below.
 
 #include "visuals/03-production-planning-odoo-chapter.typ"
 
 #include "walkthroughs/03-records.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Reconcile one order from BOM demand to stock moves. Introduce a component shortage in a separate exercise record and explain the resulting availability state and corrective receipt.
+#labstep[Explain and extend]
 
-  - The Road Bike and its raw materials exist as Goods with Track Inventory enabled.
-  - The Road Bike BOM lists every component with its quantity.
-  - Components were received into stock before the Manufacturing Order was confirmed.
-  - The Manufacturing Order for 5 Road Bikes is Done.
-  - On-hand stock changed as expected: frames down 5, tyres down 10, other components down 5, Road Bikes up 5.
-]
+Reconcile one order from BOM demand to stock moves. Introduce a component shortage in a separate exercise record and explain the resulting availability state and corrective receipt.

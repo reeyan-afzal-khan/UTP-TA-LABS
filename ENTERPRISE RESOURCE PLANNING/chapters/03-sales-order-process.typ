@@ -3,7 +3,7 @@
 
 = Marketing Information Systems and the Sales Order Process <ch:sales-order>
 
-#chapterguide[You should understand functional integration and the idea of shared transaction data.][describe an end-to-end sales order process, diagnose problems caused by disconnected systems, explain the order-to-cash sequence, and show how sales, inventory, and finance are linked.]
+#chapterguide[Review functional integration and shared transaction data.][Follow an order from quotation to payment across Sales, Inventory, and Finance.]
 
 #note[
   This chapter uses Tutorial 5 and Chapter 3 of #emph[Concepts in Enterprise Resource Planning]. The Fitter Snacker case is retained as the main example of
@@ -13,15 +13,7 @@
 
 == What the sales order process includes
 
-The #term[sales order process] runs from a customer’s request through fulfilment
-and payment. It is much broader than entering an order: quotation, order
-capture, credit terms, availability checking, picking and delivery, invoicing,
-payment, and sometimes returns.
-
-Each step is owned by a different function and each produces information the
-next step depends on.
-
-#utpfig([The sales order process with the owner of each step and the record it creates. Reading down the third row shows why no single department can be held responsible for the customer’s experience.], label: <fig:order-to-cash-lanes>)[
+#conceptfig([Each step creates a record the next team needs.], [Read across for the sequence and down for each step’s owner and output.], label: <fig:order-to-cash-lanes>)[
   #canvas({
     let tight = (line-width: widths.semithick, draw: teal, end: arrow-tip("Stealth", length: 1.6mm, line: widths.semithick))
     node((1.05, 2.15), [#strong[Step]], ..proccap, anchor: "east", align: right)
@@ -43,6 +35,8 @@ next step depends on.
     node((name: "curve-1", anchor: 50%), [payment status returns to Sales], ..procnote, anchor: "south")
   })
 ]
+
+The #term[sales order process] starts with a customer request and ends with payment. It can also include a return. Credit and availability checks shape what Sales can promise. The delivery record gives Finance the quantities to invoice.
 
 == Fitter Snacker: what goes wrong without integration
 
@@ -131,11 +125,7 @@ waiting for a transfer, not being worked on.
 
 == What an integrated ERP changes
 
-An integrated system replaces separate copies with a linked document flow. The
-value is not that the documents exist --- Fitter Snacker had documents too ---
-but that each one inherits its data from the one before it.
-
-#utpfig([What each document carries forward. Nothing in the lower row is re-typed; it is inherited. The return arrow is the answer Sales can give a customer without telephoning another department.], label: <fig:document-lineage>)[
+#conceptfig([Linked documents carry order data from quotation to payment.], [The lower row shows what each record adds. Payment status flows back to Sales.], label: <fig:document-lineage>)[
   #canvas({
     for (i, d, c) in ((0, "Quotation", blue), (1, "Sales Order", blue), (2, "Delivery", teal), (3, "Invoice", green), (4, "Payment", green)) {
       let x = i * 3.15
@@ -167,10 +157,7 @@ but that each one inherits its data from the one before it.
   })
 ]
 
-A strong sales-order system therefore validates master data at entry, applies
-configured pricing, checks availability and credit, creates fulfilment documents
-from the order, passes billing data to Finance, and records status changes so
-Sales can answer customer questions.
+At entry, ERP validates master data and applies configured pricing, credit, and availability checks. Fulfilment and billing use the order’s data, so Sales can answer status questions from the linked records.
 
 == Order-to-cash as a cross-functional cycle
 
@@ -288,10 +275,4 @@ governance and management expectations support one.
   copied, delayed, estimated, or re-entered. Map each problem to one ERP
   mechanism: shared master data, automatic document creation, real-time status,
   configured pricing, availability checking, or integrated accounting.
-]
-
-#questions[
-  + Why can a quotation error later become an invoicing problem?
-  + What is the difference between a Sales Order and a Delivery in the process model?
-  + Why is payment status useful to Sales even though Finance records the payment?
 ]

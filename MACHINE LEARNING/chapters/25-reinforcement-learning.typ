@@ -4,7 +4,7 @@
 
 = Reinforcement Learning Basics <ch:rl>
 
-#chapterguide[Probability, expected value, optimization, and the idea of sequential decisions.][describe a problem as states, actions and rewards; balance exploring with exploiting; compute a discounted return; run Q-learning updates by hand; read a policy from a Q-table; and evaluate a greedy policy separately from training.]
+#chapterguide[Probability, expected value, and optimization.][Trace rewards and Q-updates, then evaluate a policy.]
 
 Nobody hands a puppy a table of correct actions. It sits, and it gets a treat. It chews a shoe, and it does not. Reinforcement learning (RL) learns the same way: there is no answer column at all, only a score that arrives after the learner acts, sometimes much later. Because actions change what happens next, the goal is not one good move but a good long run.
 
@@ -24,18 +24,7 @@ At time $t$:
 ]
 
 #utpfig([The agent-environment loop. The agent chooses an action; the environment changes state and returns a reward and the new state.], label: <fig:agent-environment>)[
-  #canvas({
-    let box-style = (draw: blue, fill: pale-blue, rounded: 2mm, min-width: 3, min-height: 1.2, align: center, font: font("normal", weight: "bold", fill: navy))
-    let arr = (line-width: widths.thick, draw: teal, end: arrow-tip("Stealth", length: 2.4mm, line: widths.thick))
-    node((0, 0), [Agent \
-  chooses an action], name: "agent", ..box-style)
-    node(right-of("agent", 3.5), [Environment \
-  changes state], name: "env", ..box-style)
-    connect("agent.north-east", "env.north-west", bend: 18deg, ..arr, name: "curve-1")
-    node((name: "curve-1", anchor: 50%), [action $a_t$], font: font("small"), anchor: "south")
-    connect("env.south-west", "agent.south-east", bend: 18deg, ..arr, name: "curve-2")
-    node((name: "curve-2", anchor: 50%), [state $s_(t+1)$, reward $r_(t+1)$], font: font("small"), anchor: "north")
-  })
+  #include "/MACHINE LEARNING/figures/agent-environment.typ"
 ]
 
 #example[
@@ -132,6 +121,24 @@ This recursive relationship is the basis of Q-learning.
 
 == Tabular Q-learning
 
+#conceptfig([Move the old estimate toward the target.], [An update with $alpha=0.5$ moves halfway from 2.0 to the target 4.6, giving 3.3.], label: <fig:q-update>)[
+  #canvas({
+    connect((0, 0), (10.8, 0), draw: muted, line-width: widths.semithick)
+    connect((0, 0), (5.4, 0), draw: teal, line-width: widths.very-thick)
+    connect((0.12, 0.62), (5.28, 0.62), ..utparrow)
+    node((2.7, 1.0), [*Take half the gap*], font: font("small", fill: teal))
+    for (x, value, title, accent) in (
+      (0, [2.0], [Old estimate], blue),
+      (5.4, [3.3], [Updated estimate], teal),
+      (10.8, [4.6], [Reward + discounted next value], navy),
+    ) {
+      circle-at((x, 0), 2.7pt, fill: accent, draw: none)
+      node((x, -0.47), value, font: font("small", weight: "bold", fill: accent))
+      node((x, -0.94), title, font: font("script", fill: muted))
+    }
+  })
+]
+
 When the state and action spaces are small, store one Q-value for every state-action pair in a table. After observing the transition $(s_t,a_t,r_(t+1),s_(t+1))$, update
 
 $ Q(s_t,a_t) arrow.l Q(s_t,a_t)+ alpha [r_(t+1)+ gamma max_(a')Q(s_(t+1),a')-Q(s_t,a_t)]. $
@@ -169,32 +176,6 @@ The quantity in brackets is the #term[temporal-difference error]: what just happ
   #v(6pt)
   In episode 1 only the cell beside the goal learns anything. In episode 2 its value reaches the next cell back: $0.5 times (0+0.9 times 0.5)=0.225$. News of the reward spreads backward, one cell per trip. That is why tabular RL needs so many episodes.
   ]]]
-]
-
-== One Q-learning update, drawn
-
-The diagram separates a Q-update into its current estimate, backup value, and step size.
-
-#utpfig([One Q-learning update. The new estimate moves the old one a step of size $alpha$ towards the backup value: what actually happened nudges what you believed.], label: <fig:q-update>)[
-  #canvas({
-    let bx = (draw: blue, fill: pale-blue, rounded: 1.5mm, min-width: 2.5, min-height: 0.85, align: center, font: font("script", weight: "bold", fill: navy))
-    let gd = (draw: green, fill: pale-teal, rounded: 1.5mm, min-width: 2.5, min-height: 0.85, align: center, font: font("script", weight: "bold", fill: navy))
-    let op = (draw: orange, fill: pale-orange, rounded: 1.5mm, min-width: 3.6, min-height: 0.82, align: center, font: font("script", weight: "bold", fill: navy))
-    let arr = (line-width: widths.thick, draw: teal, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
-    node((-2.35, 1.55), [Old estimate \
-  $Q(s,a)$], name: "old", ..bx)
-    node((2.35, 1.55), [Backup value \
-  $r+ gamma max_(a')Q(s',a')$], name: "backup", ..gd)
-    node((0, 0.3), [Move a fraction $alpha$ toward the backup value \
-  $Q+ alpha ("backup"-Q)$], name: "update", ..op)
-    node((0, -1.05), [New estimate \
-  $Q(s,a)$], name: "new", ..bx)
-    connect("old.south", "update.north-west", ..arr)
-    connect("backup.south", "update.north-east", ..arr)
-    connect("update.south", "new.north", ..arr)
-    node(below-of("new", 0.25), [what actually happened \
-  nudges what you believed], font: font("script", style: "italic", fill: muted), align: center)
-  })
 ]
 
 == Lab~6’s grid, solved
@@ -309,13 +290,4 @@ Lab~6 multiplies $epsilon$ by 0.9985 per episode from a start of 1, so it reache
   - The return discounts future rewards by $gamma$. A value function is an expected return.
   - Q-learning nudges each estimate towards reward plus discounted best next value, so news of a reward walks backward through the table.
   - Evaluate the greedy policy separately from training. In high-stakes settings, explore in a simulator first.
-]
-
-#questions[
-  + What are the state, action, reward, and transition in a reinforcement-learning formulation?
-  + What two pieces of information appear in the tabular Q-learning backup value?
-  + With $Q(s,a)=0$, $r=-0.04$, $gamma =0.95$, next-state maximum 0.6 and $alpha =0.15$, what is the new $Q(s,a)$?
-  + In the corridor, what is $Q("cell 1","right")$ after episode 2, and why was it zero after episode 1?
-  + Why should the exploratory training policy be evaluated separately from the final greedy policy?
-  + A student with $epsilon =0$ ate at the first stall forever. Which step of the loop was missing?
 ]

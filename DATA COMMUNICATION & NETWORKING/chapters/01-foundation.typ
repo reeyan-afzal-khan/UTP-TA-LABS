@@ -55,44 +55,36 @@ and TCP/IP behaviour.
 
 == Encapsulation: each layer adds its own header
 
-A layer treats everything handed down to it as opaque payload and puts
-its own header in front. The receiver reverses the process. This is why
-a single Wireshark row can be expanded into four or five nested
-protocols.
-
-#utpfig([Sending data down the stack. Each layer prepends a header; only Ethernet also appends a trailer. The receiving host strips them in the opposite order.], label: <fig:encapsulation>)[
+#conceptfig([Each layer wraps what it receives.], [Follow the same application data as TCP, IPv4, and Ethernet add their own fields.], label: <fig:encapsulation>)[
   #canvas({
-    let u = 0.3
-    protorow(0, u, ((14, [Application data], hdrpay),))
-    node((5, 0), [Data], anchor: "west", font: font("script", weight: "bold", fill: purple))
-    protorow(-1.05, u, ((4, [TCP hdr], hdrg), (14, [Application data], hdrpay)))
-    node((5.7, -1.05), [Segment], anchor: "west", font: font("script", weight: "bold", fill: teal))
-    protorow(-2.1, u, ((4, [IP hdr], hdrb), (4, [TCP hdr], hdrg), (14, [Application data], hdrpay)))
-    node((6.9, -2.1), [Packet], anchor: "west", font: font("script", weight: "bold", fill: blue))
-    protorow(-3.15, u, ((4, [Eth hdr], hdro), (4, [IP hdr], hdrb), (4, [TCP hdr], hdrg), (14, [Application data], hdrpay), (3, [FCS], hdro)))
-    node((8.8, -3.15), [Frame], anchor: "west", font: font("script", weight: "bold", fill: orange))
-    connect((-0.75, 0.15), (-0.75, -3.5), line-width: widths.thick, draw: muted, end: arrow-tip("Stealth", length: 2.5mm, line: widths.thick))
-    node((-0.95, -1.7), [sending host], rotate: (90) * 1deg, anchor: "south", font: font("script", fill: muted))
+    let u = 0.35
+    let data = (12, [Application data], hdrpay)
+    let tcp = (5, [TCP header], hdrg)
+    let ip = (5, [IP header], hdrb)
+    let ethernet = (5, [Ethernet], hdro)
+    let trailer = (3, [FCS], hdro)
+    let object = font("small", weight: "bold", fill: navy)
+    protorow(0, u, (data,))
+    node((4.45, 0), [Data], anchor: "west", font: object)
+    protorow(-1.02, u, (tcp, data))
+    node((6.2, -1.02), [TCP segment], anchor: "west", font: object)
+    protorow(-2.04, u, (ip, tcp, data))
+    node((7.95, -2.04), [IP packet], anchor: "west", font: object)
+    protorow(-3.06, u, (ethernet, ip, tcp, data, trailer))
+    node((10.75, -3.06), [Ethernet frame], anchor: "west", font: object)
+    connect((-0.75, 0.2), (-0.75, -3.35), ..utparrow)
+    node((-0.9, -1.55), [Sender], rotate: 90deg, anchor: "south", font: font("small", fill: muted))
   })
 ]
 
+A layer treats what it receives as payload and adds its own header. In this
+example Ethernet also appends a frame check sequence (FCS). The receiver removes
+these fields in reverse order. That layering is why Wireshark can expand one
+captured frame into several nested protocols.
+
 == Three addresses, three jobs
 
-Beginners conflate these constantly. They answer different questions and
-they change at different rates as a packet crosses a network.
-
-#utptable[
-  #tabularx(
-    columns: (15%, 15%, 20%, 1fr),
-    styles: (navy-bold,),
-    header: ([Address], [Layer], [Answers], [Changes in transit?]),
-    [MAC], [2], [Which device on #emph[this] link?], [Yes --- rewritten at every router hop.],
-    [IP], [3], [Which host on #emph[any] network?], [No --- constant end to end.],
-    [Port], [4], [Which program on that host?], [No.],
-  )
-]
-
-#utpfig([The IP addresses stay put; the MAC addresses are replaced on every link. A router is the device that performs the rewrite.], label: <fig:addr-rewrite>)[
+#conceptfig([MAC addresses change at the router. IP endpoints stay the same.], [R1-A and R1-B represent the MAC addresses of R1's two Ethernet interfaces.], label: <fig:addr-rewrite>)[
   #canvas({
     node((0, 0), [PC1], name: "a", ..host)
     node(right-of("a", 2.6), [R1], name: "r", ..router)
@@ -101,19 +93,33 @@ they change at different rates as a packet crosses a network.
     connect("r", "b", ..netlink)
     node(above-of("a", 0.05), [10.0.1.10], ..netlabel)
     node(above-of("b", 0.05), [10.0.2.20], ..netlabel)
-    node(above-of("r", 0.05), [R1 routes between them], ..netlabel)
-    node(below-of("a", 0.9), [#fsize("script")[src MAC #strong[aa] \
-   #fsize("script")[dst MAC #strong[r1] \ #v(0.9963pt)
-   #fsize("script")[src IP 10.0.1.10 \
-   #fsize("script")[dst IP 10.0.2.20]]]]], ..netframe, text-width: 3, align: center, draw: orange)
-    node(below-of("b", 0.9), [#fsize("script")[src MAC #strong[r1] \
-   #fsize("script")[dst MAC #strong[bb] \ #v(0.9963pt)
-   #fsize("script")[src IP 10.0.1.10 \
-   #fsize("script")[dst IP 10.0.2.20]]]]], ..netframe, text-width: 3, align: center, draw: orange)
+    node(above-of("r", 0.05), [Rebuilds the Ethernet frame], ..netlabel)
+    node(below-of("a", 0.9), [#strong[PC1 to R1] \
+      MAC: #strong[PC1 $arrow.r$ R1-A] \
+      IP: 10.0.1.10 $arrow.r$ 10.0.2.20], ..netframe, text-width: 3.7, align: center, draw: orange)
+    node(below-of("b", 0.9), [#strong[R1 to PC2] \
+      MAC: #strong[R1-B $arrow.r$ PC2] \
+      IP: 10.0.1.10 $arrow.r$ 10.0.2.20], ..netframe, text-width: 3.7, align: center, draw: orange)
     connect((rel: (0, -0.42), to: "a"), (rel: (0, -0.72), to: "a"), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
     connect((rel: (0, -0.42), to: "b"), (rel: (0, -0.72), to: "b"), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
-    node(below-of("r", 2.35), [MAC changed, IP untouched], font: font("script", weight: "bold", fill: red), text-width: 4.4, align: center)
   })
+]
+
+In ordinary IP forwarding without address translation, the packet keeps its
+source and destination IP addresses. The router removes the incoming Ethernet
+frame and creates a new one for the outgoing link. Its new source MAC belongs
+to the outgoing router interface, and its destination MAC belongs to the next
+device on that link. The transport port still identifies the receiving service.
+
+#utptable[
+  #tabularx(
+    columns: (15%, 15%, 20%, 1fr),
+    styles: (navy-bold,),
+    header: ([Address], [Layer], [Answers], [On a routed path without translation]),
+    [MAC], [2], [Which device on #emph[this] link?], [Rewritten at each router hop.],
+    [IP], [3], [Which host on #emph[any] network?], [Constant end to end.],
+    [Port], [4], [Which service on that host?], [Constant end to end.],
+  )
 ]
 
 == The Ethernet II frame
@@ -121,7 +127,7 @@ they change at different rates as a packet crosses a network.
 This is the frame Wireshark shows in Lab~1 and the frame a VLAN tag is
 inserted into in Lab~8.
 
-#utpfig([Ethernet II framing. Widths are proportional to the real field sizes. The preamble and SFD are generated by the hardware and are not shown by Wireshark.], label: <fig:eth-frame>)[
+#utpfig([Ethernet II framing. Use the byte counts for exact sizes. The preamble and SFD are generated by the hardware and are not shown by Wireshark.], label: <fig:eth-frame>)[
   #canvas({
     let u = 0.4
     protorow(0, u, ((7, [Preamble], hdrm), (1, [S], hdrm), (6, [Destination MAC], hdrb), (6, [Source MAC], hdrb), (2, [Type], hdro), (11, [Payload], hdrpay), (4, [FCS], hdrg)))
@@ -161,9 +167,8 @@ routing loops, and the protocol number that identifies the payload.
     node((11.9, -1.7), [#text(fill: orange)[#strong[TTL]] drops by 1 per hop. \
    #text(fill: orange)[#strong[Protocol]]: 1 ICMP, \
    6 TCP, 17 UDP, 89 OSPF.], anchor: "west", font: font("script", fill: muted), align: left)
-    node((11.9, -2.98), [#text(fill: blue)[#strong[The pair a router]] \
-   #text(fill: blue)[#strong[matches against its]] \
-   #text(fill: blue)[#strong[routing table.]]], anchor: "west", font: font("script", fill: muted), align: left)
+    node((11.9, -3.4), [#text(fill: blue)[#strong[The router matches]] \
+   #text(fill: blue)[#strong[this address to a route.]]], anchor: "west", font: font("script", fill: muted), align: left)
   })
 ]
 
@@ -196,7 +201,7 @@ cannot be bypassed by changing a PC’s IP address.
 ]
 
 #note[
-  A switch forwards on MAC addresses and never looks at an IP address.
+  A Layer 2 switch uses MAC addresses for ordinary forwarding.
   Two PCs in different VLANs stay unreachable however you renumber them,
   because the switch stops reading before it reaches the IP header.
 ]
@@ -230,13 +235,4 @@ or a VLAN splits the broadcast domain.
       }
     }))
   })
-]
-
-#questions[
-  + A packet crosses two routers. How many times is its destination
-    MAC address rewritten, and how many times its destination IP?
-  + Which header field would you check first to diagnose a routing loop?
-  + A frame arrives with Type `0x8100`. What does the switch expect
-    to find next, and which chapter configures it?
-  + Why can a switch not resolve a problem caused by a missing static route?
 ]

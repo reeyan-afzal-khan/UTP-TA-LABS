@@ -1,87 +1,93 @@
 # Operating Systems
 
-**Status: ready.** The book, all ten lab sheets, and the C and shell sources for every lab are complete and published.
+Use C and Bash to observe Linux processes, compare scheduling policies, work with concurrency and memory, and explore file systems. Each practical is paired with a teaching chapter.
 
-A step-by-step path from the Linux command line and the process model, through CPU scheduling, concurrency and
-memory management, to file systems. Each core chapter is paired with one practical lab, and every lab sheet prints
-the complete source files it runs from [`all_experiments/`](all_experiments).
+**Before you start.** Use a full course checkout and a Linux environment. Windows students use Ubuntu on WSL 2. macOS students can run the prepared Ubuntu container in Docker Desktop or use an Ubuntu virtual machine.
 
-**[Book (PDF, the complete book)](../.all-pdfs/operating-systems/OS-Book.pdf)** ·
-[Lab bundles](../.all-pdfs/operating-systems) ·
-[Vim quick reference](all_experiments/VIM-QUICK-REFERENCE.md) ·
-[Typst source](main.typ) ·
-[All courses](../README.md)
+## 1. Set up the lab
 
-## Stages
+| Platform | Run from the course directory |
+| --- | --- |
+| Windows PowerShell with Ubuntu on WSL 2 | `.\setup_lab\setup.bat` |
+| macOS with Docker Desktop running | `sh setup_lab/setup.sh`, then `sh setup_lab/setup.sh --shell` |
+| Linux, a Linux VM, or a WSL Ubuntu terminal | `sh setup_lab/setup.sh` |
 
-| Stage | Chapters | Starts on page | Labs |
-| --- | --- | --- | --- |
-| 1 Orientation and Tools | Linux toolkit, What an OS does | 1 | |
-| 2 Processes and the Command Line | 1–3 | 11 | 1, 2, 3 |
-| 3 CPU, Concurrency, and Resource Management | 4–6 | 29 | 4, 5, 6 |
-| 4 Memory Management | 7–8 | 53 | 7, 8 |
-| 5 File Systems and Storage | 9–10 | 68 | 9, 10 |
-| Revision map and capstone practice | | 82 | |
+The setup checks GCC, Bash, the Linux command-line tools, and representative process and thread programs. Add `--check` to verify an existing environment. See [platform prerequisites and options](setup_lab/README.md).
 
-## Labs
+## 2. Run the first lab
 
-Each lab folder under [`.all-pdfs/operating-systems/`](../.all-pdfs/operating-systems) holds the chapters to read
-before the lab and the lab sheet. Page numbers are the ones printed in the book.
+Use the Ubuntu or Linux shell. From the course directory, build and run the first process example.
 
-| Lab | Lab sheet | Read first | Page ranges | Sources |
-| --- | --- | --- | --- | --- |
-| 1 | [Processes and the Linux namespace](../.all-pdfs/operating-systems/Lab-01/Lab-Activity.pdf) | Toolkit, What an OS does, Ch. 1 | See manifest | [Lab01](all_experiments/Lab01): `fork_demo.c`, `directory_list.c` |
-| 2 | [Files, metadata, and reliable CLI utilities](../.all-pdfs/operating-systems/Lab-02/Lab-Activity.pdf) | Ch. 2 | See manifest | [Lab02](all_experiments/Lab02): `file_info.c`, `file_copy.c`, `mini_grep.c` |
-| 3 | [Shell scripting for OS observation and automation](../.all-pdfs/operating-systems/Lab-03/Lab-Activity.pdf) | Ch. 3 | See manifest | [Lab03](all_experiments/Lab03): `system_report.sh`, `process_summary.sh`, `log_summary.sh` |
-| 4 | [CPU scheduling: compare policies on one workload](../.all-pdfs/operating-systems/Lab-04/Lab-Activity.pdf) | Ch. 4 | See manifest | [Lab04](all_experiments/Lab04): `fcfs.c`, `sjf.c`, `priority.c`, `round_robin.c` |
-| 5 | [Interprocess communication and synchronization](../.all-pdfs/operating-systems/Lab-05/Lab-Activity.pdf) | Ch. 5 | See manifest | [Lab05](all_experiments/Lab05): `pipe_demo.c`, `shm_writer.c`, `shm_reader.c`, `producer_consumer_sim.c` |
-| 6 | [Threads, mutexes, and resource safety](../.all-pdfs/operating-systems/Lab-06/Lab-Activity.pdf) | Ch. 6 | See manifest | [Lab06](all_experiments/Lab06): `threads_demo.c`, `banker.c` |
-| 7 | [Contiguous memory allocation and fragmentation](../.all-pdfs/operating-systems/Lab-07/Lab-Activity.pdf) | Ch. 7 | See manifest | [Lab07](all_experiments/Lab07): `first_fit.c`, `best_fit.c`, `worst_fit.c` |
-| 8 | [Virtual memory and page replacement](../.all-pdfs/operating-systems/Lab-08/Lab-Activity.pdf) | Ch. 8 | See manifest | [Lab08](all_experiments/Lab08): `fifo.c`, `lru.c`, `lfu.c` |
-| 9 | [File-system namespace, paths, and links](../.all-pdfs/operating-systems/Lab-09/Lab-Activity.pdf) | Ch. 9 | See manifest | [Lab09](all_experiments/Lab09): `make_demo_tree.sh`, `directory_walk.c` |
-| 10 | [File records and indexed block allocation](../.all-pdfs/operating-systems/Lab-10/Lab-Activity.pdf) | Ch. 10 | See manifest | [Lab10](all_experiments/Lab10): `text_records.c`, `binary_records.c`, `indexed_allocation.c` |
-| | [Revision map and capstone practice](../.all-pdfs/operating-systems/Capstone-Project.pdf) | all | See manifest | |
-
-## Running the labs
-
-The labs run on Linux. On Windows, install WSL as the book's *Your Linux Toolkit and Environment Setup* chapter
-explains, then work in the Ubuntu terminal. Each lab sheet gives the exact commands; the pattern is:
-
-```bash
-cd all_experiments/Lab04
-gcc -Wall -Wextra -std=c11 fcfs.c -o fcfs
-./fcfs
+```sh
+cd all_experiments/Lab01
+gcc -Wall -Wextra -std=c11 fork_demo.c -o fork_demo
+./fork_demo
 ```
 
-Lab 6 adds `-pthread` for the threaded programs. Vim is the course's source editor; the
-[quick reference](all_experiments/VIM-QUICK-REFERENCE.md) covers everything the labs need.
+Look for output from both the parent and child, followed by the parent's confirmation that the child exited with status `0`. Continue with the [Lab 1 walkthrough](labs/01-linux-processes-and-directories.typ). Each lab sheet gives its own compile and run commands. The threaded program in Lab 6 adds `-pthread`.
 
-## Folder map
+## 3. Find the remaining labs
+
+Each lab sheet lists its prerequisites, links the runnable source to operation traces, and gives compile and run checks. Bash scripts and their input files are also in the matching source folders.
+
+| Lab | Lab sheet | Read first | Source files |
+| --- | --- | --- | --- |
+| 1 | [Processes and the Linux namespace](labs/01-linux-processes-and-directories.typ) | Toolkit, What an OS does, Ch. 1 | [Lab01](all_experiments/Lab01) · `fork_demo.c`, `directory_list.c` |
+| 2 | [Files, metadata, and reliable CLI utilities](labs/02-file-and-directory-utilities.typ) | Ch. 2 | [Lab02](all_experiments/Lab02) · `file_info.c`, `file_copy.c`, `mini_grep.c` |
+| 3 | [Shell scripting for OS observation and automation](labs/03-shell-scripting.typ) | Ch. 3 | [Lab03](all_experiments/Lab03) · `system_report.sh`, `process_summary.sh`, `log_summary.sh` |
+| 4 | [CPU scheduling: compare policies on one workload](labs/04-cpu-scheduling.typ) | Ch. 4 | [Lab04](all_experiments/Lab04) · `fcfs.c`, `sjf.c`, `priority.c`, `round_robin.c` |
+| 5 | [Interprocess communication and synchronization](labs/05-synchronization-and-shared-memory.typ) | Ch. 5 | [Lab05](all_experiments/Lab05) · `pipe_demo.c`, `shm_writer.c`, `shm_reader.c`, `producer_consumer_sim.c` |
+| 6 | [Threads, mutexes, and resource safety](labs/06-threads-and-deadlocks.typ) | Ch. 6 | [Lab06](all_experiments/Lab06) · `threads_demo.c`, `banker.c` |
+| 7 | [Contiguous memory allocation and fragmentation](labs/07-memory-allocation.typ) | Ch. 7 | [Lab07](all_experiments/Lab07) · `first_fit.c`, `best_fit.c`, `worst_fit.c` |
+| 8 | [Virtual memory and page replacement](labs/08-virtual-memory-and-page-replacement.typ) | Ch. 8 | [Lab08](all_experiments/Lab08) · `fifo.c`, `lru.c`, `lfu.c` |
+| 9 | [File-system namespace, paths, and links](labs/09-directory-visualization.typ) | Ch. 9 | [Lab09](all_experiments/Lab09) · `make_demo_tree.sh`, `directory_walk.c` |
+| 10 | [File records and indexed block allocation](labs/10-file-records-and-indexed-allocation.typ) | Ch. 10 | [Lab10](all_experiments/Lab10) · `text_records.c`, `binary_records.c`, `indexed_allocation.c` |
+
+Finish with the [capstone and review](chapters/11-exam-map-and-capstone.typ).
+
+### Course stages
+
+| Stage | Chapters | Labs |
+| --- | --- | --- |
+| 1 Orientation and Tools | Linux toolkit, What an OS does |  |
+| 2 Processes and the Command Line | 1–3 | 1, 2, 3 |
+| 3 CPU, Concurrency, and Resource Management | 4–6 | 4, 5, 6 |
+| 4 Memory Management | 7–8 | 7, 8 |
+| 5 File Systems and Storage | 9–10 | 9, 10 |
+| Revision map and capstone practice |  |  |
+
+## If you get stuck
+
+| What you see | What to do |
+| --- | --- |
+| PowerShell cannot find `gcc` | Open the Ubuntu terminal and run Linux lab commands there. |
+| Native macOS `ps` rejects the lab's options | Enter the Ubuntu container with `sh setup_lab/setup.sh --shell` or use the Ubuntu VM. |
+| The compiler cannot create the output file | Check that your course folder is writable. In WSL, use a working copy in your Linux home directory. |
+
+The [setup guide](setup_lab/README.md#if-you-get-stuck) covers WSL and Docker errors.
+
+## Keep reading
+
+Read the [complete book](../.all-pdfs/operating-systems/OS-Book.pdf), the [course map](chapters/course-map.typ), and the [Vim quick reference](all_experiments/VIM-QUICK-REFERENCE.md). For GitHub hand-in, follow the [submission guide](../0.GIT-REPO-SUBMISSION/README.md).
+
+### Course files
 
 ```text
 OPERATING SYSTEMS/
-  main.typ            the book: configuration and chapter list
-  chapters/           the two orientation chapters, Chapters 1-10, the course map and the revision map
-  labs/               10 lab sheets, each input at the end of its chapter
-  all_experiments/    Lab01-Lab10, the C and shell sources each lab compiles and runs,
-                      and VIM-QUICK-REFERENCE.md
+  main.typ            book entry point
+  chapters/           teaching chapters and course map
+  labs/               lab sheets and figures
+  all_experiments/    runnable lab files and sample inputs
+  setup_lab/          platform setup and verification
 ```
 
-## Building and live preview
+### Build and preview the book
 
-Open the repository root in VS Code, install the recommended Tinymist extension, and open `main.typ`. Pin this file as the main document and start the preview. See the [portable setup guide](../.typst-setup/README.md).
+From the repository root, run the build command to write the local book to `.build/`. Run the publish command to generate the book, individual lab PDFs, and page manifest under `.all-pdfs/operating-systems/`. For VS Code preview and compiler setup, see the [Typst setup guide](../.typst-setup/README.md).
 
 ```sh
 python .typst-setup/scripts/build.py OS
 python .typst-setup/scripts/publish.py OS
 ```
 
-Run these commands from the repository root. Local builds go to `.build/`; publishing updates `.all-pdfs/`.
-
-## Refined lab walkthroughs
-
-10 labs now use compact visual routes, operation traces, and diagrams reused from the teaching chapters. The course fonts and shared page template are unchanged.
-
-Full C and Bash files remain the authoritative source. Listings are divided into consecutive chunks, paired with state traces and the existing compile/run checks.
-
-**Validation:** Thirteen portable C programs compiled with GCC -std=c11 -Wall -Wextra and ran successfully. POSIX processes, IPC, pthreads and Bash require the Linux classroom environment; no WSL distribution is installed here.
+[All courses](../README.md) · [Typst source](main.typ)

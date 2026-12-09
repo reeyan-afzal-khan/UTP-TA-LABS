@@ -7,7 +7,7 @@
 
 = Sequence Models and Attention <ch:sequence>
 
-#chapterguide[Networks and their training from #chapsref(<ch:deep>, <ch:deep-training>)\; splitting by date from #chapref(<ch:data>)\; the softmax and the vanishing gradient.][turn a series into windows and split them by date; explain what a recurrent network's state carries and why a plain one forgets; follow an LSTM's three gates and a GRU's two; say when to read a sequence both ways; explain the bottleneck of an encoder and decoder and how attention removes it; compute self-attention by hand; explain why a transformer needs positions; and compare five sequence models fairly against free forecasts.]
+#chapterguide[Chapters~#ref(<ch:data>), #ref(<ch:deep>)–#ref(<ch:deep-training>)][Build chronological windows and trace recurrence and attention.]
 
 Reading a sentence, you do not start afresh at each word. You carry a running sense of what has happened so far, and the meaning of a word depends on what came before it, sometimes long before. Forecasting tomorrow's demand works the same way: the last few hours matter, and so does the same hour yesterday. The models of this chapter are built for inputs whose order is part of their meaning: series, sentences, sound.
 
@@ -55,28 +55,7 @@ A #term[recurrent network] carries a #term[hidden state], like a reader keeping 
 Training a recurrent network unrolls it over the window and runs backpropagation through all the copies, which is called #term[backpropagation through time]. The gradient for an early step is a product with one factor per step, exactly the product that faded in the deep sigmoid networks of #chapref(<ch:deep-training>), and it fades or explodes in the same way. Gradient clipping handles the explosions. The fading needs a different design.
 
 #utpfig([An LSTM unrolled over a 24-hour window. Each step combines the new input with the state passed from the previous step, and the final state supports the prediction.], label: <fig:lstm-unrolled>)[
-  #canvas({
-    let cell = (draw: teal, fill: pale-teal, rounded: 1.5mm, min-width: 1.5, min-height: 0.9, font: font("script", weight: "bold", fill: navy))
-    let inp = (draw: blue, fill: pale-blue, rounded: 1.2mm, min-width: 1.2, min-height: 0.6, font: font("script", fill: navy))
-    let outp = (draw: orange, fill: pale-orange, rounded: 1.2mm, min-width: 1.5, min-height: 0.6, font: font("script", fill: navy))
-    let arr = (line-width: widths.thick, draw: teal, end: arrow-tip("Stealth", length: 1.8mm, line: widths.thick))
-    for (t, x) in ((1, 0), (2, 2.4), (3, 4.8), (24, 8.4)) {
-      node((x, 0), [LSTM], name: "c" + str(t), ..cell)
-      node((x, -1.4), [$x_(#(t))$], name: "i" + str(t), ..inp)
-      connect("i" + str(t), "c" + str(t), ..arr)
-    }
-    node((6.6, 0), [$dots.c$], font: font("Large", fill: muted))
-    connect("c1", "c2", ..arr)
-    node(along("c1", "c2", t: 50%), [state], font: font("script", fill: muted), anchor: "south")
-    connect("c2", "c3", ..arr)
-    node(along("c2", "c3", t: 50%), [state], font: font("script", fill: muted), anchor: "south")
-    connect("c3", (6.1, 0), ..arr)
-    connect((7.1, 0), "c24", ..arr)
-    node((8.4, 1.5), [$hat(y)_25$], name: "o", ..outp)
-    connect("c24", "o", ..arr)
-    node((4.2, -2.3), [24 hourly demand values go in, one step at a time; the same cell (same weights) is used at every step; \
-  the final state predicts the next hour], font: font("script", fill: muted), align: center)
-  })
+  #include "/MACHINE LEARNING/figures/lstm-unrolled.typ"
 ]
 
 === The LSTM: a memory with gates
@@ -116,6 +95,27 @@ The weak point is the hand-over. Everything the decoder will ever know about the
 #term[Attention] removes the bottleneck. Instead of one final state, the decoder keeps all the encoder's states, and at every output step it computes a score for each of them: how relevant that input step is to what is being written now. A softmax turns the scores into weights that add up to one, and the decoder reads the weighted average of the encoder states. Translating a word, it can look straight at the word it translates, wherever that word sits.
 
 == Transformers: attention all the way
+
+#conceptfig([Match the keys, then mix the values.], [Softmax turns token 1's key-match scores into weights that sum to one.], label: <fig:self-attention-weights>)[
+  #canvas({
+    let card = (..utpbox, min-width: 3.8, min-height: 2.25, font: font("small", fill: navy))
+    node((0, 0), [*Compare query 1 to keys* \ $k_1$: 0.707 \ $k_2$: 0.000 \ $k_3$: 0.707], name: "scores", ..card)
+    node(right-of("scores", 0.74), [*Softmax weights* \ #v(1.5cm)], name: "weights", ..card)
+    for (index, weight) in (0.401, 0.198, 0.401).enumerate() {
+      let y = 0.23 - index * 0.48
+      let x = 3.98
+      let color = if index == 1 { blue } else { teal }
+      node((x, y), [$#str(weight)$], anchor: "east", font: font("script", fill: navy))
+      rectangle((x + 0.12, y - 0.11), (x + 0.12 + 3.5 * weight, y + 0.11), draw: none, fill: color)
+    }
+    node(right-of("weights", 0.74), [*Mix the values* \
+      $0.401 v_1 + 0.198 v_2$ \
+      $+ 0.401 v_3$ \
+      $= (0.802, 0.599)$], name: "output", ..card, draw: teal, fill: pale-teal)
+    connect("scores", "weights", ..utparrow)
+    connect("weights", "output", ..utparrow)
+  })
+]
 
 A #term[transformer] drops the recurrence altogether and builds the whole network out of attention. In #term[self-attention], every position of a sequence attends to every position of the same sequence. Each position's vector is mapped three ways: to a #term[query] (what it is looking for), a #term[key] (what it offers) and a #term[value] (what it passes on). The output for each position is
 
@@ -234,15 +234,4 @@ The names of the last thirty chapters are now a map with a few corners, and ever
 
 #exercises[
   In `demo_sequence.py`, set `CHECK_BOOK_NUMBERS = False`, and change `LOOKBACK` from 24 to 6. Run the script. How do the five models compare when the window no longer contains the same hour yesterday? Which model loses the most, and why might that be?
-]
-
-#questions[
-  + A series has 1,000 hourly values and a lookback of 24. How many windows are there, and why must they be split by date?
-  + At 0.5 per step, what weight does an input keep after 10 steps in the toy recurrent unit? What does that mean for learning from yesterday?
-  + An LSTM's forget gate is 0.9, its input gate 0.2, its old memory 5 and its candidate 10. What is the new memory?
-  + Why is a bidirectional network fine for classifying reviews and useless for forecasting demand?
-  + What problem of the encoder and decoder does attention solve?
-  + Compute the attention weights of the second token in the worked example, and its output.
-  + A transformer without positional encoding is given a window and the same window shuffled. What does it output, and why?
-  + Two sequence models differ by 0.3~MWh, and one of them varies by 1.2~MWh across random starts. What do you conclude?
 ]

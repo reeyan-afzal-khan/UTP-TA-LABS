@@ -12,9 +12,11 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
+#part([FinTech Foundations and Access], body: lab-start(
+  [Map the services a bank provides and compare where specialist providers could enter its value chain.],
+  <sec:lab01-unbundling>,
+))
 #include "chapters/00-toolkit.typ"
-
-#part[FinTech Foundations and Access]
 #include "chapters/01-introduction-to-fintech.typ"
 
 #include "chapters/02-financial-inclusion.typ"

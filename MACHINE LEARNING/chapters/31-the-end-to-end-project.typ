@@ -8,24 +8,29 @@
 
 = The End-to-End Project <ch:project>
 
-#chapterguide[Splits, pipelines and leakage from #chapref(<ch:data>)\; metrics and validation from #chapref(<ch:evaluation>)\; tuning and model choice from #chapref(<ch:training>)\; feature engineering and selection from #chapref(<ch:feature-engineering>) and #chapref(<ch:feature-selection>)\; and the models of #chapref(<ch:classification>) and #chapref(<ch:ensembles>).][state a project as a decision made on a date; write a contract for the data and check a file against it; choose a validation scheme that imitates how the model will be used; set baselines; keep an experiment log; choose between finalists by a rule fixed in advance; open the test set once; find where a model's skill lies; write its card; and lay the work out so that one command reproduces it.]
+#chapterguide[Chapters~#ref(<ch:data>), #ref(<ch:feature-engineering>), #ref(<ch:evaluation>)–#ref(<ch:training>), #ref(<ch:classification>), #ref(<ch:ensembles>), #ref(<ch:feature-selection>)][Plan, compare, and reproduce a complete prediction project.]
 
-A cook who makes a good dish once has a recipe. A restaurant that serves that dish every night needs a good deal more. It needs suppliers who deliver the same ingredients each week, and a check at the door when they do not. It needs a tasting routine, a recipe card that a new cook can follow, and a record of what was changed and why. None of that is cooking, and all of it decides whether the dish is still good in March.
-
-The chapters so far taught the cooking. This one puts the pieces together into a project that someone else could run, check and take over. It follows one assignment from the first question to a tested model and its paperwork, on 119,390 real hotel bookings that Labs~1 and~2 have already explored. #chapref(<ch:serving>) then puts the model to work and watches it. Every number comes from `all_experiments/book_checks/demo_project.py`.
+Build a cancellation model from 119,390 hotel bookings used in Labs~1 and~2. The results come from `all_experiments/book_checks/demo_project.py`. #chapref(<ch:serving>) puts the model into service.
 
 == The assignment
 
-A hotel group runs a city hotel and a resort hotel. On the first day of each month, its revenue manager looks at the bookings due to arrive that month and asks two questions.
+#conceptfig([One cancellation probability per booking. Two decisions.], [Check the cancellation count and ranking separately.], label: <fig:project-decisions>)[
+  #canvas(x: 16.06cm, {
+    let decision-card = (..utpstep, min-width: 4.8, min-height: 1.35, align: center,
+      font: font("script", fill: navy))
+    node((0.18, 0), [#strong[Monthly bookings] \ Predict cancellation risk], name: "risks", ..decision-card)
+    node((0.72, 0.99), [#strong[Add probabilities] \ Compare expected and actual cancellations], name: "count",
+      ..decision-card, min-width: 6.3, fill: pale-teal, draw: teal)
+    node((0.72, -0.99), [#strong[Rank probabilities] \ Check the call list with ROC AUC], name: "rank",
+      ..decision-card, min-width: 6.3, fill: pale-teal, draw: teal)
+    coordinate("fork", (0.42, 0))
+    connect("risks.east", "fork", draw: teal, line-width: 0.8pt)
+    connect("fork", "|-", "count.west", ..utparrow)
+    connect("fork", "|-", "rank.west", ..utparrow)
+  })
+]
 
-- #strong[How many of them will be cancelled?] The answer decides how many extra rooms can be sold.
-- #strong[Which ones?] The riskiest bookings get a call to reconfirm.
-
-One output serves both: for every booking, the chance that it will be cancelled. Added up over a month, the chances are the expected number of cancellations. Sorted, they are the call list.
-
-The two uses need two measures. The call list depends on ranking, which ROC AUC measures (#secref(<sec:classification-metrics>)). The number of extra rooms depends on the chances being right as numbers, so the second measure compares the expected count with the actual one. A model can rank well and still count badly, and this project will show both.
-
-Before any data is opened, the assignment is written down as answers to five questions. They are worth a page in every project, because each later decision is checked against them.
+At the start of each month, the hotel manager uses the total for room planning and the ranking for reconfirmation calls. Strong ranking can coexist with poor probability estimates (#secref(<sec:classification-metrics>)). Agree on both success criteria before opening the data.
 
 #utptable[
   #tabularx(
@@ -42,9 +47,7 @@ Before any data is opened, the assignment is written down as answers to five que
 
 == A contract for the data
 
-The hotel exports its bookings as a file, and it will export a new one every month. The model's work depends on that file keeping its shape: the same columns, the same units, the same spellings. A #term[data contract] writes the shape down, so that a program can check each new file against it and stop before a broken file reaches the model.
-
-This project's contract is a dictionary. A number column has a lowest and a highest allowed value, and a text column has a set of allowed values.
+The monthly export must keep the expected columns and units. A #term[data contract] lists the valid ranges for numbers and allowed values for text so code can check each new file.
 
 #codefrom(project + "bookings.py", "CONTRACT = {", "\"meal\":")
 
@@ -68,19 +71,17 @@ Run on the hotel's file, it reports five things.
   )
 ]
 
-A first run against real data usually goes like this. Some findings are mistakes in the data and some are mistakes in the contract, and each one ends in a written decision. One more oddity is not in the contract yet: 180 bookings have no guests at all. It goes on the list of questions for the hotel.
+Record a decision for each exception. Ask the hotel about the 180 bookings with no guests, which the current contract allows.
 
-The contract earns its keep on the day the export changes. Suppose next month's file arrives with one column missing and with lead times counted in hours instead of days:
+If the next export omits `deposit_type` and measures lead time in hours, the check reports these errors.
 
 ```terminal
 new problems in a damaged export: ['lead_time: 78,666 values outside 0 to 800',
                                    'deposit_type: column is missing']
 ```
 
-Without the check, the first of these would not raise any error at all. The model would read a lead time of 1,200 as 1,200 days and return confident nonsense.
-
 #note[
-  A model fails loudly when a column is missing and silently when a column changes meaning. A contract turns the silent failures into loud ones. Write it when the project starts, and run it on every file and every request for as long as the model lives.
+  A changed unit can yield a plausible number with the wrong meaning. Check each file and live request against the contract before predicting.
 ]
 
 == Three periods, and a validation scheme that imitates use
@@ -88,7 +89,7 @@ Without the check, the first of these would not raise any error at all. The mode
 #block(breakable: false, width: 100%)[
 The bookings run from July 2015 to August 2017. They are cut into three periods by date of arrival (#figref(<fig:project-periods>)).
 
-#utpfig([The project's calendar. Models are developed on the first eighteen months and tested once on the next three. The last five months are kept for #chapref(<ch:serving>). Below: the four forward folds. Each trains on everything before a quarter of 2016 and validates on that quarter.], label: <fig:project-periods>)[
+#utpfig([Four forward folds train on earlier bookings and validate on the next quarter. The last five months are reserved for #chapref(<ch:serving>).], label: <fig:project-periods>)[
   #canvas({
     let x(m) = 0.5 * m                       // months since July 2015
     let bar(from, to, y, fill, draw) = rectangle((x(from), y - 0.2), (x(to), y + 0.2), fill: fill, draw: draw, rounded: 0.7mm)
@@ -113,11 +114,11 @@ The bookings run from July 2015 to August 2017. They are cut into three periods 
 ]
 ]
 
-The split is by date because the model will be used that way: trained on the past, asked about the months that follow. How much does that choice matter? Score three candidate models twice, once with the random five-fold cross-validation of #secref(<sec:cross-validation>) and once with folds that respect time.
+Compare the forward folds with random five-fold cross-validation (#secref(<sec:cross-validation>)) on the same three candidates.
 
 #codefrom(project-demo, "def forward_validation(make_model, bookings, columns, folds):", "return pd.DataFrame(rows)")
 
-#utpfig([The same three models on the same development bookings, validated two ways. Random folds put the forest far ahead. Folds that respect time put all three within 0.003 of each other, and far lower.], label: <fig:random-or-forward>)[
+#utpfig([Forward folds put all three models within 0.003 AUC of each other.], label: <fig:random-or-forward>)[
   #canvas({
     axis(width: 11.5cm, height: 5cm, ..logaxis, ylabel: [ROC AUC], xmin: 0.4, xmax: 3.6, ymin: 0.8, ymax: 0.95, ybar: auto, bar-width: 22pt, xtick: (1, 2, 3), xticklabels: ([logistic regression], [random forest], [gradient boosting]), ytick: (0.8, 0.85, 0.9, 0.95), legend-style: logaxis.at("legend-style", default: (:)) + (at: (0.03, 0.97), anchor: "north-west"),
       addplot(fill: pale-orange, draw: orange, coords: ((1, 0.869), (2, 0.927), (3, 0.922)), legend: [random folds]),
@@ -126,7 +127,7 @@ The split is by date because the model will be used that way: trained on the pas
   })
 ]
 
-Random folds say that the forest reaches 0.927 and beats the logistic regression by 0.058. Forward folds say that it reaches 0.844 and leads by 0.002 (#figref(<fig:random-or-forward>)). One of these two pictures is wrong, and the reason is in the rows.
+The forest’s AUC advantage over logistic regression drops from 0.058 with random folds to 0.002 with forward folds.
 
 In the development period, 27,419 bookings repeat an earlier booking in every column the model uses and in the outcome. They are not typing mistakes. A tour operator books thirty rooms in one go, and when the tour is called off, cancels thirty rooms in one go. In a random split, the rooms of one block land on both sides. A model that can memorize, such as a deep forest, then recognizes the block in the validation fold and is praised for it.
 
@@ -264,7 +265,7 @@ Other cuts add detail. Among the booking sources, the model is strongest on book
 
 The last check takes the chances themselves. Sort the test bookings by predicted chance, cut them into ten groups of equal size, and compare the average prediction in each group with what happened (#figref(<fig:project-calibration>)).
 
-#utpfig([Predicted chance against actual share cancelled, in ten groups of test bookings from the safest to the riskiest. A model whose chances are right as numbers puts every dot on the dashed line. The dots for the safest groups sit above it: bookings the model calls nearly safe are cancelled more often than it says.], label: <fig:project-calibration>)[
+#utpfig([Above the diagonal, bookings cancel more often than predicted. The lowest-risk groups show this most clearly.], label: <fig:project-calibration>)[
   #canvas({
     axis(width: 6.6cm, height: 6.2cm, ..logaxis, xlabel: [mean predicted chance in the group], ylabel: [share actually cancelled], xmin: 0, xmax: 1.03, ymin: 0, ymax: 1.03, xtick: (0, 0.25, 0.5, 0.75, 1), ytick: (0, 0.25, 0.5, 0.75, 1),
       addplot(draw: muted, dash: "dashed", domain: (0, 1), x => x),
@@ -360,16 +361,4 @@ The five warnings are the findings of the contract check, repeated on every run 
 
 #exercises[
   In `demo_project.py`, set `CHECK_BOOK_NUMBERS = False`, then change the adults entry of `CONTRACT` in `booking_project/bookings.py` to `(1, 10)`, so that a booking needs at least one adult. How many bookings break the contract now? Would you repair them, remove them, or ask the hotel? Put the entry back afterwards.
-]
-
-#questions[
-  + Write the five framing questions for a model that predicts which library books will be returned late.
-  + Prices arrive in cents, not euros. Which contract entry catches it, and what happens without one?
-  + Random folds gave a forest 0.927 and forward folds gave it 0.844. Explain where the difference came from, and name the earlier lab that met the same problem.
-  + Adding the month of arrival made a model worse under forward validation. Why can a feature that is truly related to the outcome still hurt?
-  + The best row of the experiment log was rejected. On what grounds, and which document settled it?
-  + Two finalists differ by 0.002 and one of them varies by 0.016 between folds. What does the rule of this chapter choose, and why was the rule written before the search?
-  + After the test, the model that was not chosen turns out to score higher. Why is switching now a mistake, and what should be done with the observation?
-  + A model has a ROC AUC of 0.855 overall, 0.996 on one group and 0.793 on the other. Which number do you report to the person who will use the call list, and why?
-  + Name three things that a project kept as plain files can do and a notebook cannot.
 ]

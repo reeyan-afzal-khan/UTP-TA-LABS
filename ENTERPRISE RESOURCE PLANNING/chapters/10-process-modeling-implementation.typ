@@ -3,7 +3,7 @@
 
 = Process Modeling, Process Improvement, and ERP Implementation <ch:process-modeling>
 
-#chapterguide[You should understand end-to-end business processes and the implementation challenges introduced earlier.][draw basic flowcharts and swimlane diagrams, use process models to expose hand-offs and delays, distinguish current-state from future-state design, and explain the main phases and change-management needs of an ERP implementation.]
+#chapterguide[Review end-to-end processes and ERP implementation challenges.][Map hand-offs, redesign a process, and plan for adoption and go-live.]
 
 #note[
   This chapter follows the process-modelling part of Tutorial 8 and Chapter 7 of the textbook. It also supports Tutorial 2 by expanding the implementation and change-management concepts behind ERP benefits and challenges.
@@ -169,10 +169,4 @@ A future-state information system could reduce waiting by making status, documen
 
 #exercises[
   Draw the ABC recruitment process twice: first as a simple flowchart and then as a swimlane. In the swimlane version, mark every arrow that crosses a lane. Those crossings are the hand-offs most likely to suffer from delay or missing information.
-]
-
-#questions[
-  + What extra information does a swimlane provide compared with a basic flowchart?
-  + Why is an as-is process model necessary before configuring an ERP workflow?
-  + What is scope creep and why can it indirectly reduce testing or training quality?
 ]

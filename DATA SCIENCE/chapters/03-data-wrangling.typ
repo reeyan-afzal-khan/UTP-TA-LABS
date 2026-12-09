@@ -3,42 +3,14 @@
 
 = Data Wrangling and Feature Construction <ch:wrangling>
 
-#chapterguide[You should understand observations, variables, data types, and data-quality checks.][select and filter records, sort data, compute grouped summaries, and create features that preserve clear meaning.]
+#chapterguide[Rows, columns, types, and quality checks.][Filter, summarize, join, and reshape analysis tables.]
 
 == Wrangling changes representation, not the question
 
 Data wrangling prepares the evidence needed for analysis. Common operations are selecting variables, filtering observations, ordering records, grouping categories, aggregating summaries, joining tables, and constructing derived features.
 
 #utpfig([Each operation should be explainable as a transformation from one table to another.], label: <fig:wrangling-pipeline>)[
-  #canvas(x: 16.06cm, {
-    let stage = (draw: mix(blue, 65%), fill: pale-blue, rounded: 1.8mm, line-width: 0.6974pt, text-width: 0.14 * 16.06, min-width: 0.18 * 16.06, min-height: 1.7, inner-xsep: 2.5mm, inner-ysep: 2.5mm, align: center, font: font("script", fill: navy))
-    let endpoint = (..stage, draw: mix(teal, 80%), fill: pale-teal)
-    let flow = (line-width: 0.8966pt, draw: teal, end: arrow-tip("Stealth", length: 2mm, width: 1.5mm, line: 0.8966pt))
-    node((0.1, 0), [#text(fill: teal)[#strong[01 INPUT]] \ #v(4.9813pt)
-   #strong[Raw table] \ #v(2.9888pt)
-   Original records \
-  and variables], name: "raw", ..endpoint)
-    node((0.3, 0), [#text(fill: blue)[#strong[02 SCOPE]] \ #v(4.9813pt)
-   #strong[Select and filter] \ #v(2.9888pt)
-   Relevant rows \
-  and columns], name: "sel", ..stage)
-    node((0.5, 0), [#text(fill: blue)[#strong[03 DERIVE]] \ #v(4.9813pt)
-   #strong[Create features] \ #v(2.9888pt)
-   Interpretable \
-  derived variables], name: "feat", ..stage)
-    node((0.7, 0), [#text(fill: blue)[#strong[04 SUMMARISE]] \ #v(4.9813pt)
-   #strong[Aggregate] \ #v(2.9888pt)
-   Summaries at \
-  the required grain], name: "grp", ..stage)
-    node((0.9, 0), [#text(fill: teal)[#strong[05 OUTPUT]] \ #v(4.9813pt)
-   #strong[Analysis table] \ #v(2.9888pt)
-   Evidence for \
-  the question], name: "ana", ..endpoint)
-    connect("raw.east", "sel.west", ..flow)
-    connect("sel.east", "feat.west", ..flow)
-    connect("feat.east", "grp.west", ..flow)
-    connect("grp.east", "ana.west", ..flow)
-  })
+  #include "/DATA SCIENCE/figures/wrangling-pipeline.typ"
 ]
 
 == Think in verbs: each step should have one purpose
@@ -210,31 +182,35 @@ A #term[feature] is an input variable used in analysis or modelling. New feature
 
 == Join cardinality should be known before the join
 
-A join combines rows according to key matches. The expected relationship between keys is called #term[cardinality]. One-to-one joins should preserve row count; one-to-many joins deliberately repeat the “one” side; many-to-many joins can create a Cartesian multiplication and are frequently accidental.
-
-#utpfig([Knowing the expected key relationship lets row-count changes become a diagnostic rather than a surprise.], label: <fig:join-cardinality>)[
-  #canvas(x: 16.06cm, {
-    let relationship = (draw: mix(blue, 65%), fill: pale-blue, rounded: 1.8mm, line-width: 0.6974pt, text-width: 0.235 * 16.06, min-width: 0.29 * 16.06, min-height: 2.7, inner-xsep: 4mm, inner-ysep: 3mm, align: center, font: font("script", fill: navy))
-    node((0.17, 0), [#text(fill: blue)[#strong[01 ONE-TO-ONE]] \ #v(4.9813pt)
-   #fsize-at(12.9514pt, 14.944pt)[#strong[1 : 1]] \ #v(5.9776pt)
-   One profile per ID \
-  One outcome per ID \ #v(5.9776pt)
-   #text(fill: muted)[#strong[ROW COUNT]] \ #v(-0.9963pt)
-   Usually preserved], name: "oneone", ..relationship)
-    node((0.5, 0), [#text(fill: teal)[#strong[02 ONE-TO-MANY]] \ #v(4.9813pt)
-   #fsize-at(12.9514pt, 14.944pt)[#strong[1 : many]] \ #v(5.9776pt)
-   One customer \
-  Many transactions \ #v(5.9776pt)
-   #text(fill: muted)[#strong[ROW COUNT]] \ #v(-0.9963pt)
-   Expected expansion], name: "onemany", ..relationship, draw: mix(teal, 80%), fill: pale-teal)
-    node((0.83, 0), [#text(fill: mix(red, 85%, other: black))[#strong[03 MANY-TO-MANY]] \ #v(4.9813pt)
-   #fsize-at(12.9514pt, 14.944pt)[#strong[many : many]] \ #v(5.9776pt)
-   Repeated keys \
-  on both sides \ #v(5.9776pt)
-   #text(fill: mix(red, 85%, other: black))[#strong[ROW COUNT]] \ #v(-0.9963pt)
-   Can multiply unexpectedly], name: "manymany", ..relationship, draw: mix(red, 80%), fill: pale-red)
+#conceptfig([A join makes one row per matching pair.], [For a single key, each line joins one left row to one right row.], label: <fig:join-cardinality>)[
+  #canvas({
+    let row = (..utpbox, min-width: 0.7, min-height: 0.47, inner-sep: 2pt, font: font("script", fill: navy))
+    for (panel, (title, left-count, right-count, accent)) in (
+      ([One-to-one], 1, 1, blue), ([One-to-many], 1, 3, teal), ([Many-to-many], 2, 3, red),
+    ).enumerate() {
+      let x = 4.7 * panel
+      node((x, 2.35), title, font: font("small", weight: "bold", fill: accent))
+      node((x - 1.12, 1.83), [Left rows], font: font("script", fill: muted))
+      node((x + 1.12, 1.83), [Right rows], font: font("script", fill: muted))
+      for i in range(left-count) {
+        let name = "l" + str(panel) + str(i)
+        node((x - 1.12, 0.64 + (0.5 * (left-count - 1) - i) * 0.63), [L#(i + 1)], name: name, ..row)
+      }
+      for j in range(right-count) {
+        let name = "r" + str(panel) + str(j)
+        node((x + 1.12, 0.64 + (0.5 * (right-count - 1) - j) * 0.63), [R#(j + 1)], name: name, ..row)
+      }
+      for i in range(left-count) {
+        for j in range(right-count) {
+          connect("l" + str(panel) + str(i) + ".east", "r" + str(panel) + str(j) + ".west", draw: accent, line-width: widths.semithick)
+        }
+      }
+      node((x, -0.54), [$#left-count times #right-count = #(left-count * right-count)$], font: font("small", weight: "bold", fill: accent))
+    }
   })
 ]
+
+A join combines rows according to key matches. The expected relationship between keys is called #term[cardinality]. With one profile and one outcome per ID, a one-to-one join produces one row for each matched ID. Joining one customer to several transactions deliberately repeats the customer record. When the key repeats on both sides, a many-to-many join produces every possible pairing for that key. Outer joins can also retain unmatched rows. Compare the result's row count with the one you expected to spot accidental expansion.
 
 == Joining tables introduces a new failure mode
 
@@ -242,13 +218,6 @@ When combining tables, the join key should be unique at the expected level. A ma
 
 #example[
   Before joining customer and transaction tables, verify whether customer ID is unique in the customer table and repeated in the transaction table. That expected one-to-many relationship is part of the data model, not an implementation detail.
-]
-
-#questions[
-  + Why can an overall mean be misleading when groups differ strongly?
-  + What should be stated whenever rows are filtered out?
-  + Give one reason to log-transform a feature.
-  + What join problem can cause row counts to increase unexpectedly?
 ]
 
 == Worked case: from 17,379 hourly rows to an interpretable demand profile

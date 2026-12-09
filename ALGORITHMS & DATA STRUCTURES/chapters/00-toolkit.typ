@@ -3,9 +3,9 @@
 
 = Your Toolkit and Environment Setup <ch:toolkit>
 
-#chapterguide[Open a terminal and move between folders with `cd`.][set up a C++17 compiler and Visual Studio Code with one script, build and run any lab program with one key, stop a program in the debugger to read its variables, and build the same program from a terminal.]
+#chapterguide[Terminal basics and `cd`.][Set up C++17 and VS Code. Build, run, and debug a lab.]
 
-Every lab in this book is a single C++17 file that you build and run on your own computer. That takes three things: a compiler, an editor that knows how to call it, and one project folder that keeps the labs in order. The course's `setup_lab` folder sets up all three in a single step. The later sections show what the script does, for when you would rather work by hand or need to repair one piece.
+Each lab program is a single C++17 file that you build and run on your own computer. The scripts in `setup_lab` check your compiler and prepare the lab project. The sections below cover terminal builds and editing or debugging through VS Code.
 
 == The course project layout
 
@@ -63,15 +63,15 @@ UTP-ADS/
 
 == One-step setup with `setup_lab` <sec:setup-lab>
 
-The course folder, `ALGORITHMS & DATA STRUCTURES/`, holds a `setup_lab` folder with one script for Windows and one for Linux and macOS. Each script first lists what it found on your computer and what it is about to install. Nothing changes until you agree.
+The course folder, `ALGORITHMS & DATA STRUCTURES/`, holds a `setup_lab` folder with one script for Windows and one for Linux and macOS. The scripts report the available tools and ask for confirmation before installing any missing software.
 
 #describe-nextline(1.15in)[
   / Windows: Double-click `setup.bat`. It installs #link("https://www.msys2.org/")[#strong[MSYS2]] into `C:\msys64`, then the GCC compiler and the GDB debugger from it, adds `C:\msys64\ucrt64\bin` to your user `Path`, and installs VS Code if it is missing.
-  / macOS: In Terminal, go to the `setup_lab` folder and run `sh setup.sh`. It installs Apple's Command Line Tools, which bring `clang++` and the LLDB debugger, and installs VS Code with Homebrew if you have Homebrew.
+  / macOS: In Terminal, go to `setup_lab` and run `sh setup.sh`. If Apple prompts you to install its Command Line Tools, finish the installation and rerun the script. The tools provide `clang++` and LLDB.
   / Linux: Run `sh setup.sh` from the `setup_lab` folder. It installs `g++` and `gdb` with your package manager (apt, dnf, pacman or zypper) and asks for your password to do so.
 ]
 
-All three then install Microsoft's C/C++ extension for VS Code, create `UTP-ADS/` as shown above, build and run a small test program, `check_setup.cpp`, and open the project in VS Code. A finished run on Windows ends like this; the version numbers depend on when you install:
+The scripts create the `UTP-ADS/` project and check C++17 by building and running `check_setup.cpp`. If VS Code is available, setup installs Microsoft's C/C++ extension and can open the project. A successful test prints the compiler and language versions:
 
 ```terminal
  [4/4] Project folder
@@ -84,8 +84,7 @@ All three then install Microsoft's C/C++ extension for VS Code, create `UTP-ADS/
    language : C++17 (__cplusplus = 201703)
    result   : ready for the labs
 
- Ready. In VS Code, open a .cpp file in your project folder, then press
- Ctrl+Shift+B to build and run it, or F5 to run it in the debugger.
+ The compiler is ready for the labs.
 ```
 
 #tip[Running the script twice is harmless: it skips whatever is already in place. Add `--check` to see what is installed without changing anything, `--no-install` on a lab computer that already has the tools, or a folder name to put the project somewhere else, as in `setup.bat "D:\Uni\UTP-ADS"`. The `README.md` in `setup_lab` lists every option and the fix for each common problem.]

@@ -3,7 +3,7 @@
 
 = Regression for Numeric Prediction <ch:regression>
 
-#chapterguide[You should understand relationships, sampling uncertainty, and the difference between exploration and validation.][fit a multiple linear regression, interpret coefficients cautiously, evaluate predictions on held-out data, and diagnose residual errors.]
+#chapterguide[Relationships and sampling uncertainty.][Fit a regression and check predictions and residuals.]
 
 == Regression predicts a numeric target
 
@@ -101,21 +101,17 @@ MAE is an average absolute miss in target units. RMSE penalises large misses mor
   )
 ]
 
-#utpfig([Perfect predictions would fall on the dashed 45-degree line. Distance from that line is prediction error; systematic deviations suggest bias in some part of the target range.], label: <fig:regression-pred-actual>)[
+#utpfig([The dashed line marks perfect predictions. Repeated deviations in one direction suggest bias.], label: <fig:regression-pred-actual>)[
   #image("/DATA SCIENCE/figures/regression_predicted_actual.pdf", width: 66%)
 ]
 
-== Linear-model assumptions are diagnostic questions
+== Check residuals and model assumptions
 
-For inference on coefficients, common assumptions include approximate linearity of the conditional mean, independent errors, constant error variance, and an error distribution suitable for the inferential approximation. For prediction, the practical emphasis shifts toward whether residual patterns indicate systematic failure on cases like those to be predicted.
-
-#utpfig([A useful residual plot looks roughly patternless around zero. Curvature, funnels, clusters, or isolated points suggest model misspecification or heterogeneous error.], label: <fig:regression-residual-plot>)[
+#conceptfig([Look for residuals scattered around zero.], [Curves, funnels, and clusters point to patterns the model missed.], label: <fig:regression-residual-plot>)[
   #image("/DATA SCIENCE/figures/regression_residual_plot.pdf", width: 79%)
 ]
 
-== Residuals reveal model failures
-
-Residual plots can expose curvature, non-constant variance, influential observations, or systematic subgroup errors. A single average metric can hide all of these.
+A curve suggests a missing nonlinear term, a funnel suggests changing variance, and clusters can reveal subgroup errors. Investigate isolated points for influence. For coefficient inference, also check whether errors are independent and their distribution supports the inferential approximation.
 
 #warning[
   Evaluating the model on the same rows used for fitting answers “How well did the model remember the training data?” rather than “How well might it generalise?”
@@ -123,42 +119,33 @@ Residual plots can expose curvature, non-constant variance, influential observat
 
 == Underfitting and overfitting are both prediction problems
 
-A model that is too rigid can miss genuine structure; a model that is too flexible can fit sample-specific noise. Training error usually decreases with complexity, so model selection must rely on held-out or cross-validated performance.
-
-#utpfig([Training error can keep improving while validation error eventually worsens. The useful level of complexity is determined by generalisation, not by the lowest training error.], label: <fig:regression-complexity>)[
+#utpfig([Choose model complexity near the lowest validation error.], label: <fig:regression-complexity>)[
   #image("/DATA SCIENCE/figures/regression_complexity.pdf", width: 80%)
 ]
+
+A rigid model can miss real structure. A flexible model can fit noise. Compare candidates on held-out data or with cross-validation.
 
 == Baselines make metrics meaningful
 
 Compare the regression against a simple baseline such as predicting the training-set mean for every case. A model that cannot improve on a naive baseline is not useful merely because it produced coefficients.
 
 #example[
-  In Lab 7, alcohol is predicted from several other chemical measurements. The point is not to claim a production-ready chemistry model; it is to practise the complete supervised workflow: define target and features, split, fit, predict, evaluate, and inspect residuals.
+  In #link(<sec:lab07>)[Lab 7], predict Ames sale prices, compare holdout error with a baseline, and inspect residuals before adding predictors.
 ]
 
 #note[
   A predictive model is an empirical claim about unseen cases. Its credibility comes from validation data and transparent error analysis, not from how impressive the training summary looks.
 ]
 
-#questions[
-  + Why can a low training error be misleading?
-  + How do MAE and RMSE differ in their treatment of large errors?
-  + What can residuals reveal that $R^2$ cannot?
-  + Why is a simple baseline useful?
-]
-
 == Worked regression context: Ames Housing
 
 Ames Housing is deliberately more realistic than a small textbook regression table: 2,930 properties, 82 columns, mixed variable types, and substantial missingness in some attributes. The median sale price is \$160,000. Two strong raw associations are `Overall Qual` with sale price (correlation about 0.80) and above-ground living area with sale price (about 0.71).
 
-#utpfig([Living area is positively related to sale price, but colour by overall quality reveals that similarly sized homes can occupy very different price ranges. Multivariable regression is useful precisely because one predictor rarely carries the whole structure.], label: <fig:reg-ames-area>)[
+#utpfig([Similar-sized homes sell for different prices. Colour shows differences in quality.], label: <fig:reg-ames-area>)[
   #image("/DATA SCIENCE/figures/regression_ames_area_price.pdf", width: 86%)
 ]
 
-A model can report a respectable $R^2$ and still fail in patterned ways. Diagnostic plots are therefore part of the model, not optional decoration.
-
-#utpfig([Residuals are observed minus fitted sale price. Curvature, changing spread, or extreme vertical deviations indicate information not captured by a simple linear specification.], label: <fig:reg-ames-residuals>)[
+#utpfig([Residuals show where a simple linear model misses sale prices.], label: <fig:reg-ames-residuals>)[
   #image("/DATA SCIENCE/figures/regression_ames_residuals.pdf", width: 82%)
 ]
 
@@ -166,9 +153,7 @@ Ames also introduces an important modelling decision: many categorical variables
 
 == Categorical predictors can carry structure that numeric summaries miss
 
-Ames Housing contains many categorical variables whose levels represent location, construction, or condition. Neighbourhood is a useful example because it produces clear price differences while also raising modelling questions about sparse levels, interpretation, and generalisation to future properties.
-
-#utpfig([The figure shows median sale price for neighbourhoods with at least 40 observations. The labels report group size so that a large median difference is not interpreted without knowing how much evidence supports it.], label: <fig:reg-ames-neighborhood>)[
+#utpfig([Median prices and sample sizes for neighbourhoods with at least 40 sales.], label: <fig:reg-ames-neighborhood>)[
   #image("/DATA SCIENCE/figures/regression_ames_neighborhood.pdf", width: 88%)
 ]
 

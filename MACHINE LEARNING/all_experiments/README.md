@@ -31,7 +31,8 @@ markers, so a cell can grow or shrink without touching the sheet. Keep the marke
 
 ## Run
 
-From the course folder:
+From the course folder, follow the [lab setup guide](../setup_lab/README.md). Start JupyterLab with the
+course interpreter or activate `.venv` before running:
 
 ```bash
 jupyter lab
@@ -79,9 +80,10 @@ The two deep-learning labs need PyTorch. `start_pytorch()` in their Setup cell h
 
 - **PyTorch already installed** in the Python behind the kernel: it is imported and the cell
   prints the version and the device.
-- **PyTorch missing**: the cell installs the CPU build into that same Python once
+- **PyTorch missing**: on a supported platform, the cell installs the CPU build into that same Python once
   (`pip install torch --index-url https://download.pytorch.org/whl/cpu`, about 200 MB) and
-  continues. `pip install -r requirements.txt` from the course folder does the same up front.
+  continues. The course setup installs PyTorch in advance. On Intel macOS, use a supported Linux
+  runtime for Labs 7 and 8.
   If pip had to use the per-user folder (`%APPDATA%\Python\...` on Windows), which some Jupyter
   launchers hide from the kernel, the cell adds that folder to the path as well.
 - **GPU or not**: the cell sets `DEVICE` to `cuda` (NVIDIA) or `mps` (Apple Silicon) when PyTorch

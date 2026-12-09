@@ -27,6 +27,7 @@ MODE=setup
 INSTALL=1
 OPEN=1
 ASK=1
+PROJECT_GIVEN=0
 
 usage() {
     cat <<'EOF'
@@ -48,7 +49,14 @@ while [ $# -gt 0 ]; do
         --yes) ASK=0 ;;
         -h | --help) usage; exit 0 ;;
         -*) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
-        *) PROJECT=$1 ;;
+        *)
+            if [ "$PROJECT_GIVEN" = 1 ]; then
+                printf '%s\n' 'Specify only one project folder.' >&2
+                exit 2
+            fi
+            PROJECT=$1
+            PROJECT_GIVEN=1
+            ;;
     esac
     shift
 done
@@ -133,19 +141,9 @@ detect() {
 
 install_compiler() {
     if [ "$OS" = macos ]; then
-        xcode-select --install >/dev/null 2>&1 || true
-        say "       A window has opened to install Apple's Command Line Tools."
-        say "       Click Install and wait until it finishes. (Ctrl+C stops waiting.)"
-        waited=0
-        until xcode-select -p >/dev/null 2>&1; do
-            if [ "$waited" -ge 1800 ]; then
-                say "       Still not installed after 30 minutes. Run this script again when it is."
-                return 1
-            fi
-            sleep 10
-            waited=$((waited + 10))
-        done
-        return 0
+        xcode-select --install || true
+        say "       Finish Apple's Command Line Tools installation, then rerun this setup."
+        return 1
     fi
     if command -v apt-get >/dev/null 2>&1; then
         as_root apt-get update && as_root apt-get install -y g++ gdb
@@ -187,7 +185,7 @@ install_code() {
 }
 
 # Build and run check_setup.cpp with the compiler that was found.
-verify() {
+verify() (
     say ""
     if [ -z "$CXX" ]; then
         say " No C++ compiler was found, so nothing could be built. Run sh setup.sh without"
@@ -195,18 +193,17 @@ verify() {
         return 1
     fi
     say " Check: building and running check_setup.cpp"
-    tmp=$(mktemp -d 2>/dev/null || mktemp -d -t utp-ads)
+    tmp=$(mktemp -d) || return 1
+    trap 'rm -f -- "$tmp/check_setup"; rmdir -- "$tmp"' EXIT
     if "$CXX" -std=c++17 -Wall -Wextra -pedantic "$HERE/check_setup.cpp" -o "$tmp/check_setup" &&
         "$tmp/check_setup"; then
-        rm -rf "$tmp"
         return 0
     fi
-    rm -rf "$tmp"
     say ""
     say " The test program did not build or run. Read the messages above, then see"
     say " \"If something goes wrong\" in setup_lab/README.md."
     return 1
-}
+)
 
 say ""
 say " Algorithms & Data Structures - lab setup"
@@ -256,8 +253,12 @@ elif [ $((NEED_CXX + NEED_CODE + NEED_EXT)) -gt 0 ]; then
     if [ "$NEED_EXT" = 1 ]; then say "   - Microsoft's C/C++ extension for VS Code"; fi
     if [ "$ASK" = 1 ]; then
         say ""
-        printf ' Press Enter to start, or Ctrl+C to cancel. '
-        read -r _ || true
+        printf ' Install the missing tools? [y/N] '
+        read -r answer || exit 1
+        case $answer in
+            y|Y|yes|YES) ;;
+            *) exit 1 ;;
+        esac
     fi
 fi
 
@@ -266,7 +267,8 @@ say ""
 say " [1/3] Compiler and debugger"
 if [ "$INSTALL" = 1 ] && [ "$NEED_CXX" = 1 ]; then
     if ! install_compiler; then
-        say "       The compiler was not installed."
+        if [ -z "$CXX" ]; then exit 1; fi
+        say "       The debugger was not installed."
     fi
     detect
 fi
@@ -306,14 +308,20 @@ while [ "$n" -le 11 ]; do
     mkdir -p "$PROJECT/$(printf 'Lab%02d' "$n")"
     n=$((n + 1))
 done
-# A settings file you changed is kept beside the new one, with .bak added.
+# Keep every previous version of a settings file that differs from the template.
 for source in "$HERE"/vscode/*.json; do
     name=$(basename "$source")
     target="$PROJECT/.vscode/$name"
     if [ -f "$target" ]; then
         if cmp -s "$source" "$target"; then continue; fi
-        cp "$target" "$target.bak"
-        say "       kept your previous $name as $name.bak"
+        backup="$target.bak"
+        suffix=2
+        while [ -e "$backup" ]; do
+            backup="$target.bak.$suffix"
+            suffix=$((suffix + 1))
+        done
+        cp "$target" "$backup"
+        say "       kept your previous $name as $(basename "$backup")"
     fi
     cp "$source" "$target"
 done
@@ -330,12 +338,16 @@ if [ "$OPEN" = 1 ] && [ -n "$CODE" ]; then
     fi
 fi
 say ""
-say " Ready. In VS Code, open a .cpp file in your project folder, then press"
-if [ "$OS" = macos ]; then
-    say " Cmd+Shift+B to build and run it, or F5 to run it in the debugger."
-else
-    say " Ctrl+Shift+B to build and run it, or F5 to run it in the debugger."
-fi
+say " The compiler is ready for the labs."
 if [ -z "$CODE" ]; then
     say " Install VS Code from https://code.visualstudio.com, then run this script again."
+else
+    if [ "$OS" = macos ]; then
+        say " In VS Code, press Cmd+Shift+B with a lab .cpp file active to build and run."
+    else
+        say " In VS Code, press Ctrl+Shift+B with a lab .cpp file active to build and run."
+    fi
+    if [ -n "$DBG" ] && [ "$CPPTOOLS" = 1 ]; then
+        say " Press F5 to run in the debugger."
+    fi
 fi

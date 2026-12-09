@@ -7,15 +7,14 @@
 #labproject[Count words, weigh them, and find out what a model can and cannot read][
   #strong[Read first.] Chapter~#ref(<ch:text>). Parts~A to~C use the pipelines, the metrics and the logistic regression of Labs~1 to~3, and Part~D uses the SVD behind the PCA of Lab~4. \
 
-  #strong[Goal.] Turn raw messages into a table a model can read, build a spam filter whose threshold protects real messages, classify questions into 77 intents and find where that classifier fails, search stored questions by similarity, and learn word vectors that repair what counting cannot do. \
+  #strong[Goal.] Turn messages into features, tune a spam filter, and diagnose a 77-intent classifier. Use counts and learned word vectors to search by similarity and improve classification. \
 
-  #strong[Scenario.] A phone company wants a spam folder that almost never swallows a real message. A bank wants each question typed into its support chat sent to the right team, and wants to show customers earlier questions that resemble their own. Both problems arrive as text, and no model in this course can read text. \
+  #strong[Scenario.] A phone company wants to protect real messages from its spam filter. A bank wants to route support questions and surface similar past questions. \
 
   #strong[Data.] `all_datasets/supervised/sms_spam/sms_spam.csv`: 5,572 text messages labeled spam or ham. `all_datasets/advanced/banking77/banking77.csv`: 13,083 questions to a bank, each with one of 77 intents and an official split. Each folder has a `README.md` data card. \
 
-  #strong[Notebook.] `all_experiments/lab09_learning_from_text/lab09_learning_from_text_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab09_learning_from_text/lab09_learning_from_text_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, the `results/lab09/` folder, the saved model with its card, and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -34,7 +33,7 @@
   [Finish],
   [Save the model and the evidence; then test repeats and character pieces yourself],
   [19--22],
-  [After],
+  [Practice],
   [Exercises, answers, troubleshooting tips and the checklist],
   [---],
 )
@@ -54,7 +53,7 @@
 
 #labroutine
 
-#strong[How each answer is laid out.] Under every question you will find the code of that cell, then #strong[Read the code], which explains its lines in the order they run, then the #strong[Reference output], and last #strong[What it means]. Type the code yourself the first time; reading it is not the same as writing it.
+#strong[How each answer is laid out.] Type the code yourself on the first pass. Then read the line-by-line notes, compare the reference output, and interpret the result.
 
 #exercises[
   #strong[Warm-up on paper.] Do these before opening the notebook; the code will check you.
@@ -236,13 +235,7 @@
   #strong[What it means.] `call` is in 42.9% of the spam and 3.7% of the ham, and `free`, `txt` and `now` tell the same story. On the other side are the words people write to people: `my`, `me`, `it`, `but`, `that`. Some entries deserve a second look. `to`, `or` and `for` lean towards spam partly because spam messages are nearly three times as long, so every common word has more room to occur. And `you`, `the` and `and` occur at similar rates on both sides: frequent, and useless for this task.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 5,169 different messages, 12.6% spam; 4,135 to work on and 1,034 sealed.
-    - Your token rule matches `CountVectorizer`; the vocabulary has 7,680 tokens and 55% of them occur once.
-    - The table of counts is 0.17% full, and half of the test messages contain a token it has no column for.
-  ]
-]
+#labnext[repeats are removed before the split, the hand token rules match the vectorizer, and you can explain why the held-out table has the training vocabulary.]
 
 #labpartopen([Part~B], [A spam filter], [Questions~6--10 • Data: SMS spam collection], [Build a filter inside a pipeline, weigh words with tf-idf, compare four filters, read what one of them learned, and choose a threshold that protects real messages.])
 
@@ -413,14 +406,7 @@
   #strong[What it means.] The threshold comes out at 0.37, which is below 0.5. At 0.5 the filter flagged only 2 real training messages and the rule allows 3, so the threshold can come down, and the recall rises from 0.895 to 0.921. On the test messages the filter catches 122 of the 131 spam, a recall of 0.931 with a precision of 0.976. Now read the top row of the table. The rule said one real message in a thousand, and the test shows 3 in 903. That is not a contradiction: the threshold was fixed by the three most spam-like real messages among 3,613, and a rate that rests on three messages is very uncertain. Read the three flagged messages too. The third is an automatic invitation from a website that offers "FREE SMS". It is labeled ham, and many readers would call it spam. Labels are made by people, and some of a model's mistakes are disagreements with them.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Naive Bayes on counts: precision 0.969 and recall 0.902 at a threshold of 0.5.
-    - The character filter is best: average precision 0.985, against 0.973 for words with `C = 10`.
-    - `gt` and `lt` among the ham words come from placeholders in 179 real messages.
-    - Threshold 0.37; on the test: 122 of 131 spam caught, 3 of 903 real messages flagged.
-  ]
-]
+#labnext[you can explain validation-based threshold selection, the placeholders behind `gt` and `lt`, and the 3 false alerts among 903 real test messages.]
 
 #labpartopen([Part~C], [Seventy-seven intents], [Questions~11--14 • Data: Banking77], [Use the same pipeline on a harder problem with 77 classes, find the intents it confuses, test three preprocessing choices, and search the stored questions by similarity.])
 
@@ -566,14 +552,7 @@
   #strong[What it means.] The first search is easy: three stored questions about changing a PIN, with similarities up to 0.96. The second goes wrong. The nearest stored question is about a transfer, because it shares `my`, `has`, `not` and `arrived` with the query. The stored question that asks the same thing says "come" where the query says "arrived", and to a bag of words those are two columns with nothing in common. The third search finds the right intent, but only weakly, at 0.61: it can match `machine`, `swallowed` and `card`, but it has no way to know that a cash machine is an ATM. Counting matches words letter for letter. Part~D is about that limit.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 77 intents: test accuracy 0.900, and the right intent is in the top three for 97.0% of questions.
-    - Nine intents are perfect; `virtual_card_not_working` is the weakest, at 0.675.
-    - Removing stop words costs almost five points here, and word pairs do not help.
-    - The search for "my new card still has not arrived" returns a question about a transfer first.
-  ]
-]
+#labnext[you have recorded test and top-three accuracy, inspected weak and confused intents, and compared the stop-word runs.]
 
 #labpartopen([Part~D], [Word vectors], [Questions~15--18 • Data: Banking77], [Learn a vector for every word from nothing but which words appear near which, then use the vectors to search and to classify, and find out when they beat counting.])
 
@@ -704,13 +683,7 @@
   #strong[What it means.] With every label, counting wins: 0.900 for tf-idf against 0.840 for the averaged vectors. Seventy-seven fine-grained intents are told apart by exact words, and an average blurs exactly those, as the PIN and the passcode of Question~17 showed. With about 130 labeled questions for each intent, the classifier can learn what every single word is worth. Take the labels away and the order turns round. With two labeled questions for each intent, the vectors lead in all ten draws, 0.443 against 0.413. A classifier on sparse columns then knows only the words that happen to occur in those two questions, while the vectors let it use a word it has never seen labeled, as long as that word lies near one it has. From five labels on, tf-idf is ahead again and the gap widens. Unlabeled text is worth the most when labels are fewest.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 1,210 words have a vector of 100 numbers, learned without labels; `declined` sits next to `rejected`.
-    - Search by vectors puts three `card_arrival` questions first for the query that tf-idf got wrong.
-    - With all the labels: tf-idf 0.900, averaged vectors 0.840. With two labels per intent: 0.413 against 0.443.
-  ]
-]
+#labnext[you can use the measured scores to identify when averaged vectors beat tf-idf and when they lost.]
 
 #labpartopen([Finish], [Save the model and the evidence, then try it yourself], [Questions~19--22], [Save the intent classifier with a card that says how to use it, write the results folder, and then test two more ideas yourself before reading one worked solution.])
 
@@ -744,7 +717,7 @@
 ]
 
 #labquestion(20)[Save the evidence][
-  Write the tables behind this lab's findings to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the tables behind this lab's findings to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -805,7 +778,7 @@
   #strong[What it means.] With the repeats left in, 11.5% of the test messages also sit among the training messages, and the filter catches every one of the 30 test spam it has already seen. On the spam it has not seen, its recall is 0.908, the same as the honest figure from Question~10. The overall recall of 0.926 is therefore a blend of a memory test and a real one, and only the second describes tomorrow's messages. Removing repeats before the split costs one line and keeps the test honest. Character pieces help on the intents as well: 0.911 against 0.900, with nine times as many columns. The questions are typed in a hurry and are full of small variations, such as `topup` for `top up`, or `topped` and `topping`, which share their pieces and not their columns.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklist], [Extend the lab with the exercises, compare with the answers, and check your work against the checklist before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -838,19 +811,4 @@
   / `X has 2097 features, but LogisticRegression is expecting 2320 features`: A model was given rows from a different vectorizer than the one it was trained with. Keep the vectorizer and the model in one pipeline, and this cannot happen.
   / Your word neighbours or the accuracies of Part~D differ slightly: The SVD starts from random numbers. With `random_state=42` it repeats on one machine, and another machine or library version can move a neighbour or the third decimal.
   / Question~13 or Question~18 seems to hang: Each fits a 77-class model several times. Allow up to half a minute for each on a laptop.
-]
-
-#labchecklists[
-  #checklist[
-    - The repeated messages were removed before the split, and you can say what the Try-it found when they were left in.
-    - You can explain what the default tokenizer deleted from the `WINNER!!` message, and why the test table has the same 7,680 columns as the training table.
-    - You computed the tf-idf row of a short message by hand and it matched `TfidfVectorizer`.
-    - Every vectorizer was fitted inside a pipeline, and the four filters were compared on the same five folds.
-    - You can say where `gt` and `lt` come from, and what Exercise~2 showed about them.
-    - The threshold was chosen on cross-validated probabilities, the test messages were opened once, and you report the 3 flagged real messages together with the 903 they were found among.
-    - For the intents you report the accuracy, the top-three accuracy, the weakest intent and the most confused pairs.
-    - You can explain why removing stop words cost almost five points on the bank questions.
-    - You can state when the averaged word vectors beat tf-idf and when they lost, with the numbers.
-    - `results/lab09/` holds the four figures and eight tables listed in Question~20, and `models/` holds `bank_intent_tfidf_logistic.joblib` with `bank_intent_card.json`.
-  ]
 ]

@@ -3,7 +3,7 @@
 
 = Files, Metadata, and Reliable Command-Line Utilities <ch:files-cli>
 
-#chapterguide[Chapter 1: processes, system calls, and the Linux command line.][separate file contents from metadata, interpret file descriptors and exit status, and explain the read/write pattern used by the utilities in Lab 2.]
+#chapterguide[Processes, system calls, and the Linux command line.][Separate file data from metadata and trace file descriptors, I/O, and exit status.]
 
 == Two views of a file
 

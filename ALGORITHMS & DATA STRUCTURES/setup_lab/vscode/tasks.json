@@ -26,6 +26,7 @@
         "cwd": "${fileDirname}"
       },
       "windows": {
+        "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
         "args": [
           "-std=c++17",
           "-Wall",

@@ -4,40 +4,47 @@
 #labsection(1, label: <sec:lab01-wireshark>)[Capture, filter, and read a live conversation]
 
 #labproject[Turn a packet capture into evidence][
-  #strong[Coverage.] Chapter~#ref(<ch:wireshark>). \
+  #strong[Read.] Chapter~#ref(<ch:wireshark>)
 
-  #strong[Goal.] Produce a capture that answers a specific question, rather than a screenshot that shows traffic existed.
+  Capture a local exchange and use specific packets to answer one question.
 
   #include "visuals/01-flow.typ"
 
-  #strong[Worked implementation: One host, two terminals, one capture.]
+  #labstep[Worked example · One host, two terminals, one capture]
 
-  #strong[HTTP server.] Start a capture on the loopback interface, then run this in terminal A. Leave it running during the request.
+  #warning[Capture only on an authorised interface. Use your own loopback, your lab segment, or the eNSP simulation.]
+
+  #labsetup[Run the Lab~1 smoke test in `setup_lab/README.md`. Open two terminals in this course folder and start a Wireshark capture on the loopback interface.]
+
+  #labstep[Start the HTTP server]
+
+  Start the server in terminal A and keep it running during the request.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab01-01.txt", lang: "terminal")
 
-  #strong[HTTP request.] In terminal B, request the page. On Windows use curl.exe; on Linux/macOS use curl.
+  On macOS or Linux, use `python3` in place of `python`. On Windows, use `py -3` if you installed the Python launcher instead of adding `python` to PATH.
+
+  #labstep[Request the page]
+
+  In terminal B, request the page. Use `curl.exe` on Windows and `curl` on macOS or Linux.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab01-02.txt", lang: "terminal")
 
-  #strong[Display filter.] Apply this in Wireshark after the request. Locate SYN, SYN/ACK, ACK, the GET request and the response. Stop the server with Ctrl+C.
+  #labstep[Filter the conversation]
+
+  Apply this in Wireshark after the request. Locate SYN, SYN/ACK, ACK, the GET request and the response. If the payload is shown as TCP, use #strong[Analyze $arrow.r$ Decode As] and select HTTP for the server port. Stop the server with Ctrl+C.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab01-03.txt", lang: "terminal")
 
-  #strong[Expected evidence.] The response should contain a directory listing and a successful HTTP status. Save a pcapng containing the exchange. Loopback traffic has no physical Ethernet hop; use the existing LAN exercise for ARP.
+  Save the raw capture as a `.pcapng`.
 
-  #warning[
-    Capture on a network you are authorised to observe --- your own machine, your own lab segment, or the eNSP simulation. Capturing on a shared campus or corporate network without permission is a disciplinary matter and in many jurisdictions an offence.
+  #labnext[you find `200 OK` and *Loopback request received* in the saved `.pcapng`.]
 
-    Everything below works on loopback or your own interface, so there is no reason to point Wireshark at anyone else’s traffic.
-  ]
+  Loopback has no physical Ethernet hop. Use the LAN exercise to see ARP.
 
-  #v(6pt)
-  #strong[Part A --- Ask the question first.]
+  #labstep[Part A · Ask the question first]
 
-  The single most common mistake is starting the capture before deciding what it is meant to prove. You then face 40,000 packets and no criterion for which matter.
-
-  Write the question down before you press start. Good questions look like:
+  Before recording, write the question the capture should answer. For example:
 
   - Did the DNS lookup for `example.com` succeed, and how long did it take?
   - Did the TCP handshake complete, or was it reset?
@@ -53,8 +60,7 @@
     Capture broadly and filter afterwards. A capture filter that was too narrow cannot be widened once the traffic has passed.
   ]
 
-  #v(6pt)
-  #strong[Part B --- A disciplined capture.]
+  #labstep[Part B · A disciplined capture]
 
   #utpsteps[
     + Choose the interface carrying the traffic. If unsure, watch the sparklines in the Wireshark start screen.
@@ -64,8 +70,9 @@
     + Save the raw `.pcapng` before filtering. That file is your evidence.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Filters that earn their keep.]
+  #labnext[the authorised capture is saved as a raw `.pcapng`.]
+
+  #labstep[Part C · Filters that earn their keep]
 
   #utptable[
     #tabularx(
@@ -88,16 +95,15 @@
     Write `!(ip.addr == 192.168.1.10)` instead. The same trap applies to every address and port field.
   ]
 
-  #v(6pt)
-  #strong[Part D --- Read one TCP handshake end to end.]
+  Record the exact display filters you used.
+
+  #labstep[Part D · Read one TCP handshake end to end]
 
   Filter to a single conversation (right-click a packet, then #emph[Follow $arrow.r$ TCP Stream]) and identify the three-way handshake:
 
   #include "visuals/01-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:wireshark>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Use the lab’s generated traffic so the expected exchange is under your control. The HTTP display filter hides unrelated traffic but does not create a capture. If no packets appear, check the interface and capture timing before changing the server.
+  Use the lab’s generated traffic so the expected exchange is under your control. The HTTP display filter hides unrelated traffic but does not create a capture. If no packets appear, check the interface and capture timing before changing the server.
 
   #include "visuals/01-worked-case.typ"
 
@@ -123,16 +129,9 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:wireshark>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/01-wireshark-capture-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Match one client request to its response using endpoints and stream identity. Record the status and explain where the request path and response body appear.
+#labstep[Explain and extend]
 
-  - The raw `.pcapng` is saved and submitted, not only screenshots.
-  - The question the capture answers is stated before the evidence.
-  - Display filters are quoted exactly as used.
-  - Packet numbers are cited when referring to specific packets.
-  - The capture was taken on a network you are authorised to observe.
-]
+Match one client request to its response using endpoints and stream identity. Record the status and explain where the request path and response body appear.
+Save the raw `.pcapng` from the authorised capture with your question, exact display filters and cited packet numbers.

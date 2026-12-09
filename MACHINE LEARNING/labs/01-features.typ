@@ -7,15 +7,14 @@
 #labproject[Check the tools, understand the data, build features, and choose among them][
   #strong[Read first.] Chapters~#ref(<ch:data>) and~#ref(<ch:feature-engineering>). Chapter~@ch:toolkit sets up your tools. The lab fits logistic regression, with and without an L1 penalty, before its chapter: treat it as a black box for now, since the point here is what goes into it. \
 
-  #strong[Goal.] Check the environment, read a data card, engineer features, see scaling change who counts as a neighbor, and select features without leakage. \
+  #strong[Goal.] Check the environment and data card, engineer features, observe how scaling changes neighbors, and select features without leakage. \
 
-  #strong[Scenario.] You inherit three real tables and three questions: which hotel bookings will be cancelled, which phone customers resemble each other, and which bank customers are worth a call. Before any model matters, you have to get the columns right, including when each one was written down. \
+  #strong[Scenario.] Use booking, telecom, and bank data to predict cancellations, compare similar customers, and select customers to call. Check when each field was recorded. \
 
   #strong[Data.] In `all_datasets/supervised/`: `hotel_bookings/hotel_bookings.zip`, the bookings of two Portuguese hotels for arrivals from 2015 to 2017 (Antonio, de Almeida and Nunes, 2019); `telco_customer_churn/telco_customer_churn.csv`, IBM’s sample of a telecom company’s customers; and `bank_marketing/bank_marketing.csv`, a Portuguese bank’s marketing calls from the UCI repository (Moro, Cortez and Rita, 2014). The `README.md` in each folder is its data card, and Chapter~@ch:toolkit links each source. \
 
-  #strong[Notebook.] `all_experiments/lab01_features/lab01_features_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab01_features/lab01_features_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, the `results/lab01/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -34,8 +33,8 @@
   [Finish],
   [Save the evidence; then add the arrival weekday yourself],
   [13--15],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -191,13 +190,7 @@
   #strong[What it means.] `company` is empty for 94.3% of bookings and `agent` for 13.7%, but the data’s authors call these “not applicable”: no company or travel agent was involved, so here a blank is information, not a gap. `country` lacks 0.4% and `children` only 4 values. `reservation_status` is the answer in disguise: every `Canceled` and `No-Show` booking was cancelled, and every `Check-Out` was kept. Its date gives it away too: every kept booking had its status written on or after arrival, and 42,137 of the 44,224 cancelled ones before it. The column comes from the future, so it stays in the table as a record and never enters a model; Exercise~1 looks for subtler cases. Regenerate the plot rather than copying it; this saved figure is a reference, not evidence of your own run.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Your package versions print, and you know which ones differ from the sheet’s.
-    - 119,390 bookings, 37.0% of them cancelled, so always guessing “not cancelled” is already 63.0% accurate.
-    - You can say why `reservation_status` must never be a feature.
-  ]
-]
+#labnext[package versions print, you have a majority baseline, and `reservation_status` has been identified as unavailable at booking time.]
 
 #labpartopen([Part B], [Feature engineering], [Questions 5--7 • Data: hotel bookings], [Turn nights, guests, lead time and booking history into five new columns, and measure whether they help a model.])
 
@@ -301,12 +294,7 @@
 
 #include "visuals/01-features-chapter.typ"
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Validation ROC AUC rises from 0.846 with the raw columns to 0.855 with the engineered ones.
-    - You can explain why `log_lead_time` suits a linear model better than the raw lead time.
-  ]
-]
+#labnext[the engineered values for booking 14876 match your hand calculation and the raw and engineered models share the validation split.]
 
 #labpartopen([Part C], [Scaling changes the geometry], [Questions 8--9 • Data: Telco customer churn], [Repair a number column stored as text, then see how scaling changes which customers count as neighbors.])
 
@@ -368,12 +356,7 @@
   #strong[What it means.] In raw units the ten neighbors have paid almost exactly the customer’s \$1,841, but they range from 29 to 49 months and from \$39.20 to \$60.20 a month: several are newer customers on dearer plans. After scaling they range from 43 to 47 months and \$38.25 to \$45.55 a month, customers who really do look alike, even though their totals spread wider. Only one customer is in both lists. Nothing about the customers changed, only the measuring stick, so any distance-based model answers differently on the two versions. That is why the scaler sits inside the pipeline; Exercise~3 measures the effect on a model.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - `TotalCharges` had 11 blank cells, all from first-month customers, so zero is the right repair.
-    - The ten nearest neighbors in raw units and after scaling share only one customer.
-  ]
-]
+#labnext[you can trace the repair for the 11 new customers and explain why the nearest neighbors change after scaling.]
 
 #labpartopen([Part D], [Feature selection without leakage], [Questions 10--12 • Data: bank marketing calls], [Choose features for a bank’s call list using only what is known before the call.])
 
@@ -459,17 +442,12 @@
   #strong[What it means.] A third of the encoded columns survive. The strongest are the calendar and the economy. Calls in May did worse and calls in March better, and calls to a landline (`contact_telephone`) did worse than calls to a mobile. A higher employment-variation rate and more people employed (`nr.employed`) went with fewer sign-ups, and customers whose last campaign failed (`poutcome_failure`) said no more often. A manager would believe most of these, but they are associations in this bank’s calls of 2008 to 2010, not causes. The economic columns also stand in for the date, which Exercise~4 tests.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - All 19 features score ROC AUC 0.802; adding `duration` jumps to 0.939, and that jump is leakage.
-    - The L1 penalty keeps 21 of the 62 encoded columns.
-  ]
-]
+#labnext[feature selection is inside the pipeline and you can explain why adding `duration` leaks the outcome.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 13--15], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 13--15], [Save the results and try the extension before reading its solution.])
 
 #labquestion(13)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -523,7 +501,7 @@
   #strong[What it means.] Arrivals on Thursday and Friday were cancelled most often (41.2% and 40.6%) and arrivals on Sunday least (32.3%), so the weekday carries real signal, yet the validation ROC AUC only moves from 0.855 to 0.856. Much of what the weekday says is probably already in the columns the model has, such as the weekend and week nights. A feature can be informative and still add nothing, which is why the test is the model’s validation score, not the group table. Five, ten and twenty selected columns score 0.775, 0.791 and 0.799, against 0.802 for all of them: the score climbs slowly with `k`, and the exact number matters far less than keeping the selector inside the pipeline.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -552,16 +530,4 @@
   / The bank table has one column: A first column named `age;"job";"marital";...` means the file was read with commas. Pass `sep=";"`, as Question~10 does.
   / Question~8 prints `str` instead of `object`: That is pandas 3 against pandas 2. The blanks are still blanks, and no number changes.
   / The L1 coefficients differ in the third decimal: The `liblinear` solver shuffles the rows; keep `random_state=42` in Question~11 to reproduce the sheet.
-]
-
-#labchecklists[
-  #checklist[
-    - Package versions are printed, so the run can be reproduced.
-    - You read the data card, and you can name the column written after the outcome and say why it never enters a model.
-    - Every engineered feature (total nights, total guests, with children, log lead time, cancelled before) exists when the booking is made, and your hand calculation for booking 14876 matches.
-    - Imputation, scaling and encoding are fitted inside the training pipeline, and both hotel feature sets use the same split: 0.846 and 0.855.
-    - `TotalCharges` is repaired with 0 for the 11 new customers, and you can say why the neighbors of customer 7795-CFOCW change after scaling.
-    - Feature selection stays inside the pipeline, and the `duration` run is identified as leakage rather than a better model.
-    - `results/lab01/` holds the six tables and four figures listed in Question~13.
-  ]
 ]

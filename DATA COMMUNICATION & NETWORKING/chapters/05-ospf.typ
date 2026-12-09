@@ -3,7 +3,7 @@
 
 = Dynamic Routing with OSPF <ch:ospf>
 
-#chapterguide[Static routing, interface addressing, routing-table interpretation, and ping verification.][Configure router IDs, advertise networks into OSPF area 0, inspect OSPF-learned routes and neighbors, and explain why dynamic routing reduces manual route maintenance.]
+#chapterguide[Review static routes, interface addressing, and ping.][Configure area~0 and verify router IDs, OSPF neighbors, and learned routes.]
 
 == Where OSPF fits among routing approaches
 
@@ -19,42 +19,65 @@ Dynamic routing reduces manual maintenance and adapts to topology changes. OSPF 
 
 === What changes compared with Chapter~@ch:static-routing
 
-In the static lab you wrote a route on R1 and a mirror route on R3, then a backup pair on top, and a ping only worked once every one of them was present. Here you tell each router which of #emph[its own] interfaces take part, and reachability follows.
-
-#utpfig([Every router holds the same map, then computes its own routes. OSPF floods link-state information until each router’s database is identical; each router then runs Dijkstra from itself.], label: <fig:ospf-lsdb>)[
+#conceptfig([One topology map. A route from each router.], [All three routers learn the same links. The route to R3's loopback depends on where the calculation starts.], label: <fig:ospf-lsdb>)[
   #canvas({
-    let db = (shape: "rectangle", rounded: 1mm, draw: teal, fill: pale-teal, min-width: 2.5, min-height: 0.95, align: center, font: font("script", fill: navy))
-    let ml = (font: font("script", fill: muted), align: center)
-    node((0, 0), [R1], name: "r1", ..router)
-    node(right-of("r1", 2.2), [R2], name: "r2", ..router)
-    node(right-of("r2", 2.2), [R3], name: "r3", ..router)
-    connect("r1", "r2", ..netlink)
-    connect("r2", "r3", ..netlink)
-    connect("r1", "r3", bend: -32deg, ..netlink, name: "curve-1")
-    node(below-of("r1", 1.15), [identical \
-   link-state DB], name: "d1", ..db)
-    node(below-of("r2", 1.15), [identical \
-   link-state DB], name: "d2", ..db)
-    node(below-of("r3", 1.15), [identical \
-   link-state DB], name: "d3", ..db)
-    connect("d1", "d2", line-width: widths.thick, draw: teal, start: arrow-tip("to", line: widths.thick), end: arrow-tip("to", line: widths.thick))
-    node(along("d1", "d2", t: 50%), [flood], ..ml, anchor: "south")
-    connect("d2", "d3", line-width: widths.thick, draw: teal, start: arrow-tip("to", line: widths.thick), end: arrow-tip("to", line: widths.thick))
-    node(along("d2", "d3", t: 50%), [flood], ..ml, anchor: "south")
-    node(below-of("d2", 0.45), [Same database everywhere. Each router then runs Dijkstra #strong[from itself], so the routing tables all differ --- and all agree.], ..ml, text-width: 9.5)
+    let panel = (..utpbox, min-width: 3.72, min-height: 1.15, font: font("small", fill: navy))
+    let flood = (draw: teal, line-width: widths.thick, start: arrow-tip("to", line: widths.thick), end: arrow-tip("to", line: widths.thick))
+    for (i, (label, path)) in (([R2], [via R1]), ([R1], [via R3]), ([R3], [directly connected])).enumerate() {
+      let id = str(i)
+      let r = "router-" + id
+      let map = "map-" + id
+      let route = "route-" + id
+      let x = i * 4.75
+      node((x, 0), label, name: r, ..router)
+      node((x, -1.62), [#strong[Area map] \ R2 — R1 — R3], name: map, ..panel)
+      node((x, -3.37), [#strong[R3 loopback route] \ #path], name: route, ..panel, draw: teal, fill: pale-teal)
+      connect(r, map, ..utparrow)
+      connect(map, route, ..utparrow)
+      if i > 0 {
+        let previous = "router-" + str(i - 1)
+        connect(previous, r, ..flood)
+        node(along(previous, r, t: 50%), [share link updates], ..netlabel, anchor: "south")
+      }
+    }
   })
 ]
 
+In the static lab you entered both a forward route and a return route, followed
+by backup paths. With OSPF you configure which local interfaces participate.
+Routers flood link-state advertisements within the area until their topology
+maps agree. Each router then runs Dijkstra's shortest-path algorithm with
+itself as the starting point and installs its own next hops. #link("https://www.rfc-editor.org/rfc/rfc2328")[OSPFv2 specification]
+
 #note[
-  A static route states a #emph[conclusion] (“send this network that way”). OSPF distributes the #emph[evidence] --- which links exist and what they cost --- and lets each router reach its own conclusion. That is why a failed link needs no new configuration: the evidence changes, and every router recomputes.
+  A static route names a destination and next hop. OSPF shares the links and
+  their costs. After a link fails, participating routers learn the updated map
+  and recompute their paths.
 ]
 
 == Single-area OSPF topology
 
-R1 connects to R2 over `10.0.12.0/24` and R3 over `10.0.13.0/24`. Loopbacks provide stable networks at `10.0.1.1/24`, `10.0.2.2/24`, and `10.0.3.3/24`; the source also shows `172.16.0.1/24` on R3’s Loopback2.
-
-#utpfig([The single-area OSPF topology from the supplied Lab~4 slide. Every participating interface is in area~0.], label: <fig:ospf-topology>)[
-  #fitted-image("/DATA COMMUNICATION & NETWORKING/figures/ospf-topology.png", width: 79%, height: 404.7848pt)
+#conceptfig([R1 connects both neighbours in area 0.], [Each physical link has its own subnet. Loopbacks give the routers stable addresses to advertise.], label: <fig:ospf-topology>)[
+  #canvas({
+    node((0, 0), [R2], name: "r2", ..router)
+    node((6, 0), [R1], name: "r1", ..router)
+    node((12, 0), [R3], name: "r3", ..router)
+    connect("r2", "r1", draw: blue, line-width: widths.thick)
+    connect("r1", "r3", draw: blue, line-width: widths.thick)
+    node((3, 0.18), [`10.0.12.0/24`], ..netlabel, anchor: "south")
+    node((9, 0.18), [`10.0.13.0/24`], ..netlabel, anchor: "south")
+    node((1.40, -0.17), [`G0/0/1 .2`], ..netlabel, anchor: "north")
+    node((4.60, -0.17), [`G0/0/1 .1`], ..netlabel, anchor: "north")
+    node((7.40, -0.17), [`G0/0/0 .1`], ..netlabel, anchor: "north")
+    node((10.60, -0.17), [`G0/0/0 .3`], ..netlabel, anchor: "north")
+    let lo = (..utpbox, font: font("script", fill: navy), min-width: 2.8, min-height: 1.0)
+    node((0, -1.7), [`Lo0` `10.0.2.2/24`], name: "lo2", ..lo)
+    node((6, -1.7), [`Lo0` `10.0.1.1/24`], name: "lo1", ..lo)
+    node((12, -1.7), [`Lo0` `10.0.3.3/24` \ `Lo2` `172.16.0.1/24`], name: "lo3", ..lo)
+    for (a, b) in (("r2", "lo2"), ("r1", "lo1"), ("r3", "lo3")) {
+      connect(a, b, draw: muted, dash: "dashed")
+    }
+  })
 ]
 
 == Router IDs and OSPF process 1
@@ -80,9 +103,32 @@ R3 follows the same pattern for the networks connected to it.
   The `network` statements select local interfaces for OSPF. An unmatched interface does not participate or advertise its connected network through that process.
 ]
 
-== Understand the wildcard mask used in the slides
+== How a wildcard mask selects interfaces
 
-The wildcard `0.0.0.255` matches addresses in the corresponding `x.x.x.0/24` network.
+#conceptfig([Match the first three octets.], [With wildcard `0.0.0.255`, `10.0.12.2` matches `10.0.12.0` because the last octet is ignored.], label: <fig:ospf-wildcard>)[
+  #canvas({
+    let cell = (min-width: 1.65, min-height: 0.52, font: font("script", family: "mono", fill: navy))
+    let label = (font: font("small", weight: "bold", fill: navy), anchor: "east")
+    node((-1.25, 1.5), [Base address], ..label)
+    node((-1.25, 0.75), [Wildcard], ..label)
+    node((-1.25, 0), [Local interface], ..label)
+    for (index, (address, mask, octet)) in (([10], [0], [10]), ([0], [0], [0]), ([12], [0], [12]), ([0], [255], [2])).enumerate() {
+      let x = index * 2.0
+      let last = index == 3
+      let style = if last { hdro } else { hdrg }
+      node((x, 1.5), address, ..style, ..cell)
+      node((x, 0.75), mask, ..style, ..cell)
+      node((x, 0), octet, ..style, ..cell)
+      node((x, -0.55), if last { [Ignore] } else { [Match] }, ..netlabel)
+    }
+  })
+]
+
+Each zero bit in the wildcard mask requires the matching address bit to agree.
+Each one bit ignores that address bit. Decimal `0` has eight zero bits, while
+`255` has eight one bits. The wildcard `0.0.0.255` therefore selects the local
+interface addresses in the corresponding `x.x.x.0/24` network. For the example,
+an interface at `10.0.13.2` would fail because the third octet differs.
 
 == Verify convergence
 
@@ -128,15 +174,17 @@ separately from the connected ones.
   )
 ]
 
-#vrpread[`Pre 10` against static routing’s 60, so OSPF wins wherever both exist. `Cost` is derived from interface bandwidth rather than hop count, which is the subject of #figref(<fig:ospf-cost>).]
+#vrpread[For the same prefix, `Pre 10` wins over a default static preference of 60. `Cost` is derived from interface bandwidth rather than hop count, as shown in #figref(<fig:ospf-cost>).]
 
 === Reading the neighbour state as a diagnosis
 
-`Full` is the only state that means success. Every other state names
-the step that failed, which makes `display ospf peer brief` the most
-useful single command in this chapter.
+`Full` means the expected adjacency has synchronized. A neighbour can pass
+through the earlier states normally. A state that persists tells you which
+step to check with `display ospf peer brief`. On a broadcast segment, two
+routers that are neither the designated router nor its backup can remain
+at `2-Way`.
 
-#utpfig([The adjacency state machine, annotated with what a stall at each point actually means. A neighbour parked in one of these states is a specific fault, not a slow start.], label: <fig:ospf-states>)[
+#utpfig([The common adjacency states and the evidence to check when progress stalls.], label: <fig:ospf-states>)[
   #canvas({
     node((0, 0), [Down], name: "d", ..statebad, min-width: 2.2)
     node((0, -1.15), [Init], name: "i", ..statewait, min-width: 2.2)
@@ -145,17 +193,17 @@ useful single command in this chapter.
     node((0, -4.6), [Exchange], name: "x", ..statewait, min-width: 2.2)
     node((0, -5.75), [Loading], name: "l", ..statewait, min-width: 2.2)
     node((0, -6.9), [Full], name: "f", ..stategood, min-width: 2.2)
-    for (a, b, lab-v) in (("d", "i", "hello received"), ("i", "t", "seen in peer's hello"), ("t", "e", "DR elected"), ("e", "x", "DBD exchange"), ("x", "l", "request missing LSAs"), ("l", "f", "LSAs installed")) {
+    for (a, b, lab-v) in (("d", "i", "hello received"), ("i", "t", "seen in peer's hello"), ("t", "e", "adjacency needed"), ("e", "x", "DBD exchange"), ("x", "l", "request missing LSAs"), ("l", "f", "LSAs installed")) {
       connect(a, b, ..stedge)
       node(along(a, b, t: 50%), [#lab-v], ..stlabel, xshift: 0.5mm, anchor: "west")
     }
     node((3.9, 0), [No hello has arrived. Check cabling, interface state, and whether OSPF is enabled on the interface at all.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: red)
-    node((3.9, -1.15), [#strong[Stuck here: one-way traffic.] Your hellos arrive but yours are not being acknowledged. Compare subnet masks on both ends.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: red)
+    node((3.9, -1.15), [#strong[One-way communication.] You receive the peer's Hello, but it does not list your router ID. Compare subnet masks on both ends.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: red)
     node((3.9, -2.3), [#strong[Not necessarily a fault.] On a broadcast segment, routers that are neither DR nor BDR stay here on purpose.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: ink)
     node((3.9, -3.45), [Master and slave are being decided.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: muted)
-    node((3.9, -4.6), [#strong[Stuck at ExStart or Exchange: MTU mismatch.] Compare `display interface` on both sides.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: red)
+    node((3.9, -4.6), [#strong[Check for an MTU mismatch.] Compare `display interface` on both sides.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: red)
     node((3.9, -5.75), [Databases are being brought into line.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: muted)
-    node((3.9, -6.9), [#strong[The only state that means success.] Databases synchronised and routes exchanged.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: green)
+    node((3.9, -6.9), [#strong[Adjacency complete.] The routers have synchronized their link-state databases.], anchor: "west", font: font("script"), align: left, text-width: 7.4, text: green)
   })
 ]
 
@@ -168,11 +216,7 @@ useful single command in this chapter.
 
 === Why the cost column changes the answer
 
-Huawei derives OSPF cost from interface bandwidth, using a reference of
-100 Mbit/s. A gigabit link therefore costs 1 and a 64 kbit/s serial
-link costs 1562, so OSPF prefers the fast path without being told to.
-
-#utpfig([Two paths from R1 to R3. The direct serial link is one hop; the route through R2 is two. OSPF picks the two-hop path because it adds costs rather than counting hops.], label: <fig:ospf-cost>)[
+#conceptfig([Add the link costs. Pick the lowest total.], [R1 uses R2 to reach R3. Two links costing 1 each beat the direct link costing 1562.], label: <fig:ospf-cost>)[
   #canvas({
     node((0, 0), [R1], name: "r1", ..router)
     node((3.2, 1.2), [R2], name: "r2", ..router)
@@ -181,15 +225,20 @@ link costs 1562, so OSPF prefers the fast path without being told to.
     node(along("r1", "r2", t: 50%), [cost 1], ..costlabel, anchor: "south")
     connect("r2", "r3", ..activepath)
     node(along("r2", "r3", t: 50%), [cost 1], ..costlabel, anchor: "south")
-    connect("r1", "r3", ..deadpath)
+    connect("r1", "r3", ..netlink)
     node(along("r1", "r3", t: 50%), [cost 1562], ..costlabel, anchor: "north")
     node(above-of("r2", 0.1), [GE, 1000 Mbit/s], ..netlabel)
     node(below-of(("r1", 50%, "r3"), 0.5), [Serial, 64 kbit/s], ..netlabel)
-    node((7.3, 0.35), [#text(fill: green)[#strong[via R2: 1 + 1 = 2]]  (chosen) \ #v(1.9925pt)
-   #text(fill: red)[#strong[direct: 1562]]  (ignored)], anchor: "west", font: font("script"), align: left)
-    node((7.3, -0.8), [Hop count would have picked the serial link, which is why RIP is a poor fit for a mixed-speed network.], anchor: "west", font: font("tiny", fill: muted), text-width: 4.6)
+    node((7.3, 0.35), [#text(fill: green)[#strong[Via R2: 1 + 1 = 2]]  (chosen) \ #v(1.9925pt)
+   #text(fill: muted)[#strong[Direct: 1562]]  (higher cost)], anchor: "west", font: font("small"), align: left)
   })
 ]
+
+In the lab's Huawei example, the reference bandwidth is 100 Mbit/s. The
+gigabit interfaces cost 1 each and the 64 kbit/s serial interface costs 1562.
+OSPF compares the sum of the outgoing interface costs along each path. A
+hop-count protocol such as RIP would prefer the single serial hop in this
+example, regardless of its lower bandwidth.
 
 #checklist[
   Require three checks: the expected neighbor is #strong[Full], remote networks appear as OSPF routes, and ping succeeds.
@@ -211,11 +260,4 @@ The lab pings from R2 to R1 and R3’s loopback `10.0.3.3`, confirming that OSPF
 
 #warning[
   A missing route may reflect a failed adjacency. Do not mask the fault with a static route; inspect the interface and OSPF configuration.
-]
-
-#questions[
-  + Why does the lab explicitly configure a router ID?
-  + What is the role of area 0 in the source material?
-  + Which command gives the compact neighbor summary?
-  + What two pieces of evidence should be present before you trust a successful OSPF configuration?
 ]

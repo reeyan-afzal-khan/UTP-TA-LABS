@@ -4,7 +4,7 @@
 
 = Where to Begin <ch:orientation>
 
-#chapterguide[No previous machine-learning knowledge is required. High-school algebra is enough for this chapter.][name the observation, features, target, model and metric of a problem; describe any method as a model, a loss and an optimizer; place a problem on the map of learning settings; follow the project workflow; and explain why good training performance proves little.]
+#chapterguide[High-school algebra.][Identify the features, target, model, and metric, then trace an ML project.]
 
 Linear regression, gradient descent, logistic regression, $K$-means, PCA. Taught one chapter at a time, these names feel like a pile of unrelated tricks, and a chart of them looks like a maze. They are less separate than they look. Almost every method in this book repeats the same three moves: make a guess, score how wrong it is, improve the guess. This chapter sets up that idea on one small notebook that we will keep returning to, small enough to check everything with a pen.
 
@@ -247,12 +247,4 @@ Follow the course map: tools and foundations first, each workflow before its mod
   - One question splits the map: does your log hold the answers? With answers you predict a number or a category; without them you look for groups or for fewer columns.
   - Parameters are learned; hyperparameters are chosen; the loss guides fitting; the metric reports usefulness.
   - The goal is generalization. A low score on the rows a model has seen can be memorization.
-]
-
-#questions[
-  + What are the observation, features, target, model and metric in a problem that predicts whether a loan payment will be late?
-  + Name which step of the recipe each phrase belongs to: “squared error”, “a straight line with two numbers”, “solve the formula for the best two numbers”.
-  + Why is a learned model parameter different from a hyperparameter chosen during model selection?
-  + A shop has years of sales records and wants to know which customers tend to buy together. It has no column saying which group anyone is in. Which corner of the map is this?
-  + In the worked example above, why can excellent training performance still be evidence of a poor model?
 ]

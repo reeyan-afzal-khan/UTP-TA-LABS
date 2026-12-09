@@ -7,7 +7,7 @@
 
 = Convolutional Networks <ch:cnn>
 
-#chapterguide[The dense networks of #chapref(<ch:deep>), trained the way #chapref(<ch:deep-training>) describes\; images as rows of pixel values from #chapref(<ch:dimred>).][explain why a dense layer is a poor fit for images; slide a filter over an image by hand; work out the size of a layer's output from its padding and stride; count a convolutional layer's weights; say what pooling does and how far one unit can see; tell which part of a network makes it indifferent to where a pattern is; augment training photos without changing their labels; and read a difference between two networks against the spread from one random start to another.]
+#chapterguide[Chapters~#ref(<ch:dimred>), #ref(<ch:deep>)–#ref(<ch:deep-training>)][Slide a filter, calculate its output, and evaluate an image model.]
 
 Lab~4 turned each photo of a wood defect into a row of 3,072 numbers and compressed the row. That works, but it throws away the most important fact about a photo: which pixels are next to which. A knot is a knot because of how neighbouring pixels change, and it is the same knot whether it sits in the middle of the photo or near its edge. A #term[convolutional neural network], or CNN, is built around those two facts.
 
@@ -263,14 +263,4 @@ A CNN can be inspected more directly than most models. Lab~7 draws the 16 filter
 
 #exercises[
   In `demo_cnn.py`, set `CHECK_BOOK_NUMBERS = False`. In `nudges`, change `most=4` to `most=8` and run the script. Does the CNN trained on moved photos now keep its accuracy at an eight-pixel move? What does it cost on photos that have not moved? Compare the change with the spread between random starts before you draw a conclusion.
-]
-
-#questions[
-  + Why does a dense layer need so many weights for a photo, and what does it fail to learn that a convolutional layer learns for free?
-  + Slide the vertical-edge filter of this chapter over a $5 times 5$ image whose left three columns are 9 and right two are 0. What is the top row of the feature map?
-  + A layer applies 32 filters of $3 times 3$ to an input with 16 channels. How many weights does it have?
-  + What is the output width of a $28$-pixel input after a $5 times 5$ filter with no padding and a stride of 1? After a $2 times 2$ max pool?
-  + Lab~7’s CNN uses convolutions, yet moving the photos eight pixels cost it as much as the dense network. Why, and what change fixed it?
-  + Name an augmentation that is safe for photos of wood and unsafe for photos of handwritten digits.
-  + Two CNNs score 0.715 and 0.702 on the same validation photos. Can you say that one is better? What would you need to know?
 ]

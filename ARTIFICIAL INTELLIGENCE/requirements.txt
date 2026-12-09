@@ -1,9 +1,2 @@
-numpy
-pandas
-matplotlib
-scipy
-scikit-learn
-pillow
-pytesseract
-pytest
-jupyter
+# Retained for the commands in published lab sheets.
+-r setup_lab/requirements.txt

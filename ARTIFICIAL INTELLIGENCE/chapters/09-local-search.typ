@@ -3,7 +3,7 @@
 
 = Local Search: When Only the Answer Counts <ch:localsearch>
 
-#chapterguide[Know the search loop of #chapref(<ch:uninformed>) and the heuristic idea of #chapref(<ch:informed>), and be comfortable with random numbers in Python.][explain when a problem needs a final answer rather than a route; run hill climbing by hand; say what a local maximum is and why random restarts and simulated annealing escape it; compute an annealing acceptance probability; and use beam search to keep several options alive.]
+#chapterguide[#chapsref(<ch:uninformed>, <ch:informed>) and Python randomness.][Trace hill climbing, annealing, and beam search across a score landscape.]
 
 Until now the route was the answer. The robot needed the whole path to the charger, and we judged a search by what that path cost. Many problems are not like that. When you hand in a solved Sudoku, nobody asks what order you filled it in. A school timetable, a chip layout and the coefficients of a model are all judged only as finished products.
 
@@ -202,12 +202,4 @@ Read the third column with care. It divides all the work done by the boards actu
   Run `python all_experiments/demo_local_search.py` from the course folder; it takes about a minute. Then, in a copy of the file, change `cooling=0.999` to `0.99`. The search now cools about ten times faster. Predict what happens to the number of boards solved and to the work per solve before you run it, and explain the result using #figref(<fig:annealing>).
 
   #emph[What to expect.] Boards solved falls from about 990 to about 490, because the search freezes before it has wandered enough. Work per solved board also falls, from about 1,100 to about 720, because a fast-cooling run gives up early. Speed has been bought with reliability.
-]
-
-#questions[
-  + Why does a Sudoku not need the path-cost piece of a search problem?
-  + How many neighbours does an eight-queens board have, and how does hill climbing use them?
-  + What is a local maximum on the eight-queens puzzle, in terms of attacking pairs?
-  + At temperature $T=0.5$, what is the chance of accepting a move that adds one attack?
-  + Explain why beam search with $k=1$ cannot find “the flight was cancelled”.
 ]

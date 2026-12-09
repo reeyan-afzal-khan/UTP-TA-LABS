@@ -7,15 +7,14 @@
 #labproject[Learn a policy by interacting, then save it][
   #strong[Read first.] Chapter~#ref(<ch:rl>). \
 
-  #strong[Goal.] Train a tabular Q-learning agent on a small grid, evaluate its greedy policy separately from the exploratory training, draw the policy and the values it learned, and save the Q-table as the model. \
+  #strong[Goal.] Train tabular Q-learning, evaluate the greedy policy separately, plot its actions and values, and save the Q-table. \
 
-  #strong[Scenario.] A small robot must cross a grid to a goal without falling into a trap. Nobody can show it the correct move in each cell. It can only act, and notice what happens. \
+  #strong[Scenario.] Guide a robot across a grid to a goal while avoiding a trap. Let it learn from the consequences of its actions. \
 
   #strong[Data.] None: the $4 times 4$ GridWorld is defined in the notebook, and the agent creates its own experience. \
 
-  #strong[Notebook.] `all_experiments/lab06_reinforcement/lab06_reinforcement_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab06_reinforcement/lab06_reinforcement_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, `results/lab06/`, the saved Q-table and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -28,8 +27,8 @@
   [Finish],
   [Save the evidence; then move the trap],
   [8--10],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -166,12 +165,7 @@
 
 #include "visuals/06-reinforcement-chapter.typ"
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The first 100 episodes average a return of $-0.914$, and the last 100 average 0.788.
-    - The greedy policy reaches the goal 200 times out of 200, with a return of 0.8.
-  ]
-]
+#labnext[you can evaluate the greedy policy with exploration off and explain the difference between training returns and evaluation returns.]
 
 #labpartopen([Part B], [The Q-table is the model: save it and read the policy], [Questions 6--7 • Data: the learned Q-table], [Save the learned table, read the policy from it, and compare its values with the exact ones.])
 
@@ -228,17 +222,12 @@
   #strong[What it means.] These equal the exact values in #figref(<fig:grid-values>), computed there without any trial and error. The agent learned them from rewards alone. The cell above the trap is worth 0.666, less than its left neighbor’s 0.743, because the way out from there starts by stepping back left. The goal and trap cells are zero because no action is ever taken from them.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The route from the start takes six moves.
-    - The first row of values reads 0.593, 0.666, 0.743, 0.666, the exact values of the chapter.
-  ]
-]
+#labnext[the policy is read from the reloaded Q-table, and you can trace a six-move route and explain the first row of values.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 8--10], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 8--10], [Save the results and try the extension before reading its solution.])
 
 #labquestion(8)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -289,7 +278,7 @@
   #strong[What it means.] The route is now down, right, down, right, right, down: still six moves, so the return is still 0.8. The cell beside the new trap, (3, 0), points up and away from it. The right-hand column, which the original policy avoided, is now safe, and its arrows point down. The agent was never told the trap had moved; it relearned from the rewards alone.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, using `train_q` as a starting point. Write your prediction first, then run it.
@@ -312,13 +301,4 @@
   / Return far below 0.8 in evaluation: Check that evaluation passes `explore=False`, and that you are not evaluating a half-trained table.
   / Arrows look upside down: `plt.imshow` puts row 0 at the top, so $y$ grows downward on this plot, which is why the code draws $-0.3 thin d y$. Keep that sign.
   / The trap label is in the wrong place after the Try-it: The solution restores `TRAP` at the end of its cell. If you stopped midway, reset it to `(1, 3)`.
-]
-
-#labchecklists[
-  #checklist[
-    - The greedy policy reaches the goal in six moves, for a return of $0.80$, and you can read that route from the printed policy.
-    - The success rate is reported over episodes run without exploration.
-    - `models/gridworld_q_table.npy` is saved, and the policy is read from the reloaded table.
-    - The first row of values matches 0.593, 0.666, 0.743, 0.666, and you can explain why the last is lower than the one before it.
-  ]
 ]

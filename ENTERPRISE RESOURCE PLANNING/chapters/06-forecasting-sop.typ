@@ -3,7 +3,7 @@
 
 = Sales Forecasting and Sales & Operations Planning <ch:forecasting-sop>
 
-#chapterguide[You should understand the production-planning hierarchy and the difference between forecast, production plan, inventory, and capacity.][calculate a simple promotion-adjusted forecast, construct an S&OP table, interpret capacity utilisation and safety stock, and identify unit or data inconsistencies before using a planning model.]
+#chapterguide[Review forecasts, production plans, inventory, and capacity.][Adjust a promotion forecast, balance an S&OP plan, and check its units.]
 
 #note[
   This chapter follows Tutorial 6, the supplied Sales Forecast and S&OP
@@ -228,10 +228,4 @@ operational history that planning depends on.
   40 #emph[shoes]/hour. Compare capacity and utilisation against
   #figref(<fig:unit-ambiguity>). This is why unit discipline comes before any
   planning discussion.
-]
-
-#questions[
-  + Why should last year’s promotion be removed before applying the 3% growth factor?
-  + What does a positive ending inventory mean in the S&OP balance equation?
-  + Why might production be deliberately higher than forecast in March if December demand is expected to peak?
 ]

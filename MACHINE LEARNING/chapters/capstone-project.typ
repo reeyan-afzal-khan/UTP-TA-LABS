@@ -3,7 +3,7 @@
 
 #chapter-star[Capstone Project: From Raw Data to Defensible Evidence]
 
-Build one reproducible project from raw data to validated conclusions and a reusable model. The labs handed you the question, the data and the code. Here you choose all three, and you defend every decision with evidence.
+Build one reproducible project from raw data to validated conclusions and a reusable model. The labs handed you the question, the data and the code. Here you choose all three, and you defend every decision with evidence. <ch:capstone>
 
 #note[
   Use a public dataset that no lab uses, with a licence that allows it; the Hugging Face dataset hub, the UCI Machine Learning Repository and OpenML are good places to look. Keep raw files in `all_datasets/`, and your notebook in its own folder, `all_experiments/capstone/`, with a README like the labs’ that names the data’s source and licence.

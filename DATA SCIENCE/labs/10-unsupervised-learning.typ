@@ -6,65 +6,67 @@
 #labproject[Unsupervised learning: discover structure without inventing meaning][
   #strong[Coverage.] Chapter~#ref(<ch:unsupervised>). \
 
-  #strong[Goal.] You should be able to standardise features for distance-based methods, assess cluster stability and choice of $k$, profile clusters in original units, fit PCA without label leakage, and interpret explained variance and loadings. \
+  #strong[Goal.] Scale distance features, justify and test the stability of $k$, and profile clusters in original units. Fit PCA without labels and interpret its variance and loadings. \
 
   #strong[Datasets.] `mall_customers_dataset.csv` and `wine_recognition_dataset.csv`. \
 
-  #strong[Scenario.] You have two unsupervised tasks: identify potentially useful customer groupings and compress correlated chemical measurements. In both cases, the algorithm returns mathematical structure; interpretation must be earned through diagnostics and domain context.
+  #strong[Scenario.] Find useful customer groups and compress correlated chemical measurements. Use diagnostics and domain context to interpret the results.
 
   #include "visuals/10-flow.typ"
 
-  #strong[Run the complete script.] Start a clean R session in the course folder. Each step continues the same file; comment headings identify the operation performed by the next block.
+  #labsetup[
+    Run the complete script from the course folder in a fresh R session. Follow its comment headings as you work through the steps.
 
-  ```terminal
-  Rscript all_experiments/lab10_unsupervised.R
-  ```
+    ```terminal
+    Rscript all_experiments/lab10_unsupervised.R
+    ```
+  ]
 
-  #strong[Step 1.] Load, validate and prepare the data
+  #labstep[Step 1 · Load, validate and prepare the data]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab10_unsupervised.R", first: 1, last: 6, lang: "r")
 
-  #strong[Step 2.] Part A: k-means customer segmentation
+  #labstep[Step 2 · Part A · Segment customers with k-means]
 
   #include "visuals/10-trace.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab10_unsupervised.R", first: 7, last: 12, lang: "r")
 
-  #strong[Step 3.] Compare candidate k values using total within-cluster sum of squares.
+  #labstep[Step 3 · Compare $k$ values using total within-cluster sum of squares]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab10_unsupervised.R", first: 13, last: 27, lang: "r")
 
-  #strong[Step 4.] Use k=5 as a teaching solution; students should justify or challenge this choice.
+  #labstep[Step 4 · Justify or challenge the teaching choice of $k = 5$]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab10_unsupervised.R", first: 28, last: 41, lang: "r")
 
-  #strong[Step 5.] Stability check across random seeds using label-invariant co-clustering agreement.
+  Record a cluster-selection diagnostic and a cluster profile. Use customer “type” labels only when the feature profiles are stable and the labels make sense for a real decision.
+
+  #labstep[Step 5 · Check co-clustering agreement across seeds despite label changes]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab10_unsupervised.R", first: 42, last: 65, lang: "r")
 
-  #strong[Step 6.] Part B: PCA on chemical measurements; labels are withheld during fitting
-
-  #strong[Use the chapter while coding.] Revisit #link(<ch:unsupervised>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Read variance\_table before interpreting the score plot. Squaring pca\$sdev gives component variances, normalising gives explained, and cumsum gives cumulative. The first index where cumulative reaches .80 is 5 for the supplied file. Thus the two-dimensional plot hides about 44.59% of the standardised variance. Component signs may reverse between implementations without changing these proportions.
+  #labstep[Step 6 · Part B · Fit PCA on chemical measurements with labels withheld]
 
   #include "visuals/10-worked-case.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab10_unsupervised.R", first: 66, last: 97, lang: "r")
 
-  #strong[Step 7.] Labels are introduced only after PCA for post-hoc interpretation.
+  #labnext[your explained-variance summary reaches 80% at five components. Square and normalise `pca$sdev` to derive those proportions. The first two components leave about 44.59% unrepresented, regardless of the sign of their loadings.]
+
+  #labstep[Step 7 · Add labels after PCA to interpret the scores]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab10_unsupervised.R", first: 98, last: 105, lang: "r")
 
-  #strong[Chapter connection.] Revisit #link(<ch:unsupervised>)[the chapter explanation] and map its states to the steps below.
+  Keep the PCA score plot. Name a component only when its loading pattern and domain meaning justify that interpretation.
+
+  Use the #link(<ch:unsupervised>)[chapter explanation] to trace what changed at each step.
 
   #include "visuals/10-unsupervised-learning-chapter.typ"
 
-  #checklist[
-    #strong[Explain and extend your result.] Describe one cluster’s size and feature profile. Compare a two-component projection with the full scaled representation and identify distinctions the plot can hide.
+  #labstep[Extend your result]
 
-    #strong[Required evidence.] Submit one cluster-selection diagnostic, one cluster profile, one PCA explained-variance summary, and one score plot. For each task, write a two-sentence interpretation that separates the algorithmic result from the substantive meaning you are assigning to it.
+  Describe one cluster’s size and feature profile. Compare a two-component projection with the full scaled representation and identify distinctions the plot can hide.
 
-    #strong[Professional standard.] Do not name clusters as customer “types” unless the labels are supported by stable feature profiles and a real decision context. Do not describe a principal component as a latent concept unless its loading pattern and domain meaning justify that interpretation.
-  ]
+  For each task, write two sentences stating what the algorithm found and what it means in context.
 ]

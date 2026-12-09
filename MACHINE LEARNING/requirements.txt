@@ -1,10 +1,2 @@
-numpy
-pandas
-matplotlib
-scikit-learn
-joblib
-jupyter
-torch
-nltk
-flask
-streamlit
+# Retained for the commands in published lab sheets.
+-r setup_lab/requirements.txt

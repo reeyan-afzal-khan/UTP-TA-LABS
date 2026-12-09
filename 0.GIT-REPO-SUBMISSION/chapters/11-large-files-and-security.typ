@@ -4,7 +4,7 @@
 
 = Large files, notebooks and secrets <ch:repo-hygiene>
 
-Pack your repository so a reviewer can open and reproduce your work. Include the instructions and the files the brief requires. Keep credentials and bulky, replaceable files outside the repository.
+#chapterguide[Your submission brief and a staged file list.][Prepare a reproducible submission and protect credentials.]
 
 == Decide what belongs in the submission <sec:what-belongs>
 
@@ -24,7 +24,7 @@ Open your staged files before committing. For private data or material you canno
 
 == Store required large files with Git LFS <sec:lfs>
 
-A Git LFS pointer works like a library catalogue card. The commit has the card, and separate LFS storage has the actual file. GitHub rejects files over 100 MiB in ordinary Git history. Use LFS only if your course accepts it and the repository has enough storage. #link("https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github")[GitHub file limits]
+GitHub rejects files over 100 MiB in ordinary Git history. Check that your course accepts LFS and the repository has capacity. #link("https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github")[GitHub file limits]
 
 #utpfig([When you check out the commit, Git LFS downloads the file identified by its pointer.], label: <fig:lfs-pointer>)[
   #canvas({
@@ -54,8 +54,6 @@ Set the tracking rule before adding a large file, then commit and push as usual.
 A notebook is a lab record. It can hold code, results, plots and values displayed during a run. Before committing, read the outputs as a reviewer would and check for personal data or credentials. Keep the outputs if the brief asks for an executed notebook. For a project that asks for source only, clear outputs in your notebook editor and save.
 
 == When a credential gets into Git <sec:leaked-secrets>
-
-Treat an exposed credential like a copied door key. Replacing the lock comes first. Deleting the file from the latest version leaves any earlier copies in history.
 
 #utpfig([Revoke the exposed credential before changing files or cleaning history.], label: <fig:credential-response>)[
   #canvas({

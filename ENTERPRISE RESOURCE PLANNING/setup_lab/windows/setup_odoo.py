@@ -1,28 +1,14 @@
 #!/usr/bin/env python3
-"""Set up and run Odoo 19 for the ERP practicals, entirely inside the tools folder.
+"""Manage the portable Odoo 19 installation for the ERP practicals.
 
-Run it through its launcher: double-click tools/mac/odoo.command, or run
-sh tools/mac/odoo.sh from the course folder. It works on Intel and Apple Silicon Macs.
-With no command, it shows a menu.
-
-    setup      download and set up everything, or repair what is missing
-    start      start the database and Odoo, and open the browser
-    stop       stop the database if it was left running
-    login      show the web address and sign-in details
-    check      report on everything; change nothing
-    status     show where everything is, and what is running
-    shell      open a Python shell inside Odoo
-    run FILE   run a script inside Odoo
-    init       create the lab database
-    reset      delete the lab database (names ending _labs only)
-
-Nothing is installed on the computer. Python, Odoo and PostgreSQL are downloaded into
-tools/mac/runtime, and the database, passwords and logs live in tools/mac/data. To remove it all,
-stop Odoo and delete those two folders. See ../../ODOO-SETUP.md.
+From the course folder, use .\\setup_lab\\setup.bat.
+See setup_lab/README.md for the setup, check, and lab commands.
+The status command shows where the runtime and database are stored.
 """
 import argparse
 import configparser
 import contextlib
+import ctypes
 import hashlib
 import importlib
 import importlib.metadata as metadata
@@ -60,22 +46,24 @@ ODOO_URL = f"https://github.com/odoo/odoo/archive/{ODOO_COMMIT}.tar.gz"
 # Portable PostgreSQL 18.6, with each file's checksum.
 POSTGRES_VERSION = "18.6.0"
 POSTGRES_BUILDS = {
-    ("Darwin", "arm64"): ("darwin-arm64v8", "8f6ed6f38195b50a40712ada8b2a12060b6193c1a6977a6eb5cff053bb5a1b89"),
-    ("Darwin", "x86_64"): ("darwin-amd64", "690941008aac9ee360820fde9bb7870a4f3dcac5e9e2f9e45e42333a436ad0f9"),
+    ("Windows", "x86_64"): ("windows-amd64", "b7ef2d03588e0439f0d0a2250f43905f7464f1e96ace47703ceaf79094198150"),
 }
 
-# The oldest macOS that needs no compiler. PostgreSQL's files are built for macOS 13, and on
-# Apple Silicon the package for Odoo's fixed libsass version needs macOS 14.
-OLDEST_MACOS = {"x86_64": 13, "arm64": 14}
+MAX_WINDOWS_ODOO_PATH = 100
 
-TOOLS = Path(__file__).resolve().parent
+# Microsoft's C++ runtime, which PostgreSQL needs and not every PC has: its files' names start with these.
+VC_RUNTIME = ("msvcp140", "vcruntime140", "concrt140", "vccorlib140", "vcomp140", "vcamp140")
+
+SETUP_DIR = Path(__file__).resolve().parent
+TOOLS = Path(os.environ.get("UTP_ERP_HOME", SETUP_DIR)).resolve()
+COURSE_DIR = SETUP_DIR.parent.parent
 RUNTIME = TOOLS / "runtime"
 DATA = TOOLS / "data"
 PYTHON_DIR = RUNTIME / "python"
 ODOO_DIR = RUNTIME / "odoo"
 POSTGRES_DIR = RUNTIME / "postgres"
 DOWNLOADS = RUNTIME / "downloads"
-CONSTRAINTS = TOOLS / "constraints.txt"
+CONSTRAINTS = SETUP_DIR / "constraints.txt"
 REQUIREMENTS = RUNTIME / "requirements-lab.txt"
 CONF = DATA / "odoo.conf"
 LOGIN_FILE = DATA / "lab-login.txt"
@@ -87,7 +75,7 @@ RESULTS = DATA / "results"
 
 WINDOWS = os.name == "nt"
 SYSTEM = {"AMD64": "x86_64", "x86_64": "x86_64", "arm64": "arm64", "aarch64": "aarch64"}.get(platform.machine(), platform.machine())
-LAUNCHER = "sh tools/mac/odoo.sh"
+LAUNCHER = ".\\setup_lab\\setup.bat"
 INTERACTIVE = sys.stdout.isatty()
 
 COLOURS = {"OK": "32", "WARN": "33", "FAIL": "31", "INFO": "36"}
@@ -111,7 +99,7 @@ def heading(text):
 
 def stop(text):
     say("FAIL", text)
-    print("Fix this, then try again. Help: ODOO-SETUP.md, under Troubleshooting.", flush=True)
+    print("Fix this, then try again. Help: setup_lab/README.md, under Troubleshooting.", flush=True)
     sys.exit(1)
 
 
@@ -149,32 +137,6 @@ def is_ready():
 def need_ready():
     if not is_ready():
         stop(f"Odoo is not set up yet. Run: {LAUNCHER} setup")
-
-
-def is_synced():
-    """Whether iCloud, OneDrive, Google Drive or Dropbox is syncing this folder."""
-    home = Path.home()
-    if any(TOOLS.is_relative_to(home / place) for place in ("Library/Mobile Documents", "Library/CloudStorage", "Dropbox")):
-        return True
-    # A Desktop or Documents folder synced to iCloud stays where it is, so ask Finder.
-    for folder, setting in (("Desktop", "FXICloudDriveDesktop"), ("Documents", "FXICloudDriveDocuments")):
-        if TOOLS.is_relative_to(home / folder):
-            found = subprocess.run(["/usr/bin/defaults", "read", "com.apple.finder", setting], capture_output=True, text=True)
-            return found.stdout.strip() == "1"
-    return False
-
-
-def warn_about_this_mac():
-    """Things that can cause trouble later on, reported early. Neither stops anything."""
-    version = platform.mac_ver()[0]
-    oldest = OLDEST_MACOS.get(SYSTEM, 13)
-    if int(version.split(".")[0]) < oldest:
-        say("WARN", f"This Mac has macOS {version}, and this setup is made for macOS {oldest} or newer. "
-                    "If it fails, update macOS.")
-    if is_synced():
-        say("WARN", f"This folder is synced to the cloud: {TOOLS}\n"
-                    "       Syncing can damage a running database. Stop Odoo and move the course folder somewhere\n"
-                    "       that is not synced, such as a new folder in your home folder. It keeps working there.")
 
 
 # ------------------------------------------------------------------ downloads
@@ -215,11 +177,6 @@ def download(url, target, sha256=None):
 # ------------------------------------------------------------------ Python packages
 def pip_install(env, *arguments):
     """Runs pip, showing one line of progress, and its full output only if it fails."""
-    if subprocess.run(["/usr/bin/xcode-select", "-p"], capture_output=True).returncode:
-        # No developer tools here. rjsmin has no ready-made package for a Mac, so pip builds it,
-        # and it tries to compile an optional part. Without this, macOS would stop to offer
-        # to install the tools. rjsmin carries on perfectly well in plain Python.
-        env = {**env, "CC": "/usr/bin/false", "CXX": "/usr/bin/false"}
     process = subprocess.Popen([sys.executable, "-m", "pip", "install", *arguments], stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, env=env, text=True, encoding="utf-8", errors="replace")
     lines, installed = [], None
@@ -245,17 +202,15 @@ def write_lab_requirements():
 
     psycopg2-binary is the same module as psycopg2, built ready to use. python-ldap is
     needed only for signing in through a company directory, which the labs do not use.
-    rl-renderPM draws barcodes. Odoo lists it only for Windows, because Linux systems get
-    it with their own reportlab package, but a Mac needs it too.
+    msvc-runtime carries Microsoft's C++ runtime, for setup_vc_runtime.
     """
     lines = []
     for raw in (ODOO_DIR / "requirements.txt").read_text(encoding="utf-8").splitlines():
         code = raw.split("#")[0].strip()
         if re.match(r"(?i)python-ldap\b", code):
             continue
-        if re.match(r"(?i)rl-renderPM\b", code):
-            code = code.split(";")[0].strip()
         lines.append(re.sub(r"(?i)^psycopg2\b", "psycopg2-binary", code))
+    lines.append("msvc-runtime")
     REQUIREMENTS.write_text("\n".join(l for l in lines if l) + "\n", encoding="utf-8")
 
 
@@ -330,6 +285,62 @@ def setup_postgres_program():
     say("OK", f"unpacked to {POSTGRES_DIR}")
 
 
+def setup_vc_runtime():
+    """Puts Microsoft's C++ runtime beside PostgreSQL's programs, where Windows looks first.
+
+    postgres.exe needs msvcp140.dll, through its ICU libraries. Many PCs have it because
+    another program installed it, but on a new PC the database could not even start. All of
+    the runtime is copied, not only what PostgreSQL 18.6 needs, so that a later version is covered.
+    """
+    runtime = [p for p in (PYTHON_DIR / "Scripts").glob("*.dll") if p.name.lower().startswith(VC_RUNTIME)]
+    if not runtime:
+        stop(f"Microsoft's C++ runtime is missing from {PYTHON_DIR / 'Scripts'}. To repair: {LAUNCHER} setup")
+    missing = [p for p in runtime if not (POSTGRES_DIR / "bin" / p.name).exists()]
+    for source in missing:
+        shutil.copy2(source, POSTGRES_DIR / "bin" / source.name)
+    if missing:
+        say("OK", "added Microsoft's C++ runtime beside PostgreSQL")
+
+
+def loaded_files(pid):
+    """The full paths of the program files a running process has loaded, or [] if they cannot be read."""
+    class Entry(ctypes.Structure):  # MODULEENTRY32W
+        _fields_ = [("size", ctypes.c_uint32), ("module_id", ctypes.c_uint32), ("process_id", ctypes.c_uint32),
+                    ("global_count", ctypes.c_uint32), ("process_count", ctypes.c_uint32), ("base", ctypes.c_void_p),
+                    ("base_size", ctypes.c_uint32), ("handle", ctypes.c_void_p), ("name", ctypes.c_wchar * 256),
+                    ("path", ctypes.c_wchar * 260)]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
+    snapshot = kernel32.CreateToolhelp32Snapshot(0x18, pid)  # its modules, 64-bit and 32-bit
+    if snapshot in (None, ctypes.c_void_p(-1).value):
+        return []
+    entry, found = Entry(size=ctypes.sizeof(Entry)), []
+    more = kernel32.Module32FirstW(ctypes.c_void_p(snapshot), ctypes.byref(entry))
+    while more:
+        found.append(entry.path)
+        more = kernel32.Module32NextW(ctypes.c_void_p(snapshot), ctypes.byref(entry))
+    kernel32.CloseHandle(ctypes.c_void_p(snapshot))
+    return found
+
+
+def verify_vc_runtime():
+    """Which C++ runtime are this Python and the running database really using? Windows decides
+    that when they start, so look at what they loaded, rather than at which files are present."""
+    pids = [os.getpid()]
+    with contextlib.suppress(OSError, ValueError, IndexError):
+        pids.append(int((PGDATA / "postmaster.pid").read_text(encoding="ascii").split()[0]))
+    in_use = [path for pid in pids for path in loaded_files(pid) if Path(path).name.lower().startswith(VC_RUNTIME)]
+    outside = sorted({path for path in in_use if not inside_tools(path)})
+    if outside:
+        say("FAIL", f"this computer's own C++ runtime is in use, which a new PC may not have: {outside[0]}\n"
+                    f"       To repair: {LAUNCHER} setup")
+    elif len(pids) == 2 and any(path.lower().startswith(str(POSTGRES_DIR).lower()) for path in in_use):
+        say("OK", "Python and PostgreSQL use Microsoft's C++ runtime from the tools folder, not the computer's")
+    else:
+        say("WARN", "could not see which C++ runtime PostgreSQL is using")
+
+
 def setup_cluster(env):
     if (PGDATA / "PG_VERSION").exists():
         say("OK", f"database folder already here: {PGDATA}")
@@ -372,7 +383,9 @@ def start_database(env):
     if db_listening():
         return False
     LOGS.mkdir(parents=True, exist_ok=True)
-    flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}
+    # A hidden console of its own, so that neither Ctrl+C nor closing this window reaches the server.
+    # It would die mid-work, as it shares the console otherwise. This way it stops only when asked.
+    flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW}
     # No pipes here: the server would inherit them, and this call would never return.
     code = subprocess.run([pg_tool("pg_ctl"), "-D", str(PGDATA), "-l", str(LOGS / "postgres.log"), "-w", "-t", "60", "start"],
                           env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **flags).returncode
@@ -381,16 +394,37 @@ def start_database(env):
         if log.exists():
             print("".join(log.read_text(encoding="utf-8", errors="replace").splitlines(True)[-15:]), flush=True)
         stop(f"The database did not start. Its log is {log}")
+    stop_database_if_window_closes(env)
     return True
 
 
 def stop_database(env):
-    # Once stopping has begun, let it finish, even if Ctrl+C is pressed again or the window closes.
-    interrupt, hang_up = signal.signal(signal.SIGINT, signal.SIG_IGN), signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    # Once stopping has begun, let it finish, even if Ctrl+C is pressed again.
+    interrupt = signal.signal(signal.SIGINT, signal.SIG_IGN)
     subprocess.run([pg_tool("pg_ctl"), "-D", str(PGDATA), "-m", "fast", "-w", "-t", "60", "stop"], env=env,
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     signal.signal(signal.SIGINT, interrupt)
-    signal.signal(signal.SIGHUP, hang_up)
+
+
+def stop_database_if_window_closes(env):
+    """Closing a console window gives no Ctrl+C, only a few seconds before the process is ended.
+
+    Windows calls this first, on a thread of its own. Without it, the database would stay running
+    in the background, and hold its files open so that the folder could not be moved or deleted.
+    """
+    closing_events = (2, 5, 6)  # CTRL_CLOSE_EVENT, CTRL_LOGOFF_EVENT, CTRL_SHUTDOWN_EVENT
+
+    def on_console_event(event):
+        if event in closing_events:
+            # -W: do not wait. The server finishes stopping by itself, after this process has gone.
+            subprocess.run([pg_tool("pg_ctl"), "-D", str(PGDATA), "-m", "fast", "-W", "stop"], env=env,
+                           creationflags=subprocess.CREATE_NO_WINDOW, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return False  # carry on, and let the process end as usual
+
+    global console_handler  # Windows keeps calling it, so it must not be garbage collected
+    console_handler = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_uint)(on_console_event)
+    ctypes.windll.kernel32.SetConsoleCtrlHandler(console_handler, True)
 
 
 @contextlib.contextmanager
@@ -491,10 +525,13 @@ def create_lab_database(args, env):
 
 
 def cmd_setup(args):
+    # Odoo's longest file path is 144 characters, and Windows limits a whole path to 260.
+    if WINDOWS and len(str(ODOO_DIR)) > MAX_WINDOWS_ODOO_PATH:
+        stop(f"This folder is too deep for Windows: {COURSE_DIR}\n"
+             f"       Move it closer to the drive, for example to C:\\ERP, then delete {RUNTIME} and try again.")
     env = clean_env()
     heading("Step 1 of 6: Python")
     verify_python()
-    warn_about_this_mac()
     setup_packages(env)
 
     heading("Step 2 of 6: Odoo 19")
@@ -505,6 +542,9 @@ def cmd_setup(args):
 
     heading("Step 4 of 6: PostgreSQL")
     setup_postgres_program()
+    setup_vc_runtime()
+    with contextlib.suppress(OSError):
+        DOWNLOADS.rmdir()  # only if empty, as it is once both downloads are unpacked
     setup_cluster(env)
     setup_role(env)
 
@@ -529,10 +569,17 @@ def cmd_setup(args):
     say("OK", f"Next: {LAUNCHER} start")
 
 
+def cmd_preflight(_args):
+    verify_python()
+    if not is_ready() or not DB_ADMIN_FILE.exists() or not Path(pg_tool("pg_ctl")).is_file():
+        stop(f"Odoo setup is incomplete in {TOOLS}. Run: {LAUNCHER} setup")
+    say("OK", f"Odoo setup files found in {TOOLS}. Run {LAUNCHER} check to verify the services.")
+    sys.exit(1 if failures else 0)
+
+
 def cmd_check(args):
     env = clean_env()
     verify_python()
-    warn_about_this_mac()
     if not (ODOO_DIR / "odoo-bin").exists():
         say("WARN", f"Odoo is not here yet. To set it up: {LAUNCHER} setup")
         return
@@ -692,7 +739,7 @@ def cmd_menu(args):
     while True:
         print("\n  Odoo 19 for the ERP practicals")
         if not is_ready():
-            print("  Not set up yet: choose 1. It downloads everything into the tools folder.\n")
+            print("  Not set up yet: choose 1. It downloads everything into the setup folder.\n")
         elif port_in_use(args.port):
             print(f"  Running at http://localhost:{args.port}\n")
         else:
@@ -728,14 +775,13 @@ def cmd_menu(args):
 
 # ------------------------------------------------------------------ verification
 def inside_tools(path):
-    # In lower case, because a Mac's disk usually ignores case: ~/desktop works as well as ~/Desktop.
-    return os.path.abspath(path).lower().startswith(str(TOOLS).lower())
+    return os.path.normcase(os.path.abspath(path)).startswith(os.path.normcase(str(TOOLS)))
 
 
 def verify_python():
     label = f"Python {sys.version.split()[0]} ({64 if sys.maxsize > 2**32 else 32}-bit)"
     if sys.version_info[:2] != PYTHON:
-        say("FAIL", f"{label}: this course needs Python {PYTHON[0]}.{PYTHON[1]}. Delete tools/mac/runtime and start again.")
+        say("FAIL", f"{label}: this course needs Python {PYTHON[0]}.{PYTHON[1]}. Delete {RUNTIME} and start again.")
     else:
         say("OK", label)
     if inside_tools(sys.prefix):
@@ -801,7 +847,7 @@ def verify_packages():
         say("OK", f"all {len(expected)} packages match the known-good versions in {CONSTRAINTS.name}")
 
     names = ["lxml", "lxml.html.clean", "psycopg2", "PIL", "reportlab", "cryptography", "OpenSSL", "sass", "rjsmin", "cbor2"]
-    names += ["gevent", "_rl_renderPM"]
+    names += ["win32api"]
     # In a new process: this one started before the packages were installed, and
     # pywin32 only sets up its import paths when Python starts.
     code = ("import importlib, json, sys\n"
@@ -857,14 +903,11 @@ def verify_all(args):
     else:
         say("FAIL", f"port {DB_PORT} is answered by another PostgreSQL, with its data in {where}")
     say("OK" if createdb and not superuser else "FAIL", f"the '{DB_USER}' role can create databases and is not a superuser")
+    verify_vc_runtime()  # after connecting, so that this Python has loaded psycopg2's compiled code too
     say("OK" if exists else "INFO", f"lab database '{args.database}' {'exists' if exists else 'does not exist yet'}")
 
 
 # ------------------------------------------------------------------ command line
-def window_closed(*_):
-    raise KeyboardInterrupt
-
-
 def main():
     sys.stdout.reconfigure(errors="replace")  # a console may lack some of pip's characters
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -875,7 +918,7 @@ def main():
         sub.set_defaults(handler=handler)
         sub.add_argument("--database", default=DATABASE, help=f"lab database (default {DATABASE})")
         sub.add_argument("--port", type=int, default=PORT, help=f"web port (default {PORT})")
-        sub.add_argument("--results", help="folder for the labs' evidence (default tools/mac/data/results)")
+        sub.add_argument("--results", help="folder for the labs' evidence (default: the selected data folder)")
         return sub
 
     add("setup", cmd_setup, "download and set up everything, or repair what is missing")
@@ -883,7 +926,8 @@ def main():
         "--no-browser", action="store_true", help="do not open the browser")
     add("stop", cmd_stop, "stop the database if it was left running")
     add("login", cmd_login, "show the web address and sign-in details")
-    add("check", cmd_check, "report on everything; change nothing")
+    add("preflight", cmd_preflight, "verify setup files with services stopped")
+    add("check", cmd_check, "verify Odoo and PostgreSQL without changing lab records")
     add("status", cmd_status, "show where everything is, and what is running")
     add("shell", cmd_shell, "open a Python shell inside Odoo")
     add("run", cmd_run, "run a script inside Odoo").add_argument("script")
@@ -898,10 +942,11 @@ def main():
         else:
             parser.print_help()
             return
-    # Closing the window sends SIGHUP. Treat it like Ctrl+C, so that the database is stopped too.
-    # The menu just ends, and leaves that to the command it is running.
-    if args.command != "menu":
-        signal.signal(signal.SIGHUP, window_closed)
+    # PostgreSQL's programs get paths in the computer's old code page. Chinese, say, turns to ??,
+    # and an accented letter breaks its UTF-8 database: "invalid byte sequence for encoding".
+    if not str(TOOLS).isascii():
+        stop(f"This folder's path has letters that PostgreSQL cannot use on Windows: {COURSE_DIR}\n"
+             "       Move it to a path with only English letters, for example to C:\\ERP, then try again.")
     args.handler(args)
 
 

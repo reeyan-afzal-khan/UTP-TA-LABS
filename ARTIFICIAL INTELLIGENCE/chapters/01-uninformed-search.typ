@@ -4,7 +4,7 @@
 
 = Uninformed Search: BFS, DFS, and Uniform-Cost Search <ch:uninformed>
 
-#chapterguide[Read a graph drawn as nodes and edges, and use a Python list, set, dictionary and `for` loop.][write any route-finding task down as a search problem; explain the search loop and its to-do list; trace BFS, DFS and UCS by hand; say which quantity each one optimises; read the search code in `utils/core.py`; and judge a search by completeness, optimality, time and memory.]
+#chapterguide[Graphs, Python lists, sets, dictionaries, and loops.][Trace BFS, DFS, and UCS and compare the solutions each guarantees.]
 
 In 1997 a computer beat the world chess champion, Garry Kasparov. In 2016 another beat Lee Sedol, one of the strongest Go players alive. Every time your phone finds the fastest way home, a third program is at work. Underneath, all three do one thing: they #term[search].
 
@@ -688,12 +688,4 @@ Validate results independently: Lab~1 checks every returned leg against the grap
   - Every search here is one loop around a to-do list called the frontier. Take the oldest and you have BFS, the newest and you have DFS, the cheapest and you have UCS.
   - BFS finds the fewest steps, UCS the lowest cost, and DFS only some route. Two ripples can replace one when the goal is known.
   - Judge any search on completeness, optimality, time and space, and count expansions rather than milliseconds.
-]
-
-#questions[
-  + Why does BFS ignore the distances stored in the graph even though they are available to it?
-  + Which two lines change when `bfs` is turned into `dfs`, and which of them makes DFS order dependent?
-  + UCS tests for the goal when a state is popped from the heap. What could go wrong if it tested when the state was first generated?
-  + Lab~1 reports `expanded` and `runtime_ms`. Which one should you use to compare BFS and UCS with a classmate’s run on a different laptop, and why?
-  + In the rain, why does the robot run out of battery if it follows the route BFS returns, and at which cell?
 ]

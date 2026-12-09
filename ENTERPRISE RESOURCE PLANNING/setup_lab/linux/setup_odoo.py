@@ -1,23 +1,9 @@
 #!/usr/bin/env python3
-"""Set up and run Odoo 19 for the ERP practicals, entirely inside the tools folder.
+"""Manage the portable Odoo 19 installation for the ERP practicals.
 
-Run it through its launcher: sh tools/linux/odoo.sh from the course folder.
-With no command, it shows a menu.
-
-    setup      download and set up everything, or repair what is missing
-    start      start the database and Odoo, and open the browser
-    stop       stop the database if it was left running
-    login      show the web address and sign-in details
-    check      report on everything; change nothing
-    status     show where everything is, and what is running
-    shell      open a Python shell inside Odoo
-    run FILE   run a script inside Odoo
-    init       create the lab database
-    reset      delete the lab database (names ending _labs only)
-
-Nothing is installed on the computer. Python, Odoo and PostgreSQL are downloaded into
-tools/linux/runtime, and the database, passwords and logs live in tools/linux/data. To remove it all,
-stop Odoo and delete those two folders. See ../../ODOO-SETUP.md.
+From the course folder, use sh setup_lab/setup.sh.
+See setup_lab/README.md for the setup, check, and lab commands.
+The status command shows where the runtime and database are stored.
 """
 import argparse
 import configparser
@@ -63,14 +49,15 @@ POSTGRES_BUILDS = {
     ("Linux", "aarch64"): ("linux-arm64v8", "5f54e016723afa6213925a8acb939bac52944b1d348f65c7a20f0cd2928c31be"),
 }
 
-TOOLS = Path(__file__).resolve().parent
+SETUP_DIR = Path(__file__).resolve().parent
+TOOLS = Path(os.environ.get("UTP_ERP_HOME", SETUP_DIR)).resolve()
 RUNTIME = TOOLS / "runtime"
 DATA = TOOLS / "data"
 PYTHON_DIR = RUNTIME / "python"
 ODOO_DIR = RUNTIME / "odoo"
 POSTGRES_DIR = RUNTIME / "postgres"
 DOWNLOADS = RUNTIME / "downloads"
-CONSTRAINTS = TOOLS / "constraints.txt"
+CONSTRAINTS = SETUP_DIR / "constraints.txt"
 REQUIREMENTS = RUNTIME / "requirements-lab.txt"
 CONF = DATA / "odoo.conf"
 LOGIN_FILE = DATA / "lab-login.txt"
@@ -82,7 +69,7 @@ RESULTS = DATA / "results"
 
 WINDOWS = os.name == "nt"
 SYSTEM = {"AMD64": "x86_64", "x86_64": "x86_64", "arm64": "arm64", "aarch64": "aarch64"}.get(platform.machine(), platform.machine())
-LAUNCHER = "sh tools/linux/odoo.sh"
+LAUNCHER = "sh setup_lab/setup.sh"
 INTERACTIVE = sys.stdout.isatty()
 
 COLOURS = {"OK": "32", "WARN": "33", "FAIL": "31", "INFO": "36"}
@@ -106,7 +93,7 @@ def heading(text):
 
 def stop(text):
     say("FAIL", text)
-    print("Fix this, then try again. Help: ODOO-SETUP.md, under Troubleshooting.", flush=True)
+    print("Fix this, then try again. Help: setup_lab/README.md, under Troubleshooting.", flush=True)
     sys.exit(1)
 
 
@@ -494,6 +481,14 @@ def cmd_setup(args):
     say("OK", f"Next: {LAUNCHER} start")
 
 
+def cmd_preflight(_args):
+    verify_python()
+    if not is_ready() or not DB_ADMIN_FILE.exists() or not Path(pg_tool("pg_ctl")).is_file():
+        stop(f"Odoo setup is incomplete in {TOOLS}. Run: {LAUNCHER} setup")
+    say("OK", f"Odoo setup files found in {TOOLS}. Run {LAUNCHER} check to verify the services.")
+    sys.exit(1 if failures else 0)
+
+
 def cmd_check(args):
     env = clean_env()
     verify_python()
@@ -656,7 +651,7 @@ def cmd_menu(args):
     while True:
         print("\n  Odoo 19 for the ERP practicals")
         if not is_ready():
-            print("  Not set up yet: choose 1. It downloads everything into the tools folder.\n")
+            print("  Not set up yet: choose 1. It downloads everything into the setup folder.\n")
         elif port_in_use(args.port):
             print(f"  Running at http://localhost:{args.port}\n")
         else:
@@ -698,7 +693,7 @@ def inside_tools(path):
 def verify_python():
     label = f"Python {sys.version.split()[0]} ({64 if sys.maxsize > 2**32 else 32}-bit)"
     if sys.version_info[:2] != PYTHON:
-        say("FAIL", f"{label}: this course needs Python {PYTHON[0]}.{PYTHON[1]}. Delete tools/linux/runtime and start again.")
+        say("FAIL", f"{label}: this course needs Python {PYTHON[0]}.{PYTHON[1]}. Delete {RUNTIME} and start again.")
     else:
         say("OK", label)
     if inside_tools(sys.prefix):
@@ -838,7 +833,7 @@ def main():
         sub.set_defaults(handler=handler)
         sub.add_argument("--database", default=DATABASE, help=f"lab database (default {DATABASE})")
         sub.add_argument("--port", type=int, default=PORT, help=f"web port (default {PORT})")
-        sub.add_argument("--results", help="folder for the labs' evidence (default tools/linux/data/results)")
+        sub.add_argument("--results", help="folder for the labs' evidence (default: the selected data folder)")
         return sub
 
     add("setup", cmd_setup, "download and set up everything, or repair what is missing")
@@ -846,7 +841,8 @@ def main():
         "--no-browser", action="store_true", help="do not open the browser")
     add("stop", cmd_stop, "stop the database if it was left running")
     add("login", cmd_login, "show the web address and sign-in details")
-    add("check", cmd_check, "report on everything; change nothing")
+    add("preflight", cmd_preflight, "verify setup files with services stopped")
+    add("check", cmd_check, "verify Odoo and PostgreSQL without changing lab records")
     add("status", cmd_status, "show where everything is, and what is running")
     add("shell", cmd_shell, "open a Python shell inside Odoo")
     add("run", cmd_run, "run a script inside Odoo").add_argument("script")

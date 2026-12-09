@@ -3,7 +3,7 @@
 
 = Shell Scripting and Command-Line Automation <ch:shell>
 
-#chapterguide[Chapter 2: files, command-line utilities, and exit status.][use variables, quoting, redirection, pipelines, conditions, and loops to automate repeatable OS observations in Lab 3.]
+#chapterguide[Files, command-line utilities, and exit status.][Automate observations with pipelines, quoting, redirection, and control flow.]
 
 == Why the shell belongs in an operating-systems course
 
@@ -133,11 +133,4 @@ For a student lab script, a reliable workflow is:
 
 #note[
   The goal of Bash in this course is not to memorise syntax. It is to make OS observations reproducible: the same commands, in the same order, with failures handled clearly.
-]
-
-#questions[
-  + Why should a filename variable usually be quoted?
-  + What OS idea is visible in a pipeline such as `ps | grep bash`?
-  + Why is exit status more useful to another program than a human-readable sentence alone?
-  + What does appending `&` change about how the shell treats a command?
 ]

@@ -7,7 +7,7 @@
 
 = Exploratory Data Analysis <ch:eda>
 
-#chapterguide[#chapref(<ch:pydata>): masks, `groupby` and the five everyday charts. #chapref(<ch:data>): what a row is, the three splits, and leakage.][run the first look at any table; study one column at a time and catch a value that cannot be true; read a box plot and its fences; compare a feature with the target and with other features; tell an informative gap from a random one; and turn what you saw into a short list of decisions.]
+#chapterguide[#chapsref(<ch:pydata>, <ch:data>).][Find data problems and turn exploratory patterns into decisions.]
 
 A doctor does not prescribe from a form. She looks at the patient, asks a few questions, and notices the thing the form left out. #term[Exploratory data analysis], EDA for short, is that examination, carried out on a table before any model is fitted. Its product is a short list of decisions: this column needs repair, that one cannot be trusted, these two say the same thing, this pattern is worth a feature.
 
@@ -384,14 +384,4 @@ Of the 184 test patients it calls 165 correctly. It raises 11 false alarms and m
 
 #exercises[
   Run `python all_experiments/book_checks/demo_exploration.py` and read its output beside this chapter. Then pick one decision from the log and argue the opposite. For example: what would you lose, and what would you gain, by dropping the 129 patients with no cholesterol reading instead of flagging them? Use the disease rates of the two groups in your answer.
-]
-
-#questions[
-  + A column of ages has a minimum of 0 and a maximum of 120 in a table of adult bank customers. What do you check, and what are two different things the zeros might mean?
-  + For a column with $Q_1 = 20$ and $Q_3 = 30$, where are the fences? A value of 44 is in the column: where does the box plot draw it?
-  + Why is the test set sealed before comparing features with the target, but not before checking column types and impossible values?
-  + Two groups have disease rates of 60% and 40%. One has 500 patients and the other 12. What should you say about the difference?
-  + The correlation between cholesterol and heart disease changed sign when the zeros were marked as missing. Explain in two sentences how 129 rows can do that to a table of 734.
-  + The model with the zeros left in and the model with a missing-value flag have the same cross-validated accuracy. Give one reason to prefer the second that the score does not show.
-  + A teammate proposes dropping every row that has any value beyond a box-plot fence. Using the counts in this chapter, estimate how many training patients that could remove, and name one risk.
 ]

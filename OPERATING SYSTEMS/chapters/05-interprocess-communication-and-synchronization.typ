@@ -3,7 +3,7 @@
 
 = Interprocess Communication and Synchronization <ch:ipc>
 
-#chapterguide[Chapter 1: processes and Chapter 3: standard input/output and pipelines.][compare pipes and shared memory, identify a critical section and race condition, and explain why shared state requires synchronization before Lab 5.]
+#chapterguide[Processes, standard I/O, and pipelines.][Compare pipes and shared memory and identify races in critical sections.]
 
 == Concurrency creates more than one valid execution order
 
@@ -13,9 +13,30 @@ If the activities touch only private state, this may not matter. If they both re
 
 == Race conditions and critical sections
 
-A #term[race condition] occurs when correctness depends on timing that the program has not controlled. Suppose two workers both execute “read counter, add one, write counter.” If both read the same old value before either writes, one increment is lost.
+#conceptfig([Two increments can leave the counter at 1.], [The counter starts at 0. A mutex lets each worker complete its update before the next one reads.], label: <fig:ipc-lost-update>)[
+  #canvas({
+    let step = (..utpbox, min-width: 2.1, min-height: 0.78, inner-sep: 1.6mm)
+    let final = (..step, font: font("small", weight: "bold", fill: navy))
+    let rows = (
+      ([Interleaved], ([A reads 0], [B reads 0], [A writes 1], [B writes 1]), [Counter = 1], red, pale-red),
+      ([With a mutex], ([A reads 0], [A writes 1], [B reads 1], [B writes 2]), [Counter = 2], teal, pale-teal),
+    )
+    for (r, (title, actions, outcome, paint, tint)) in rows.enumerate() {
+      let y = -1.32 * r
+      node((-1.3, y), title, anchor: "east", font: font("small", weight: "bold", fill: navy))
+      for (i, action) in actions.enumerate() {
+        node((2.65 * i, y), action, name: "step" + str(r) + str(i), ..step)
+      }
+      node((10.6, y), outcome, name: "result" + str(r), ..final, fill: tint, draw: paint)
+      for i in range(3) { connect("step" + str(r) + str(i), "step" + str(r) + str(i + 1), ..utparrow) }
+      connect("step" + str(r) + "3", "result" + str(r), ..utparrow)
+    }
+  })
+]
 
-The code that must behave as one indivisible logical action is called a #term[critical section]. A synchronization mechanism prevents unsafe overlap.
+A #term[race condition] occurs when correctness depends on timing the program leaves uncontrolled. Each worker reads the counter, adds one to its local copy, and writes the result. If both read the same old value before either writes, both calculate the same new value, so one increment is lost.
+
+The code that must behave as one indivisible logical action is called a #term[critical section]. Here it covers the read, addition, and write together. A mutex prevents unsafe overlap by allowing one worker at a time to enter that section.
 
 #note[
   Synchronization is not about forcing the whole program to run one step at a time. It protects only the state transition that must not be interleaved incorrectly.
@@ -96,9 +117,3 @@ For an introductory problem, ask four questions:
 + What must wait when the required condition is not available?
 
 This approach is more reliable than memorising a sequence of `wait()` and `signal()` calls without understanding the state they protect.
-
-#questions[
-  + Why can shared memory require synchronization even after both processes attach successfully?
-  + What invariant holds for `empty` and `full` in a fixed-capacity buffer?
-  + What is one conceptual difference between a pipe and shared memory?
-]

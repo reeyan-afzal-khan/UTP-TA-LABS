@@ -30,6 +30,8 @@ set "ASK=1"
 set "HOLD=0"
 set "RC=0"
 set "PATH_CHANGED=0"
+set "PROJECT_GIVEN=0"
+set "CHECK_DIR="
 if "%~1"=="" set "HOLD=1"
 if not defined MSYS2_ROOT set "MSYS2_ROOT=C:\msys64"
 set "UCRT_BIN=%MSYS2_ROOT%\ucrt64\bin"
@@ -46,7 +48,9 @@ if /i "%ARG%"=="--help" goto usage
 if /i "%ARG%"=="-h" goto usage
 if /i "%ARG%"=="/?" goto usage
 if "%ARG:~0,1%"=="-" goto bad_option
+if "%PROJECT_GIVEN%"=="1" goto extra_project
 set "PROJECT=%~f1"
+set "PROJECT_GIVEN=1"
 :next_arg
 shift
 goto args
@@ -92,8 +96,8 @@ if "%NEED_GCC%"=="1" call :say "  and add %UCRT_BIN% to your user Path."
 if "%NEED_MSYS2%"=="1" echo  Windows may ask for permission to install MSYS2.
 if "%ASK%"=="0" goto step_compiler
 echo.
-echo  Press any key to start, or close this window to cancel.
-pause >nul
+choice /c YN /n /m " Install the missing tools? [Y/N] "
+if not "%errorlevel%"=="1" goto canceled
 goto step_compiler
 
 :plan_skipped
@@ -166,9 +170,10 @@ for %%N in (01 02 03 04 05 06 07 08 09 10 11) do if not exist "%PROJECT%\Lab%%N\
 set "UTP_SRC=%HERE%vscode"
 set "UTP_DST=%PROJECT%\.vscode"
 set "UTP_BIN=%BIN_DIR%"
+set "UTP_DBG=%GDB%"
 rem Copy the settings and point them at this computer's compiler folder. A setting
-rem file you changed is kept beside the new one, with .bak added to its name.
-"%POWERSHELL%" -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $bin=([string]$env:UTP_BIN).TrimEnd('\'); $dst=$env:UTP_DST; New-Item -ItemType Directory -Force -Path $dst | Out-Null; foreach ($f in Get-ChildItem -LiteralPath $env:UTP_SRC -Filter *.json) { $t=[IO.File]::ReadAllText($f.FullName); if ($bin) { $t=$t.Replace('C:\\msys64\\ucrt64\\bin', $bin.Replace('\','\\')).Replace('C:/msys64/ucrt64/bin', $bin.Replace('\','/')) }; $out=Join-Path $dst $f.Name; if (Test-Path -LiteralPath $out) { if ([IO.File]::ReadAllText($out) -ceq $t) { continue }; Copy-Item -LiteralPath $out -Destination ($out + '.bak') -Force; '       kept your previous ' + $f.Name + ' as ' + $f.Name + '.bak' }; [IO.File]::WriteAllText($out, $t) }"
+rem file you changed is kept beside the new one with an unused .bak suffix.
+"%POWERSHELL%" -NoProfile -ExecutionPolicy Bypass -File "%HERE%copy-project-settings.ps1"
 if errorlevel 1 goto project_failed
 if not exist "%PROJECT%\README.md" copy /y "%HERE%project\README.md" "%PROJECT%\README.md" >nul
 if not exist "%PROJECT%\.gitignore" copy /y "%HERE%project\gitignore" "%PROJECT%\.gitignore" >nul
@@ -181,20 +186,23 @@ echo.
 if not defined GPP goto no_compiler
 echo  Check: building and running check_setup.cpp
 set "PATH=%BIN_DIR%;%PATH%"
-set "CHECK_DIR=%TEMP%\utp-ads-check"
-if not exist "%CHECK_DIR%\" mkdir "%CHECK_DIR%"
+set "CHECK_DIR=%TEMP%\utp-ads-check-%RANDOM%-%RANDOM%"
+mkdir "%CHECK_DIR%" 2>nul
+if errorlevel 1 goto check_folder_failed
 "%GPP%" -std=c++17 -Wall -Wextra -pedantic "%HERE%check_setup.cpp" -o "%CHECK_DIR%\check_setup.exe"
 if errorlevel 1 goto check_failed
 "%CHECK_DIR%\check_setup.exe"
 if errorlevel 1 goto check_failed
+call :cleanup_check
 if "%MODE%"=="check" goto finish
 if not defined CODE goto ready
 if "%OPEN%"=="1" call "%CODE%" "%PROJECT%"
 
 :ready
 echo.
-echo  Ready. In VS Code, open a .cpp file in your project folder, then press
-echo  Ctrl+Shift+B to build and run it, or F5 to run it in the debugger.
+echo  The compiler is ready for the labs.
+if defined CODE echo  In VS Code, press Ctrl+Shift+B with a lab .cpp file active to build and run.
+if "%CPPTOOLS%"=="1" if defined GDB echo  Press F5 to run in the debugger.
 if "%PATH_CHANGED%"=="1" echo  If VS Code was open before this setup, close all of its windows first.
 if not defined CODE echo  Install VS Code from https://code.visualstudio.com, then run this script again.
 goto finish
@@ -237,6 +245,13 @@ if "%CPPTOOLS%"=="1" set "CODE_LINE=VS Code %CODE_VER% with the C/C++ extension"
 if "%CPPTOOLS%"=="0" set "CODE_LINE=VS Code %CODE_VER%, without the C/C++ extension"
 goto :eof
 
+:cleanup_check
+if not defined CHECK_DIR goto :eof
+if exist "%CHECK_DIR%\check_setup.exe" del "%CHECK_DIR%\check_setup.exe"
+rmdir "%CHECK_DIR%"
+set "CHECK_DIR="
+goto :eof
+
 rem Print a label and a value that may hold special characters such as &.
 :row
 set "ROW_LABEL=%~1                    "
@@ -270,6 +285,15 @@ exit /b 0
 call :say " Unknown option: %ARG%"
 echo  Run setup.bat --help to see the options.
 set "RC=2"
+goto finish
+
+:extra_project
+echo  Specify only one project folder.
+set "RC=2"
+goto finish
+
+:canceled
+set "RC=1"
 goto finish
 
 :missing_files
@@ -329,9 +353,15 @@ set "RC=1"
 goto finish
 
 :check_failed
+call :cleanup_check
 echo.
 echo  The test program did not build or run. Read the messages above, then see
 echo  "If something goes wrong" in setup_lab\README.md.
+set "RC=1"
+goto finish
+
+:check_folder_failed
+echo  Setup could not create a temporary folder to compile the check program.
 set "RC=1"
 goto finish
 

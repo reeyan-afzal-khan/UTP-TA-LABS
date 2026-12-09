@@ -7,15 +7,14 @@
 #labproject[Train a dense network and a convolutional network on photos of wood defects][
   #strong[Read first.] #chapsref(<ch:deep>, <ch:cnn>): neural networks, how to train them, and convolutional networks. \
 
-  #strong[Goal.] Turn images into tensors, write one training loop and read its curves, compare a dense network and a CNN with Lab~4’s classical baseline, look at what the CNN learned and where it fails, and save the weights with a model card. \
+  #strong[Goal.] Turn images into tensors, train and compare dense and convolutional models, diagnose curves, features, and failures, then save weights with a model card. \
 
-  #strong[Scenario.] The sawmill from Lab~4 wants every defect its camera finds sorted into one of seven types, so that boards can be graded automatically. Lab~4’s PCA and logistic regression got 63.3% of the test images right. Is a neural network worth the extra machinery? Each step up the ladder has to earn its place on the same 3,134 test images, from boards no model has seen. \
+  #strong[Scenario.] Sort wood defects into seven types so the sawmill can grade boards automatically. Compare with Lab~4’s 63.3% PCA/logistic baseline on the same 3,134 images from unseen boards. \
 
   #strong[Data.] `all_datasets/unsupervised/wood_surface_defects/wood_defects.npz`, the wood-defect images from Lab~4: 15,701 colour photos, $32 times 32$ pixels, of seven defect types on sawn boards (Kodytek, Bodzas and Bilik, 2022). \
 
-  #strong[Notebook.] `all_experiments/lab07_deep_learning_cnn/lab07_deep_learning_cnn_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab07_deep_learning_cnn/lab07_deep_learning_cnn_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, `results/lab07/`, the weights with their card and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -34,8 +33,8 @@
   [Finish],
   [Save the evidence; then train longer and try a one-block CNN],
   [12--14],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -121,11 +120,7 @@
   #strong[What it means.] 9,357 images to fit, 3,210 to validate and 3,134 sealed for the test, exactly Lab~4’s three groups of boards. Each image is three channels of $32 times 32$ values, so a network can compare its results with Lab~4’s on the very same test images.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 9,357 images to fit, 3,210 to validate, and 3,134 sealed for the test, each $3 times 32 times 32$.
-  ]
-]
+#labnext[the device and PyTorch version are printed and the three image groups have the size and shape shown above.]
 
 #labpartopen([Part B], [A first neural network and the training loop], [Questions 3--5 • Data: wood surface defects], [Build a dense network, write the training loop, and read its accuracy curves.])
 
@@ -201,12 +196,7 @@
   #strong[What it means.] The two curves move together and zigzag: up to 0.596, down to 0.485, never apart. This is not overfitting, which would open a gap between them; it looks like an optimizer whose steps are too large for nearly 400,000 weights fed with raw pixels, so each epoch lands somewhere new. A dense network must learn every pattern separately at every position, and 9,357 images are few for that.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The dense network has 394,247 weights.
-    - Its training and validation curves zigzag together between 0.49 and 0.60, ending at 0.556 on validation.
-  ]
-]
+#labnext[both learning curves are visible and you can explain whether their zigzag indicates overfitting.]
 
 #labpartopen([Part C], [A convolutional network], [Questions 6--10 • Data: wood surface defects], [Build a CNN, compare it with the dense network on the test images, and look at its mistakes and filters.])
 
@@ -341,13 +331,7 @@
   #strong[What it means.] Several filters have a warm side and a cool side: they respond to a change of brightness in one direction, an edge, like the filter you worked by hand in Chapter~#ref(<ch:cnn>). The maps of a test knot with a crack show the division of labour: some light up the dark knot, some the bright wood around it, some only the outline of the knot or the edges of the photo, and one stays almost blank for this image. Nobody told the network to look for edges or knots; they are what reduces the loss.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The CNN has 136,679 weights and reaches 0.704 validation accuracy after 10 epochs.
-    - Test accuracy: 0.633 for Lab~4’s PCA model, 0.549 for the dense network, 0.700 for the CNN.
-    - Live knots are found only 45% of the time, most often read as knots with cracks.
-  ]
-]
+#labnext[you compared all three models on the same test boards and inspected images for the weakest types and most frequent confusions. Allow about 0.02 either side of 0.70 for the CNN.]
 
 #labpartopen([Part D], [Save the weights with a card], [Question 11 • Data: the trained CNN], [Save the weights with a model card, and check that they reload.])
 
@@ -374,16 +358,12 @@
   #strong[What it means.] 537~KB is the 136,679 weights at four bytes each, plus a little bookkeeping. The card records the seven types, the input format, the architecture, the training settings and the test score. Without it, the weights are just numbers.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - `wood_cnn.pt` is 537~KB, and the reloaded network reproduces every test prediction.
-  ]
-]
+#labnext[the saved weights and card reload into a network that reproduces the test predictions.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 12--14], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 12--14], [Save the results and try the extension before reading its solution.])
 
 #labquestion(12)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -433,7 +413,7 @@
   #strong[What it means.] Validation keeps climbing to 0.741 at epoch 24, and training, at 0.749, is barely ahead of it: after 25 epochs this small CNN is still learning and has hardly begun to overfit, so more epochs would pay. Early stopping would keep the best epoch, which here is almost the last. The one-block CNN has almost twice the weights, 263,111, because its flattened vector is $16 times 16 times 16=4","096$ long, and it scores lower, 0.681 against 0.700. The second block earns its keep twice: its pooling shrinks the map before the expensive dense layer, and its filters can combine the first layer’s edges into larger shapes, such as the ring of a knot.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers. Each run trains for 10 epochs, a few seconds to a minute on a laptop CPU. Compare the size of each effect with the differences between runs you have already seen.
@@ -458,14 +438,4 @@
   / `Invalid device id`: You set `CUDA_VISIBLE_DEVICES` to an empty string. Use `-1`.
   / Tensors on different devices: Use `.to(DEVICE)` for the model and data, and `.cpu()` before plotting.
   / An image looks scrambled when plotted: PyTorch keeps colour first, $3 times 32 times 32$; matplotlib wants it last. Use `.permute(1, 2, 0)` before `imshow`, as Question~2 does.
-]
-
-#labchecklists[
-  #checklist[
-    - The device in use is printed with the PyTorch version.
-    - The training and validation curves are both plotted, and you can tell a zigzag from overfitting.
-    - The dense network and the CNN are compared with Lab~4’s baseline on the same test boards, and your CNN score is within about 0.02 of 0.70.
-    - The weakest types and the largest confusions are read from your own output, and inspected as images.
-    - `models/wood_cnn.pt` and its card are saved, and the reloaded model matches the one in memory.
-  ]
 ]

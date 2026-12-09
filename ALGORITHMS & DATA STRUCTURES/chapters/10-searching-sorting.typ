@@ -3,7 +3,7 @@
 
 = Searching and Sorting <ch:search-sort>
 
-#chapterguide[Know arrays, tree/heap concepts, and the Big-O notation used throughout earlier chapters.][trace linear and binary search, distinguish internal and external sorting, explain bubble/insertion/selection/merge/quick/heap sort at the level of the slides, and compare their stated running-time behavior.]
+#chapterguide[Arrays, trees, heaps, and Big-O.][Trace searching and sorting algorithms and compare their growth rates.]
 
 Searching retrieves an element from a data structure. Sorting rearranges data into a specified order. The Searching & Sorting deck places these topics together because sorted order can make some searches much faster.
 
@@ -490,8 +490,4 @@ relative order, which matters when sorting records by a secondary key.
   the data is already ordered and stop early. Selection sort cannot: it must scan the entire
   unsorted region to be sure it has found the minimum, so its best case is no better than its
   worst.
-]
-
-#questions[
-  Why does binary search require sorted data? Explain in one sentence how insertion sort and selection sort differ in the way they grow the sorted portion.
 ]

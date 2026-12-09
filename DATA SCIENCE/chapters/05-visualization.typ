@@ -3,11 +3,9 @@
 
 = Data Visualization and Communication <ch:visualization>
 
-#chapterguide[You should understand distributions, grouped comparisons, outliers, and relationships.][choose charts by analytical purpose; map variables to visual encodings; and write interpretations that do not overclaim.]
+#chapterguide[Distributions and grouped comparisons.][Match each analytical question to a readable chart.]
 
 == Choose the chart from the question
-
-A chart is an argument made with visual encodings. The plot type should match the task rather than personal preference.
 
 #utptable[
   #tabularx(
@@ -24,9 +22,7 @@ A chart is an argument made with visual encodings. The plot type should match th
 
 == Position is usually the strongest encoding
 
-Humans compare positions along a common axis more accurately than angles, areas, or 3D volumes. That is why a bar chart is often easier to read than a pie chart and why decorative 3D effects are rarely useful.
-
-#utpfig([Prefer encodings that support precise comparison when the analytical goal depends on small differences.], label: <fig:encoding-hierarchy>)[
+#conceptfig([Position gives the most precise comparisons.], [A common axis makes small differences easier to see.], label: <fig:encoding-hierarchy>)[
   #canvas(x: 16.06cm, {
     let encoding = (draw: mix(blue, 65%), fill: pale-blue, rounded: 1.8mm, line-width: 0.6974pt, text-width: 0.14 * 16.06, min-width: 0.18 * 16.06, min-height: 1.7, inner-xsep: 2.5mm, inner-ysep: 2.5mm, align: center, font: font("script", fill: navy))
     let precision = (line-width: 0.9963pt, draw: teal, end: arrow-tip("Stealth", length: 2.2mm, width: 1.6mm, line: 0.9963pt))
@@ -59,15 +55,11 @@ Humans compare positions along a common axis more accurately than angles, areas,
   })
 ]
 
-== Every visual encoding consumes attention
+== Use visual encodings selectively
 
-A chart encodes variables using position, length, colour, shape, size, angle, and sometimes texture. More encodings are not automatically better. Use the strongest channels for the variables most central to the question, and reserve colour or shape for secondary grouping only when it clarifies interpretation.
-
-Direct labels, meaningful axis titles, and a descriptive caption often improve comprehension more than additional decoration. A chart should be understandable without requiring the reader to reverse-engineer arbitrary abbreviations.
+Map the main comparison to position or length. Use colour, shape, or texture to clarify groups. Label values and axes directly, with units and meaningful names.
 
 == Histograms answer distribution questions
-
-Histogram appearance depends on bin boundaries. Too few bins hide structure; too many amplify noise. Use the chart to understand shape, then check conclusions across reasonable bin choices.
 
 ```r
 hist(wine$alcohol,
@@ -76,21 +68,21 @@ hist(wine$alcohol,
      main = "Distribution of alcohol measurements")
 ```
 
-#utpfig([All three panels contain the same alcohol measurements. Few bins hide local structure; many bins can make random sample noise look important.], label: <fig:viz-bin-choice>)[
+#utpfig([Same measurements, different bin widths. Check which patterns persist.], label: <fig:viz-bin-choice>)[
   #image("/DATA SCIENCE/figures/viz_histogram_bins.pdf", width: 91%)
 ]
 
 == Density, box, and violin-style views answer different questions
 
-A histogram or density estimate emphasises shape. A box plot emphasises median, quartiles, and outlier flags. A violin plot combines a density-like shape with a group comparison, but can suggest more precision than the sample supports when groups are small. Choose the representation that exposes the property the reader needs to compare.
+Histograms and density curves show shape. Box plots show medians, quartiles, and outlier flags. Violin plots show shape by group. Small groups make density estimates less reliable.
 
 == Box plots compare distributions compactly
 
-A box plot shows the median, quartiles, and potential outliers. It is effective for comparing several groups, but it hides detailed shape and sample-size differences unless additional context is provided.
-
-#utpfig([The same measurement can have overlapping but distinct group distributions. Box plots make medians and spread easy to compare, while the chapter’s scatterplot will show within-group relationships.], label: <fig:viz-boxplot>)[
+#utpfig([Compare medians and spread across the three species.], label: <fig:viz-boxplot>)[
   #image("/DATA SCIENCE/figures/viz_boxplot_species.pdf", width: 77%)
 ]
+
+Show group sizes or individual points when the reader needs to see sample size or shape.
 
 == Scatterplots are the default for two numeric variables
 
@@ -130,33 +122,26 @@ Every figure should support a short interpretation that names the variables, des
 
 Before publishing a chart, ask: Is the analytical question visible? Are units and population clear? Does the geometry match the variable type? Are scales honest and comparable? Is colour necessary and distinguishable? Are missing values or excluded groups acknowledged? Does the caption state the evidence rather than merely repeat the title? Could a reader misinterpret association as causation?
 
-#questions[
-  + Why is position on a common axis easier to compare than area?
-  + What can a scatterplot reveal that correlation alone cannot?
-  + Why should histogram conclusions be checked across reasonable bin widths?
-  + What makes an interpretation sentence stronger than a chart title alone?
-]
-
 == Worked visual design: red-wine quality
 
 The Red Wine Quality dataset contains 1,599 wines and an ordered quality score from 3 to 8. The outcome is numeric in storage but conceptually discrete and ordinal. That distinction affects chart design.
 
-#utpfig([Boxplots preserve the discreteness of the quality score while showing a systematic shift in the alcohol distribution. The figure supports comparison without pretending that every one-unit quality change is exactly equivalent.], label: <fig:viz-redwine-alcohol>)[
+#utpfig([Box plots keep the scores discrete and show how alcohol distributions shift.], label: <fig:viz-redwine-alcohol>)[
   #image("/DATA SCIENCE/figures/viz_wine_quality_alcohol.pdf", width: 82%)
 ]
 
 The correlation between alcohol and quality is about 0.48, but the boxplots communicate more: the quality groups overlap substantially and sample sizes are very unequal. Scores 5 and 6 dominate the dataset, whereas extreme scores are rare. A regression line alone would hide both facts.
 
 #note[
-  The best chart is not the chart with the most aesthetics. It is the chart whose visual encoding makes the comparison required by the question easy and honest.
+  An ordinal score preserves order. Equal steps between scores need separate justification.
 ]
 
 == A second visual-design case: when two discrete dimensions interact
 
 The Bike Sharing hourly table contains two discrete coordinates that are easy to lose in a sequence of separate bar charts: hour of day and weekday. A heatmap uses position in two dimensions and colour for mean demand, allowing the reader to scan for recurring temporal structure.
 
-#utpfig([The heatmap makes morning/evening weekday peaks and broader weekend daytime use visible in one compact display. A one-dimensional average by hour would blur some of this structure.], label: <fig:viz-bike-heatmap>)[
+#utpfig([Demand peaks at weekday commute hours and across a broader window on weekends.], label: <fig:viz-bike-heatmap>)[
   #image("/DATA SCIENCE/figures/viz_bike_heatmap.pdf", width: 80%)
 ]
 
-This example also illustrates a design principle: aggregation should match the visual question. Each cell is a mean across many observed hours. The chart is therefore suitable for a recurring pattern, but not for showing day-to-day volatility, weather shocks, or uncertainty around each cell. A professional report should not ask one graphic to answer all of those questions simultaneously.
+Each cell averages many hours. Use the heatmap to find recurring patterns. Daily plots or intervals can show volatility, weather shocks, and uncertainty around a mean.

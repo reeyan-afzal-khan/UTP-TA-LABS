@@ -504,23 +504,28 @@
 // ------------------------------------------------------ the shared styles
 // style/diagrams.tex: cells take the current \utpdiagramsize (see canvas).
 
-#let utpcell = (draw: blue, fill: pale-blue, cell: true, font: font("small", weight: "bold", fill: navy), inner-sep: 1pt)
-#let utphot = (draw: orange, fill: pale-orange, line-width: 1pt, cell: true, font: font("small", weight: "bold", fill: navy), inner-sep: 1pt)
-#let utpdone = (draw: green, fill: pale-teal, cell: true, font: font("small", weight: "bold", fill: navy), inner-sep: 1pt)
-#let utpdim = (draw: mix(muted, 45%), fill: pale-gray, cell: true, font: font("small", fill: muted), inner-sep: 1pt)
+#let diagram-blue = mix(blue, 76%)
+#let diagram-quiet = mix(muted, 80%, other: navy)
+#let utpcell = (draw: diagram-blue, fill: pale-blue, line-width: 0.55pt, cell: true,
+  font: font("small", weight: "bold", fill: navy), inner-sep: 1pt)
+#let utphot = (..utpcell, draw: orange, fill: pale-orange, line-width: 0.8pt)
+#let utpdone = (..utpcell, draw: teal, fill: pale-teal)
+#let utpdim = (..utpcell, draw: mix(muted, 47%), fill: pale-gray, font: font("small", fill: diagram-quiet))
 #let utpwall = (draw: navy, fill: mix(navy, 82%), cell: true, inner-sep: 1pt)
-#let utpnode = (shape: "circle", draw: blue, fill: pale-blue, min-size: 8mm, font: font("small", weight: "bold", fill: navy), inner-sep: 0.5pt)
-#let utpnodehot = (shape: "circle", draw: orange, fill: pale-orange, line-width: 1pt, min-size: 8mm, font: font("small", weight: "bold", fill: navy), inner-sep: 0.5pt)
-#let utpnodedone = (shape: "circle", draw: green, fill: pale-teal, min-size: 8mm, font: font("small", weight: "bold", fill: navy), inner-sep: 0.5pt)
-#let utpnodedim = (shape: "circle", draw: mix(muted, 45%), fill: pale-gray, min-size: 8mm, font: font("small", fill: muted), inner-sep: 0.5pt)
+#let utpnode = (shape: "circle", draw: diagram-blue, fill: pale-blue, line-width: 0.55pt,
+  min-size: 8mm, font: font("small", weight: "bold", fill: navy), inner-sep: 0.5pt)
+#let utpnodehot = (..utpnode, draw: orange, fill: pale-orange, line-width: 0.8pt)
+#let utpnodedone = (..utpnode, draw: teal, fill: pale-teal)
+#let utpnodedim = (..utpnode, draw: mix(muted, 47%), fill: pale-gray, font: font("small", fill: diagram-quiet))
 #let utparrow = (draw: teal, line-width: widths.thick, end: arrow-tip("Stealth", length: 2.2mm, line: widths.thick, color: teal))
 #let utpptr = (draw: blue, line-width: widths.semithick, end: arrow-tip("Stealth", length: 2mm, line: widths.semithick, color: blue))
 #let utpdash = (draw: red, line-width: widths.semithick, dash: "dashed", end: arrow-tip("Stealth", length: 2mm, line: widths.semithick, color: red))
 #let utpedge = (draw: teal, line-width: widths.thick)
-#let utplabel = (font: font("script", fill: muted), inner-sep: 1pt)
+#let utplabel = (font: font("script", fill: diagram-quiet), inner-sep: 1pt)
 #let utptag = (font: font("script", weight: "bold", fill: orange), inner-sep: 1pt)
 #let utpbrace = (draw: muted, line-width: widths.semithick, amplitude: 4pt, raise: 2pt)
-#let utpstep = (draw: navy, fill: white, rounded: 1.5mm, min-height: 0.75, font: font("script", fill: navy), align: center, inner-sep: 2pt)
+#let utpstep = (draw: diagram-blue, fill: pale-blue, line-width: 0.6pt, rounded: 1.5mm,
+  min-height: 0.75, font: font("script", fill: navy), align: center, inner-sep: 2pt)
 #let utpstage = utpstep
 #let utppanel = (draw: mix(blue, 30%), fill: white, rounded: 1.5mm, inner-sep: 2.5mm)
 #let utpbox = (draw: blue, fill: pale-blue, rounded: 2mm, align: center, font: font("small", fill: navy), inner-sep: 2.2mm)
@@ -627,7 +632,7 @@
 #let bcastalt = (draw: mix(orange, 55%), fill: mix(pale-orange, 70%), rounded: 2mm, dash: (3pt, 2pt))
 #let bcasttag = (font: font("script", weight: "bold", fill: navy), inner-sep: 1.5pt)
 #let costlabel = (font: font("script", weight: "bold", fill: teal), inner-sep: 1pt, fill: white, rounded: 0.5mm)
-#let figcap = (font: font("script", fill: muted), align: center)
+#let figcap = (font: font("script", fill: diagram-quiet), align: center)
 // Protocol field layouts: \protorow and \prototicks.
 #let hdrbase = (draw: mix(navy, 55%), min-height: 8mm, align: center, font: font("script", fill: navy), inner-sep: 1pt, anchor: "west")
 #let hdrb = (..hdrbase, fill: pale-blue)
@@ -689,11 +694,11 @@
 #let layernum = (font: font("script", fill: muted), inner-sep: 1pt)
 
 // ----------------------------------------------- diagrams/process.tex
-#let _procbox(draw, fill, font-fill: navy, weight: "bold") = (draw: draw, fill: fill, rounded: 2mm,
+#let _procbox(draw, fill, font-fill: navy, weight: "bold") = (draw: draw, fill: fill, rounded: 1.5mm, line-width: 0.6pt,
   min-width: 2.35cm, min-height: 0.82cm, align: center, font: font("script", weight: weight, fill: font-fill), inner-sep: 1.6mm)
-#let procstep = _procbox(blue, pale-blue)
+#let procstep = _procbox(diagram-blue, pale-blue)
 #let procdoc = (draw: blue, fill: white, rounded: 1.2mm, min-width: 2.2cm, min-height: 0.8cm, align: center, font: font("script", fill: navy), inner-sep: 1.4mm)
-#let procgood = _procbox(green, pale-teal)
+#let procgood = _procbox(teal, pale-teal)
 #let procbad = _procbox(red, pale-red)
 #let procwarn = _procbox(orange, pale-orange)
 #let procquiet = _procbox(mix(muted, 45%), pale-gray, font-fill: muted, weight: "regular")
@@ -737,6 +742,8 @@
 #let fclabel = (font: font("tiny", fill: muted), inner-sep: 1.5pt)
 
 // ----------------------------------------------- style/course-map.tex
+#import "figures.typ": utpfigure, labvisual, labgraphic
+
 #let card = (draw: blue, fill: pale-blue, rounded: 2mm, min-width: 3.99cm, min-height: 1.88cm, align: left,
   inner-xsep: 3.2mm, inner-ysep: 1.6mm, font: font("small", fill: navy))
 #let finalcard = (..card, draw: teal, fill: pale-teal)
@@ -755,29 +762,65 @@
   text(size: sizes.script, fill: mix(muted, 80%, other: navy), summary)
 })
 
+// Place up to three stages per row, with the reading direction following the arrows.
+#let coursemap(..steps, final-label: none) = {
+  let stages = steps.pos()
+  utpfigure(canvas({
+    for (index, (title, summary)) in stages.enumerate() {
+      let final = index == stages.len() - 1
+      let previous = "stage" + str(index - 1)
+      let position = if index == 0 { (0, 0) }
+        else if calc.rem(index, 3) == 0 { below-of(previous, 0.58) }
+        else if calc.rem(index, 6) < 3 { right-of(previous, 0.66) }
+        else { left-of(previous, 0.66) }
+      let number = str(index + 1)
+      let stage = if final and final-label != none { final-label }
+        else { [STAGE #(if index < 9 { "0" })#number] }
+      let name = "stage" + str(index)
+      node(position, coursemapcard(stage, title, summary), name: name, ..(if final { finalcard } else { card }))
+      if index > 0 { connect(previous, name, ..arr) }
+    }
+  }))
+}
+
 // -------------------------------------------------------- lab flow visuals
-#import "figures.typ": labvisual, labgraphic
+// Fit the path to the page with explicit gaps for the arrow shafts and tips.
+#let lab-flow-node = (..utpstep, inner-xsep: 2.1mm, inner-ysep: 2mm,
+  font: font("small", fill: navy), line-width: 0.6pt)
+
+// Measure at the node's actual text width and keep an even row with a clear gutter.
+#let lab-flow-row(title, labels, width, minimum) = context {
+  let heights = labels.map(label => measure(block(width: width, {
+    set text(size: sizes.small, top-edge: top-edge, bottom-edge: bottom-edge)
+    let leading = leading-for("small")
+    set par(justify: false, leading: leading, spacing: leading)
+    label
+  })).height)
+  let height = calc.max(minimum, calc.max(..heights) + 2 * lab-flow-node.inner-ysep)
+  labvisual(title, labgraphic(canvas({
+    for (i, label) in labels.enumerate() {
+      let pos = if i == 0 { (0, 0) } else { right-of("step-" + str(i - 1), 0.65) }
+      let final = i == labels.len() - 1
+      node(pos, label, name: "step-" + str(i), ..lab-flow-node,
+        draw: if final { teal } else { diagram-blue },
+        fill: if final { pale-teal } else { pale-blue }, text-width: width, min-height: height)
+    }
+    for i in range(labels.len() - 1) { connect("step-" + str(i), "step-" + str(i + 1), ..arr) }
+  })))
+}
 
 // \courselabflow{a}{b}{c}{d}: four numbered steps joined by arrows.
-#let courselabflow(a, b, c, d) = labvisual([From setup to verified result], labgraphic(canvas({
-  for (i, body) in (a, b, c, d).enumerate() {
-    let pos = if i == 0 { (0, 0) } else { right-of("s" + str(i - 1), 0.35) }
-    // (the picture's font=\small is overridden by utpstep's \scriptsize, as in TikZ)
-    node(pos, [*#(i + 1)* \ #body], name: "s" + str(i), ..utpstep, text-width: 2.5, min-height: 1.15)
-  }
-  for i in range(3) { connect("s" + str(i), "s" + str(i + 1), ..utparrow) }
-})))
+#let courselabflow(a, b, c, d, title: [From setup to verified result]) = {
+  let labels = (a, b, c, d).enumerate().map(((i, body)) => [*#(i + 1)* \ #body])
+  lab-flow-row(title, labels, 2.65cm, 1.5cm)
+}
 
 // \courselabtrace{title}{head}{body}{head}{body}{head}{body}: three stages.
-#let courselabtrace(title, h1, b1, h2, b2, h3, b3) = labvisual(title, labgraphic(canvas({
-  let fills = (pale-blue, pale-blue, pale-teal)
-  for (i, (h, b)) in ((h1, b1), (h2, b2), (h3, b3)).enumerate() {
-    let pos = if i == 0 { (0, 0) } else { right-of("t" + str(i - 1), 0.4) }
-    node(pos, [*#h* \ #v(3pt) #b], name: "t" + str(i), ..utpstep, fill: fills.at(i),
-      text-width: 3.4, min-height: 1.8, align: left)
-  }
-  for i in range(2) { connect("t" + str(i), "t" + str(i + 1), ..utparrow) }
-})))
+#let courselabtrace(title, h1, b1, h2, b2, h3, b3) = {
+  let labels = ((h1, b1), (h2, b2), (h3, b3)).map(
+    ((head, body)) => align(left, [*#head* \ #v(3pt) #body]))
+  lab-flow-row(title, labels, 4.05cm, 2.15cm)
+}
 
 // \begin{utpcompactlabfigure}[title]: a lab frame for a drawing on a smaller grid.
 #let utpcompactlabfigure(title, body) = labvisual(title, body)

@@ -1,9 +1,9 @@
 #import "/.shared/typst/utp.typ": *
 #unit("chapters", "00-getting-started-linux-wsl")
 
-#chapter-star[Your Linux Toolkit and Environment Setup]
+#chapter-star[Your Linux Toolkit and Environment Setup] <ch:linux-toolkit>
 
-#chapterguide[No Linux experience is required. You need a computer where you can use Linux, WSL, or a Linux virtual machine.][identify the course folder, open a Linux shell, edit source in Vim, compile with GCC, run a program, and prepare Git/SSH for saving course work.]
+#chapterguide[Linux, Ubuntu on WSL 2, or an Ubuntu container or VM.][Edit with Vim, compile with GCC, run a program, and set up Git/SSH.]
 
 The practicals use a #strong[command-line workflow]. Linux is the reference environment because the processes, files, permissions, IPC objects, and other OS concepts used in the course are easy to observe there.
 
@@ -13,47 +13,19 @@ Keep the supplied structure unchanged. The lab pages print source directly from 
 
 ```bash
 OPERATING SYSTEMS/
-|-- Lab01/
-|   |-- directory_list.c
-|   |-- fork_demo.c
-|-- Lab02/
-|   |-- file_copy.c
-|   |-- file_info.c
-|   |-- mini_grep.c
-|   |-- sample.txt
-|-- Lab03/
-|   |-- events.log
-|   |-- log_summary.sh
-|   |-- process_summary.sh
-|   |-- system_report.sh
-|-- Lab04/
-|   |-- fcfs.c
-|   |-- priority.c
-|   |-- round_robin.c
-|   |-- sjf.c
-|-- Lab05/
-|   |-- pipe_demo.c
-|   |-- producer_consumer_sim.c
-|   |-- shm_reader.c
-|   |-- shm_writer.c
-|-- Lab06/
-|   |-- banker.c
-|   |-- threads_demo.c
-|-- Lab07/
-|   |-- best_fit.c
-|   |-- first_fit.c
-|   |-- worst_fit.c
-|-- Lab08/
-|   |-- fifo.c
-|   |-- lfu.c
-|   |-- lru.c
-|-- Lab09/
-|   |-- directory_walk.c
-|   |-- make_demo_tree.c
-|-- Lab10/
-|   |-- binary_records.c
-|   |-- indexed_allocation.c
-|   |-- text_records.c
+|-- all_experiments/
+|   |-- Lab01/
+|   |   |-- directory_list.c
+|   |   |-- fork_demo.c
+|   |-- Lab02/ ... Lab10/
+|   |-- VIM-QUICK-REFERENCE.md
+|-- chapters/
+|-- labs/
+|-- setup_lab/
+|   |-- setup.bat
+|   |-- setup.sh
+|   |-- README.md
+|-- main.typ
 |-- README.md
 ```
 
@@ -66,7 +38,7 @@ OPERATING SYSTEMS/
     header: ([Platform], [Recommended route], [What you use in the labs]),
     [Linux], [Native Linux], [Terminal, Vim, GCC, Bash],
     [Windows], [WSL 2 with Ubuntu], [Ubuntu/WSL terminal],
-    [macOS], [macOS Terminal], [Terminal and compiler],
+    [macOS], [Ubuntu container or virtual machine], [Linux terminal inside Ubuntu],
   )
 ]
 
@@ -77,7 +49,7 @@ WSL lets Windows run a Linux environment alongside Windows. Your Windows desktop
 Open #strong[PowerShell or Windows Terminal as Administrator]:
 
 ```bash
-wsl --install
+wsl --install -d Ubuntu
 ```
 
 Restart if Windows asks. Open #strong[Ubuntu], create a Linux username and password, then verify from PowerShell:
@@ -110,14 +82,16 @@ wsl --list --verbose
 
 #heading(depth: 2, numbering: none)[Install the command-line tools]
 
-On Ubuntu, Debian, or WSL:
+From the `OPERATING SYSTEMS` folder in an Ubuntu, Debian, or WSL terminal, run:
 
 ```bash
-sudo apt update
-sudo apt install build-essential gdb make vim git openssh-client
+sh setup_lab/setup.sh
+sh setup_lab/setup.sh --check
 ```
 
-Verify the core tools:
+From a Windows checkout with Ubuntu on WSL 2 already set up, use `.\setup_lab\setup.bat` from PowerShell. On macOS, start Docker Desktop, run `sh setup_lab/setup.sh` from the course folder, then run `sh setup_lab/setup.sh --shell` to enter Ubuntu. The course's `setup_lab/README.md` has the prerequisites and troubleshooting steps for each platform.
+
+The setup check builds and runs the process and threading examples. You can also inspect the core tools from Linux:
 
 ```bash
 gcc --version
@@ -126,11 +100,10 @@ git --version
 uname -a
 ```
 
-For WSL, keep Linux course work in the Linux home directory rather than under `/mnt/c`:
+For WSL, keep your working copy of the course in your Linux home directory so file permissions and links work as expected:
 
 ```bash
-mkdir -p ~/operating-systems
-cd ~/operating-systems
+cd ~/UTP-TA-LABS/'OPERATING SYSTEMS'
 pwd
 ```
 

@@ -12,9 +12,7 @@
 
   #strong[Data.] `all_datasets/lab04-AirQuality.csv` (UCI Air Quality, hourly sensor readings). \
 
-  #strong[Notebook.] `all_experiments/lab04_fuzzy_anfis_worked.ipynb`; inference and ANFIS training are implemented with NumPy, SciPy and scikit-learn. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab04/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab04_fuzzy_anfis_worked.ipynb`; inference and ANFIS training are implemented with NumPy, SciPy and scikit-learn.
 ]
 
 #labsetup[
@@ -39,7 +37,9 @@
   #emph[Answer.] Mild is $(20-12)\/10=0.8$ and comfortable is 1; all others are 0. Low $=0$, medium $=min(0.8,1)=0.8$, high $=0$. Only the medium output triangle is clipped, and it is symmetric about 50, so the centroid is 50 %.
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab04_fuzzy_anfis_worked.py", first: 1, last: 7, lang: "python")
 
@@ -107,6 +107,8 @@
   #strong[What it means.] About 19 % for the cool, dry point, 50 % for the mild, comfortable point, and over 80 % for the hot or humid points: every fixed point lands in its expected band. The surface rises towards the hot-and-humid corner without steps, because overlapping memberships blend neighbouring rules.
 ]
 
+#labnext[All five operating points are in their expected bands and the control surface rises smoothly toward hot, humid conditions.]
+
 #labquestion(4)[Prepare the ANFIS task][
   Predict the reference CO concentration `CO(GT)` from the two metal-oxide sensors `PT08.S1(CO)` and `PT08.S2(NMHC)`. Keep complete rows only, split 70/15/15 with seed 42, standardise the inputs with training statistics only, and save the split.
 ]
@@ -143,8 +145,12 @@
   #strong[What it means.] Both ANFIS candidates beat the linear baseline on validation RMSE, and three memberships per input is marginally better than two, so it is selected. The choice is made without looking at the test columns. The class maps onto the five ANFIS layers: Gaussian memberships (layer 1), rule strengths and their normalisation (layers 2--3) in `_weights`, linear rule outputs (layer 4) in `_design`, and the weighted sum (layer 5) in `predict`. L-BFGS-B differs slightly between SciPy versions, so your third decimal may differ from this reference; the ordering of the models should not.
 ]
 
+#labnext[The 5,140/1,102/1,102 split is verified and the ANFIS size is selected by validation RMSE alone.]
+
 #labquestion(6)[Evaluate once on the test data][
-  Report test RMSE and MAE for the baseline and the selected ANFIS, save the predicted-versus-actual figure, and say whether the extra complexity is justified.
+  Report test RMSE and MAE for both models. Save the predicted-versus-actual figure and judge whether the extra complexity is worth the RMSE change from about 0.537 to 0.467. In your notebook, justify the ANFIS size, explain why test data cannot guide selection, and state one limitation of the random split.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab04/` files.
 ]
 
 #labanswer[
@@ -179,18 +185,4 @@
   / `nan` from `ventilation`: No rule fired for that reading. See the debugging task above.
   / Slightly different ANFIS numbers: Expected across SciPy versions. Report your own numbers; the ordering should hold.
   / `LinAlgError: Singular matrix`: You removed the ridge term in `_solve_outputs`. Restore it.
-]
-
-#checklist[
-  - $-200$ values are treated as missing, and 9,357 hourly rows remain after cleaning.
-  - The five fixed operating points land in their expected bands, and the control surface rises smoothly towards the hot-and-humid corner.
-  - The split has 5,140, 1,102 and 1,102 rows, and the scaler is fitted on the training rows only.
-  - The ANFIS candidate is chosen by validation RMSE before the test set is used.
-  - The selected ANFIS lowers test RMSE relative to linear regression (about 0.467 against 0.537).
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, including the cells you added for the exercises, and the generated `results/lab04/` folder.
-  - Add a short conclusion: justify the selected ANFIS size, explain why test data cannot guide model selection, and state one limitation of the random split.
 ]

@@ -1,19 +1,26 @@
 #import "/.shared/typst/utp.typ": *
 
-#utpcompactlabfigure[Separate fields versus one shared storage area][
+#labvisual[Separate fields versus one shared storage area][
   #labgraphic[
-    #canvas(compact: true, {
-      node((2, 1), [structure: separate members], font: font("small"), ..utplabel)
-      node((0, 0), [count], font: font("small"), ..utpcell, min-width: 2)
-      node((2.2, 0), [reading], font: font("small"), ..utpcell, min-width: 2)
-      node((4.4, 0), [grade], font: font("small"), ..utpcell, min-width: 2)
-      node((2, -1.1), [union: use the member most recently written], font: font("small"), ..utplabel)
-      node((0, -2), [`u.count = 42` \
-    read count: 42], name: "a", font: font("small"), ..utpstep, text-width: 3.4, align: center)
-      node((6, -2), [`u.reading = 3.75` \
-    read reading: 3.75], name: "b", font: font("small"), ..utpstep, text-width: 3.7, align: center)
-      connect("a", "b", ..utparrow)
-      node(along("a", "b", t: 50%), [same storage], font: font("small"), ..utplabel, anchor: "south")
+    #canvas({
+      let section = (font: font("small", weight: "semibold", fill: navy), align: center)
+      let field = (..utpstep, min-width: 2.8, min-height: 0.9, font: font("small", weight: "bold", fill: navy))
+      let write = (..utpstep, text-width: 3.15, min-height: 1.36,
+        inner-xsep: 2.2mm, inner-ysep: 1.8mm, font: font("small", fill: navy))
+
+      node((3.65, 2.06), [Structure · Separate members], ..section)
+      for (x, label) in ((0, [count]), (3.65, [reading]), (7.3, [grade])) {
+        node((x, 1.18), label, ..field)
+      }
+
+      node((3.65, 0.12), [Union · Read the last-written member], ..section)
+      node((0.4, -1.05), [`u.count = 42` \
+        Read count: 42], name: "before", ..write)
+      node((6.9, -1.05), [`u.reading = 3.75` \
+        Read reading: 3.75], name: "after", ..write, draw: teal, fill: pale-teal)
+      connect("before", "after", ..arr)
+      node(along("before", "after"), [Same storage],
+        anchor: "south", yshift: 4pt, font: font("footnote", fill: diagram-quiet))
     })
   ]
 ]

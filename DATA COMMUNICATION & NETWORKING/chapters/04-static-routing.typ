@@ -3,7 +3,7 @@
 
 = Static Routing <ch:static-routing>
 
-#chapterguide[Interface addressing, VRP navigation, and direct-link verification from Lab 2.][Read a routing table, explain why remote networks initially fail, configure next-hop static routes, use route preference for a backup path, and verify reachability.]
+#chapterguide[Review Lab~2 addressing, VRP views, and direct-link tests.][Read the routing table and verify next-hop and backup static routes.]
 
 == The topology: three routers and three transit networks
 
@@ -87,20 +87,19 @@ After addressing, each router can reach its direct neighbors. R2 cannot reach R3
 
 === How the match is chosen
 
-Several entries can match one destination. The router does not take the
-first, or the cheapest: it takes the one with the longest prefix, which
-means the most specific. Preference only breaks ties between routes of
-#emph[equal] prefix length.
-
-#utpfig([Forwarding `10.0.3.3`. Three entries match; the `/24` wins because it is the most specific. The default route is the fallback that matches everything and therefore always loses.], label: <fig:lpm>)[
+#conceptfig([The longest matching prefix wins.], [Three example routes match `10.0.3.3`. The selected `/24` sends the packet to `10.0.23.3`.], label: <fig:lpm>)[
   #canvas({
-    node((0.1, 0.95), [destination 10.0.3.3], font: font("small", fill: navy, family: "mono"))
-    connect((-2.6, 0.6), (9.4, 0.6), draw: mix(muted, 50%))
+    let heading = (anchor: "west", font: font("script", weight: "bold", fill: navy))
+    node((0.1, 1.32), [destination 10.0.3.3], font: font("small", fill: navy, family: "mono"))
+    node((-2.6, 0.74), [Route prefix], ..heading)
+    node((-0.25, 0.74), [Next hop], ..heading)
+    node((2, 0.74), [Match], ..heading)
+    connect((-2.6, 0.45), (9.4, 0.45), draw: mix(muted, 50%))
     node((-2.6, 0), [0.0.0.0/0], ..hdrm, min-width: 2.3, anchor: "west", font: font("script", family: "mono"))
-    node((-0.25, 0), [10.0.23.3], ..hdrm, min-width: 2.1, anchor: "west", font: font("script", family: "mono"))
+    node((-0.25, 0), [10.0.12.1], ..hdrm, min-width: 2.1, anchor: "west", font: font("script", family: "mono"))
     node((2, 0), [matches everything, least specific], anchor: "west", font: font("script", fill: muted))
     node((-2.6, -0.75), [10.0.0.0/8], ..hdrm, min-width: 2.3, anchor: "west", font: font("script", family: "mono"))
-    node((-0.25, -0.75), [10.0.23.3], ..hdrm, min-width: 2.1, anchor: "west", font: font("script", family: "mono"))
+    node((-0.25, -0.75), [10.0.12.1], ..hdrm, min-width: 2.1, anchor: "west", font: font("script", family: "mono"))
     node((2, -0.75), [matches, 8 bits agree], anchor: "west", font: font("script", fill: muted))
     node((-2.6, -1.5), [10.0.3.0/24], ..hdrg, min-width: 2.3, anchor: "west", font: font("script", family: "mono"))
     node((-0.25, -1.5), [10.0.23.3], ..hdrg, min-width: 2.1, anchor: "west", font: font("script", family: "mono"))
@@ -108,10 +107,15 @@ means the most specific. Preference only breaks ties between routes of
     node((-2.6, -2.25), [10.0.13.0/24], ..hdrm, min-width: 2.3, anchor: "west", font: font("script", family: "mono"))
     node((-0.25, -2.25), [10.0.23.3], ..hdrm, min-width: 2.1, anchor: "west", font: font("script", family: "mono"))
     node((2, -2.25), [does not match], anchor: "west", font: font("script", fill: muted))
-    node((6.3, -1.5), [$arrow.l$ installed, packet sent to 10.0.23.3], anchor: "west", font: font("script", weight: "bold", fill: green))
-    node((-2.6, -2.95), [Read the mask as “how many leading bits must agree”. A /24 pins three octets; a /0 pins none.], anchor: "west", font: font("tiny", fill: muted))
+    node((6.3, -1.5), [$arrow.l$ selected for this packet], anchor: "west", font: font("script", weight: "bold", fill: green))
   })
 ]
+
+The prefix length is the number of leading address bits that must agree. In
+the figure, the default route `/0` checks no bits, `/8` checks the first octet,
+and a `/24` checks the first three. Of the entries that match, the longest
+prefix is the most specific. A default route is the fallback. When routes have
+the same matching prefix length, preference distinguishes their sources.
 
 == Static-route syntax in this lab
 
@@ -141,35 +145,7 @@ On the lab’s VRP image, a static route has default preference 60, so the prima
 
 == Backup static routes and route preference
 
-The alternate path through R1 uses a higher, less-preferred value, so it remains a backup.
-
-```terminal
-[R2] ip route-static 10.0.13.0 255.255.255.0 10.0.12.1 preference 80
-[R2] ip route-static 10.0.3.0 24 10.0.12.1 preference 80
-```
-
-The route through R3 (preference 60) wins over the backup through R1 (80) until the primary path fails.
-
-#utpfig([Huawei default route preferences. Lower wins. The lab’s backup route sits at 80 purely because it is above the static default of 60 --- any value above 60 would work.], label: <fig:preference>)[
-  #canvas({
-    for (x, p, name, st) in ((0, 0, "Direct", hdrg), (2.15, 10, "OSPF", hdrb), (4.3, 60, "Static", hdro), (6.45, 80, "Static backup", hdrm), (8.6, 100, "RIP", hdrm)) {
-      node((x, 0), [#strong[#p] \
-   #name], ..st, min-width: 2, min-height: 1.05, align: center, font: font("script", fill: navy))
-    }
-    connect((-1.15, -0.85), (9.75, -0.85), line-width: widths.thick, draw: muted, end: arrow-tip("Stealth", length: 2.5mm, line: widths.thick))
-    node((-1.1, -1.2), [preferred], font: font("script", fill: green), anchor: "west")
-    node((9.7, -1.2), [ignored while a better route exists], font: font("script", fill: muted), anchor: "east")
-  })
-]
-
-#note[
-  Preference decides which #emph[protocol] to believe when two of them
-  offer a route to the same prefix. It is compared only after longest-prefix
-  match has already narrowed the field, which is why a `/24` static
-  route still beats a `/8` OSPF route despite the worse preference.
-]
-
-#utpfig([Only one route is installed at a time; the other waits. Lower preference wins: both routes stay configured, but the routing table shows only the better one. The backup is not a second path carrying traffic --- it is a replacement that appears when the first is withdrawn.], label: <fig:static-backup>)[
+#conceptfig([The backup takes over when the primary disappears.], [R2 changes the installed next hop for the same destination prefix.], label: <fig:static-backup>)[
   #canvas({
     node((0, 0), [Primary up], name: "t1", font: font("script", weight: "bold", fill: navy))
     node(below-of("t1", 0.4), [R2], name: "a2", ..router)
@@ -196,8 +172,39 @@ The route through R3 (preference 60) wins over the backup through R1 (80) until 
   })
 ]
 
+Both routes stay configured for each destination prefix. R2 installs the route
+through R3 with preference 60 while its next hop is reachable. The route through
+R1 has preference 80 and is installed if the primary route is withdrawn.
+
+```terminal
+[R2] ip route-static 10.0.13.0 255.255.255.0 10.0.12.1 preference 80
+[R2] ip route-static 10.0.3.0 24 10.0.12.1 preference 80
+```
+
+#utpfig([Default preferences in the lab’s Huawei VRP image. The backup uses 80 because it is higher than the static default of 60.], label: <fig:preference>)[
+  #canvas({
+    for (x, p, name, st) in ((0, 0, "Direct", hdrg), (2.15, 10, "OSPF", hdrb), (4.3, 60, "Static", hdro), (6.45, 80, "Static backup", hdrm), (8.6, 100, "RIP", hdrm)) {
+      node((x, 0), [#strong[#p] \
+   #name], ..st, min-width: 2, min-height: 1.05, align: center, font: font("script", fill: navy))
+    }
+    connect((-1.15, -0.85), (9.75, -0.85), line-width: widths.thick, draw: muted, end: arrow-tip("Stealth", length: 2.5mm, line: widths.thick))
+    node((-1.1, -1.2), [preferred], font: font("script", fill: green), anchor: "west")
+    node((9.7, -1.2), [ignored while a better route exists], font: font("script", fill: muted), anchor: "east")
+  })
+]
+
+#note[
+  Lower preference wins among eligible routes to the same prefix. To forward a
+  packet, the router then looks for the longest match among its installed
+  routes. A matching `/24` static route can therefore beat a `/8` OSPF route.
+]
+
 #warning[
-  Failover is not instant. The router must first decide the next hop is unreachable, and only then install the backup. Expect to lose several pings during the switch --- that gap is the cost of detection, and it is why fast-converging protocols like OSPF (Chapter~@ch:ospf) exist.
+  A static backup takes effect after the router detects that the primary next
+  hop is unreachable. Some pings may be lost in the transition. A failure
+  farther along the path can leave the next hop reachable and the primary route
+  installed. Dynamic routing can propagate changes farther along the path
+  (Chapter~@ch:ospf).
 
   One supplied slide shows `255.255.25.0` while explaining a /24 mask. Elsewhere the same lab consistently uses /24, whose decimal form is `255.255.255.0`. The notes follow the lab’s /24 objective and flag the source typo rather than treating it as a new subnet mask.
 ]
@@ -214,11 +221,4 @@ The route through R3 (preference 60) wins over the backup through R1 (80) until 
 
 #checklist[
   Use both routing-table and ping evidence: one proves the route is installed; the other proves forwarding works.
-]
-
-#questions[
-  + Why can R2 reach a directly connected network without a static route?
-  + What information does the next-hop address provide?
-  + Why is the backup route configured with a preference value of 80 rather than 60?
-  + Which command proves that the route exists before you test it with ping?
 ]

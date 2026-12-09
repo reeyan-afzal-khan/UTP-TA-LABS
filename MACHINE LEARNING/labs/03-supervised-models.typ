@@ -7,15 +7,14 @@
 #labproject[Neighbors, naive Bayes, trees, ensembles, and support vector machines on one workflow][
   #strong[Read first.] Chapters~#ref(<ch:knn-nb>)--#ref(<ch:svm>). \
 
-  #strong[Goal.] Compare model families under Lab~2’s fixed validation workflow on a hard, real credit problem: see the boundary each family draws, read a tree’s rules and watch it overfit, check whether ensembles earn their cost, and tune an SVM’s two dials. \
+  #strong[Goal.] Use Lab~2’s validation workflow on loan defaults. Compare decision boundaries, inspect tree overfitting, compare ensembles, and tune an SVM. \
 
-  #strong[Scenario.] A lender wants to know which applicants will default, and the used-car dealer from Lab~2 wants better prices than a straight line. You decline to pick a model from reputation: hold the split and metric fixed, change one family at a time, and let the evidence decide, including when it says the simpler model is enough. \
+  #strong[Scenario.] Predict loan defaults and improve used-car price estimates. Hold the split and metric fixed while comparing model families, including simpler options. \
 
   #strong[Data.] In `all_datasets/supervised/`: `lending_club/lending_club_2014_2015.zip`, 100,000 finished personal loans that Lending Club, a US lender, issued in 2014 and 2015; `used_cars/used_cars.zip` from Lab~2; and `sms_spam/sms_spam.csv`, 5,572 text messages from the UCI repository, in the Try-it. \
 
-  #strong[Notebook.] `all_experiments/lab03_supervised_models/lab03_supervised_models_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab03_supervised_models/lab03_supervised_models_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, `results/lab03/`, the saved SVM and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -34,8 +33,8 @@
   [Finish],
   [Save the evidence; then classify text messages as spam],
   [14--16],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -206,12 +205,7 @@
   #strong[What it means.] Three shapes, one score. Defaults are scattered through every region of the plane, and the risk rises smoothly with the interest rate, so any reasonable boundary does as well as any other. On two columns the families score within 0.02 of the thirteen-column models of Question~4: the interest rate carries most of the signal, a point Exercise~4 measures. On noisy credit data the data, not the algorithm, sets the ceiling.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 959 validation defaults, so always saying “repaid” is already 0.808 accurate.
-    - KNN reaches ROC AUC 0.723 and average precision 0.379; naive Bayes 0.716 and 0.350.
-  ]
-]
+#labnext[the first two models share the same data and metrics, and all eight post-loan fields are excluded.]
 
 #labpartopen([Part B], [One tree: readable rules and overfitting], [Questions 6--8 • Data: Lending Club loans], [Fit a tree small enough to read, see what it learned about lending, then watch a deeper tree overfit.])
 
@@ -314,12 +308,7 @@
 
 #include "visuals/03-supervised-models-chapter.typ"
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The depth-3 tree flags no loan at 0.5, yet ranks them with ROC AUC 0.715; its leaves run from 5.5% to 47.5% default.
-    - Validation average precision peaks at depth~4 (0.350), while training keeps climbing to 1.000.
-  ]
-]
+#labnext[you can read the tree’s highest-risk rule and explain why the depth-3 tree flags no loans at a threshold of 0.5.]
 
 #labpartopen([Part C], [Many trees: forest against boosting], [Questions 9--10 • Data: used-car listings from Cars.com], [Compare two tree ensembles on Lab~2’s used-car prices, and see which features they rely on.])
 
@@ -381,12 +370,7 @@
   #strong[What it means.] The boosted trees miss a typical listing by \$4,453 and explain 84.3% of the variation in price, against Lab~2’s straight line at \$9,009 and 57.5%, and its log-price line at \$7,695. Age and mileage matter most, then the make and the model: the trees found how a car loses value, and which car it is, without a single hand-made feature. Permutation importance measures what the model uses, not what causes a price, and two related columns, such as make and model, share their credit.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Cross-validated log-RMSE: 0.2083 for the forest, 0.1941 for boosting.
-    - Boosting misses a typical listing by \$4,453, with $R^2$ 0.843 in dollars; age and mileage matter most.
-  ]
-]
+#labnext[you can use the fold spread to judge the improvement from the forest to boosting.]
 
 #labpartopen([Part D], [Support vector machines], [Questions 11--13 • Data: Lending Club loans], [Tune an SVM’s two dials by cross-validation, test it once on loans no part has seen, then save the model and check that it reloads.])
 
@@ -467,17 +451,12 @@
   #strong[What it means.] The file is large for a model of thirteen inputs, because an SVM keeps its support vectors, the training loans that define its boundary, and on noisy data that is most of them; Exercise~3 counts them.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Best: RBF kernel, `C` = 0.1, `gamma` = 0.01; cross-validated ROC AUC 0.718, test 0.716.
-    - The reloaded model reproduces the test predictions.
-  ]
-]
+#labnext[the settings are chosen on training folds, the test loans are scored once, and the reloaded model reproduces those predictions.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 14--16], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 14--16], [Save the results and try the extension before reading its solution.])
 
 #labquestion(14)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -531,7 +510,7 @@
   #strong[What it means.] 403 messages are exact repeats, which a careful project would drop before splitting. Naive Bayes wins on text, and it trains in an instant: its #emph[naive] assumption that words are independent is false, but it is a good enough approximation when there are thousands of weak clues. The words that most raise the spam odds are the vocabulary of a premium-rate scam. Unlike the loans, text gives every family a clear signal to find.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -556,14 +535,4 @@
   / Accuracy looks fine for every model: It is: always saying “repaid” is 80.8% accurate. Judge the models by ROC AUC and average precision, as the sheet does.
   / `ValueError: Input X contains NaN`: A tree, a plot or a model was given loans with gaps. Keep the imputer in every pipeline, and use the filled copies `Xt_train` and `Xt_valid` for the trees.
   / A loky or joblib message when the kernel stops: `n_jobs=-1` sometimes prints a harmless resource-tracker message on Windows when a pool closes. If the cell’s results printed, the run is fine.
-]
-
-#labchecklists[
-  #checklist[
-    - Every comparison in a part uses the same split and the same metric, and the eight columns written after the loan stay out of every model.
-    - $k$ and the SVM settings are chosen by cross-validation on training rows, and the test loans, which no part had seen, are scored once.
-    - You can read the depth-3 tree’s riskiest rule, and say why the tree flags no loan at 0.5.
-    - You can say why boosting’s win over the forest is real, using the fold spread.
-    - `models/loan_default_svm.joblib` reloads and reproduces the test predictions.
-  ]
 ]

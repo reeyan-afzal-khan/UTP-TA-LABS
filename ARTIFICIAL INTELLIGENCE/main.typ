@@ -13,9 +13,11 @@
 #include "chapters/course-map.typ"
 #show: mainmatter
 
+#part([Search and Problem Solving], body: lab-start(
+  [Start with route search. Compare which paths different algorithms find and how much work they do.],
+  <sec:lab01-search>,
+))
 #include "chapters/00-toolkit.typ"
-
-#part[Search and Problem Solving]
 #include "chapters/01-uninformed-search.typ"
 #include "labs/01-search-foundations.typ"
 

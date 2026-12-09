@@ -3,7 +3,7 @@
 
 = Production Planning: From Demand to a Feasible Production Plan <ch:production-planning>
 
-#chapterguide[You should know that Sales generates demand information and Supply Chain must turn that demand into physical products.][explain the production-planning hierarchy, distinguish common production approaches, connect forecasts to capacity and inventory decisions, and explain the role of a bill of materials and manufacturing order.]
+#chapterguide[Know how Sales supplies demand information to Supply Chain.][Turn a forecast into a capacity plan, bill of materials, and manufacturing order.]
 
 #note[
   This chapter follows Tutorial 3 (Production Planning) and Chapter 4 of the
@@ -156,15 +156,24 @@ customer demand, inventory holding, and capacity.
 
 == Demand management and detailed scheduling
 
-S&OP is deliberately aggregate. #term[Demand management] breaks the aggregate
-plan into individual products and shorter periods; #term[detailed scheduling]
-then fixes the actual runs. Longer runs reduce changeovers but raise inventory;
-shorter runs cut inventory but spend capacity on setup.
-
-#note[
-  S&OP decides “how much should the factory produce this month?” Detailed
-  scheduling decides “which product runs on which day, in what sequence?”
+#conceptfig([A monthly target becomes a daily sequence.], [An illustrative monthly target becomes a product plan for one week and two dated production runs.], label: <fig:plan-to-schedule>)[
+  #canvas({
+    let stage = (min-width: 3.95, text-width: 3.55, min-height: 1.5)
+    node((0, 0), [S&OP \
+      #fsize("script")[June: 40 bicycles]], name: "monthly", ..procstep, ..stage)
+    node(right-of("monthly", 0.55), [Demand management \
+      #fsize("script")[This week: 10 Road, 10 City]], name: "weekly", ..procstep, ..stage)
+    node(right-of("weekly", 0.55), [Detailed schedule \
+      #fsize("script")[Tue: 10 Road \ Thu: 10 City]], name: "daily", ..procgood, ..stage)
+    connect("monthly", "weekly", ..procflow)
+    connect("weekly", "daily", ..procflow)
+  })
 ]
+
+S&OP is deliberately aggregate. #term[Demand management] breaks the aggregate
+plan into individual products and shorter periods. #term[Detailed scheduling]
+sets the dates and sequence of the actual runs. Longer runs reduce changeovers
+but raise inventory. Shorter runs cut inventory but spend capacity on setup.
 
 == The bill of materials connects planning to materials
 
@@ -257,10 +266,4 @@ used to manage it.
   printing, or your own. Decide whether make-to-stock, make-to-order, or a more
   customised approach fits, then explain what would go wrong under one of the
   others. Mark where the decoupling point sits in each case.
-]
-
-#questions[
-  + Why can production differ from the sales forecast in a given month?
-  + What information does a BOM provide that a sales forecast does not?
-  + What stock changes should occur when a Manufacturing Order for 5 Road Bikes is completed?
 ]

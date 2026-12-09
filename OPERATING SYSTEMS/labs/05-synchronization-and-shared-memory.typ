@@ -4,15 +4,13 @@
 #labsection(5, label: <sec:lab05>)[Interprocess communication and synchronization]
 
 #labproject[Compare a pipe, shared memory, and producer-consumer state][
-  #strong[Coverage.] Chapter~#ref(<ch:ipc>): IPC models, shared state, synchronization conditions. \
+  #strong[Read first.] Chapter~#ref(<ch:ipc>): IPC models, shared state, synchronization conditions.
 
-  #strong[Goal.] Move one message through a pipe and another through a shared-memory segment. \
-
-  #strong[Explain.] Explain who owns each communication object and why shared memory needs separate synchronization.
+  #strong[Goal.] Move one message through a pipe and another through a shared-memory segment. Explain who owns each communication object and why shared memory needs separate synchronization.
 
   #include "visuals/05-flow.typ"
 
-  #heading(depth: 2, numbering: none)[Source code]
+  #labstep(outline: true)[Source code]
 
   #labsourcecard[`pipe_demo.c`][Parent writes bytes; child reads them through a unidirectional pipe.][Each process closes the pipe end it does not use. Closing the write end is also how end-of-stream can be signalled.]
 
@@ -20,9 +18,7 @@
 
   #include "visuals/05-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:ipc>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Map each close to its owner. The supplied example sends one short message and performs one read; a general stream reader would handle partial transfers in a loop. Do not interpret a single successful short read as a guarantee for arbitrary message sizes.
+  #strong[Trace the code.] Map each close to its owner. The supplied example sends one short message and performs one read; a general stream reader would handle partial transfers in a loop. Do not interpret a single successful short read as a guarantee for arbitrary message sizes.
 
   #include "visuals/05-worked-case.typ"
 
@@ -62,7 +58,7 @@
 
   #numbered[#lstinput("/OPERATING SYSTEMS/all_experiments/Lab05/shm_reader.c", first: 35, last: 42, lang: "c")]
 
-  #heading(depth: 2, numbering: none)[Task 1 --- Pipe: follow the data path]
+  #labstep(outline: true)[Task 1 --- Pipe: follow the data path]
 
   ```bash
   cd all_experiments/Lab05
@@ -72,7 +68,7 @@
 
   Draw one arrow from parent to kernel pipe to child. Label which file descriptor end each process closes.
 
-  #heading(depth: 2, numbering: none)[Task 2 --- Producer/consumer state]
+  #labstep(outline: true)[Task 2 --- Producer/consumer state]
 
   ```bash
   gcc -Wall -Wextra -std=c11 producer_consumer_sim.c -o producer_consumer_sim
@@ -81,7 +77,7 @@
 
   For every row, verify `empty + full = 3`. Circle the first blocked produce and first blocked consume. Explain why the counters do not change on a blocked action.
 
-  #heading(depth: 2, numbering: none)[Task 3 --- Shared-memory lifecycle]
+  #labstep(outline: true)[Task 3 --- Shared-memory lifecycle]
 
   ```bash
   gcc -Wall -Wextra -std=c11 shm_writer.c -o shm_writer
@@ -92,24 +88,16 @@
   ipcs -m
   ```
 
-  Record the segment ID after the writer and check whether it remains after the reader marks it for removal.
+  Record the segment ID after the writer. After the reader marks it for removal, check `ipcs -m`.
 
-  #heading(depth: 2, numbering: none)[Task 4 --- Failure case]
+  #labnext[The recorded segment ID is absent from `ipcs -m`.]
+
+  #labstep(outline: true)[Task 4 --- Failure case]
 
   Run `./shm_reader` again after the segment has been removed. The failure is intentional. Explain why a clear error message is better than creating a new empty segment in the reader.
 
-  #questions[
-    + How is a pipe different from shared memory?
-    + What makes a section of code a critical section?
-    + Why can two correct operations still produce an incorrect result when they race?
-  ]
+  #labstep[Explain and extend your result]
 
-  #checklist[
-    #strong[Explain and extend your result.] Annotate ownership of every descriptor after fork. Explain which close allows EOF, then verify that the complete message arrives and the processes exit without leftover IPC resources.
+  Annotate ownership of every descriptor after fork. Explain which close allows EOF, then verify that the complete message arrives and the processes exit without leftover IPC resources. Compare the pipe and shared memory by data movement, lifetime, and synchronization.
 
-    - Each process closes the pipe end it does not use, and the sketch shows which.
-    - Every producer/consumer row satisfies `empty + full = 3`, and blocked actions leave the counters unchanged.
-    - The shared-memory segment ID is recorded after the writer, and its removal is confirmed with `ipcs -m`.
-    - The pipe and shared memory are compared on data movement, lifetime and synchronization.
-  ]
 ]

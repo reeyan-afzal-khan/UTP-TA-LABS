@@ -3,7 +3,7 @@
 
 = eNSP and Huawei VRP Fundamentals <ch:ensp-vrp>
 
-#chapterguide[Lab 1 packet observation and basic IPv4 addressing concepts.][Build and start an eNSP topology, capture packets from an eNSP interface, navigate Huawei VRP views, name devices, configure router interfaces, verify state, ping a neighbor, and save a configuration.]
+#chapterguide[Review Lab~1 packet capture and basic IPv4 addressing.][Build an eNSP topology, configure interfaces in VRP, ping a neighbor, and save.]
 
 == eNSP workflow
 
@@ -58,7 +58,7 @@ are the models the exercises assume.
 ]
 
 #warning[
-  The AR2220 ships with #emph[no serial interfaces]. Lab~@ch:wan calls
+  The AR2220 ships with #emph[no serial interfaces]. Lab~9 calls
   for `Serial1/0/0`, so before starting that topology you must
   right-click each router, open #strong[Settings], and drag a #strong[2SA]
   module into an empty slot. The device has to be powered off to accept it.
@@ -79,7 +79,7 @@ everything in this book.
     header: ([Cable], [Join], [Note]),
     [Auto], [anything to anything], [eNSP picks the correct type; use it unless the lab says otherwise.],
     [Copper], [Ethernet to Ethernet], [The explicit form of the same thing.],
-    [Serial], [Serial to Serial], [Lab~@ch:wan only. The end you draw #emph[from] becomes the DCE.],
+    [Serial], [Serial to Serial], [Lab~9 only. The end you draw #emph[from] becomes the DCE.],
   )
 ]
 
@@ -92,39 +92,29 @@ everything in this book.
 
 == The topology-building loop
 
+#conceptfig([Boot the devices before opening their consoles.], [Start with the physical layout, then verify the running topology before saving.], label: <fig:ensp-topology-loop>)[
+  #canvas({
+    let step = (..utpbox, min-width: 2.45, min-height: 1.12)
+    for (i, title) in ([Place devices], [Connect ports], [Boot devices], [Set addresses], [Test and save]).enumerate() {
+      let name = "step" + str(i)
+      node((i * 3.0, 0), title, name: name, ..(if i == 2 { (..step, draw: teal, fill: pale-teal) } else { step }))
+      if i > 0 { connect("step" + str(i - 1), name, ..utparrow) }
+    }
+  })
+]
+
 #utpsteps[
   + Drag the required hosts, routers, and switches onto the canvas.
   + Connect the specified interfaces with the correct medium.
-  + Configure addresses through host settings or device consoles.
   + Start the devices and wait for them to finish booting.
+  + Configure addresses through host settings or device consoles.
   + Start Wireshark on the interface to be monitored.
-  + Generate traffic, such as `ping <IP-address>`, and inspect it.
-]
-
-#note[
-  Use this cycle throughout the course: #strong[build $arrow.r$ configure $arrow.r$ inspect $arrow.r$ test $arrow.r$ save].
+  + Generate traffic with a ping in the topology. Inspect the result and save the working configuration.
 ]
 
 == Huawei VRP views
 
-VRP commands are organized into hierarchical views; the prompt identifies the active view.
-
-#utptable[
-  #tabularx(
-    columns: (40%, 1fr),
-    header: ([Prompt pattern], [Meaning]),
-    [`<Huawei>`], [User view; commonly used for display, ping, save, and entry into system view.],
-    [`[Huawei]` or `[R1]`], [System view; used for device-wide configuration and entry into protocol/interface views.],
-    [`[R1-GigabitEthernet0/0/0]`], [Interface view; commands affect the selected interface.],
-    [`[R1-ospf-1]`], [Protocol/process view; commands affect the selected routing process.],
-  )
-]
-
-The table says which view you are in. The diagram says how to get to the
-next one, which is the part that trips people up: `quit` goes up one
-level, `return` goes all the way to user view.
-
-#utpfig([Moving between VRP views. Every configuration command in this book is entered somewhere on this tree, and the prompt always tells you where you are.], label: <fig:vrp-views>)[
+#conceptfig([Read the prompt before entering a command.], [`quit` moves up one view. `return` goes directly to user view.], label: <fig:vrp-views>)[
   #canvas({
     node((0, 0), [`<Huawei>`], name: "u", ..netstate, min-width: 2.6)
     node(below-of("u", 0.05), [user view], ..layernum)
@@ -151,6 +141,19 @@ level, `return` goes all the way to user view.
   })
 ]
 
+VRP organizes commands into views. The view tells you which part of the router a command applies to.
+
+#utptable[
+  #tabularx(
+    columns: (40%, 1fr),
+    header: ([Prompt pattern], [Meaning]),
+    [`<Huawei>`], [User view for display, ping, save, and entry into system view.],
+    [`[Huawei]` or `[R1]`], [System view for device-wide configuration and entry into more specific views.],
+    [`[R1-GigabitEthernet0/0/0]`], [Interface view. Commands affect the selected interface.],
+    [`[R1-ospf-1]`], [Protocol view. Commands affect the selected routing process.],
+  )
+]
+
 #warning[
   A command rejected as unrecognised is usually a command typed in the
   wrong view rather than a command that does not exist. `ip route-static` only works in system view; `ip address` only works in
@@ -159,10 +162,7 @@ level, `return` goes all the way to user view.
 
 === Reading an interface name
 
-Huawei interface names look verbose but are positional, and the labs
-abbreviate them constantly.
-
-#utpfig([`GigabitEthernet0/0/0` decomposed. On the eNSP AR-series routers used here the first two numbers are almost always 0, so `g0/0/1` and `g0/0/2` are the names you will actually type.], label: <fig:iface-naming>)[
+#conceptfig([Read a Huawei interface name as media type, slot, subcard, and port.], [The last number identifies the port.], label: <fig:iface-naming>)[
   #canvas({
     node((0, 0), [GigabitEthernet 0 / 0 / 0], name: "n", font: font("large", fill: navy, family: "mono"))
     connect((-1.65, -0.32), (-1.65, -0.75), (-2.6, -0.75), draw: muted)
@@ -177,6 +177,8 @@ abbreviate them constantly.
    that subcard], anchor: "west", font: font("script", fill: orange), align: left)
   })
 ]
+
+The AR-series routers used here usually have slot and subcard 0. The labs abbreviate two common interfaces as `g0/0/1` and `g0/0/2`.
 
 == Direct-link practice
 

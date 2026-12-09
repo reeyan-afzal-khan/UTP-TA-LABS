@@ -12,14 +12,12 @@
 
   #strong[Data.] `all_datasets/lab05-sensor_readings_24.csv` (5,456 readings, no header: 24 distances in metres, then the action). \
 
-  #strong[Notebook.] `all_experiments/lab05_robotics_sensor_control_worked.ipynb`. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab05/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab05_robotics_sensor_control_worked.ipynb`.
 ]
 
 #labsetup[
   + Activate your course environment and confirm that the data file is in `all_datasets/`.
-  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells]. Everything runs in a few seconds.
+  + Start Jupyter from `all_experiments/`, open the notebook, and choose #strong[Restart Kernel and Run All Cells].
 
   ```terminal
   cd all_experiments
@@ -39,7 +37,9 @@
   #emph[Answer.] (a) Sharp-Right-Turn: the wall is close on the rear left, so steer away. (b) US14 and US18 are both large and US17 is above 0.90, so the tree goes down the branch that mostly says Slight-Left-Turn: the wall has fallen away, so edge back towards it.
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab05_robotics_sensor_control_worked.py", first: 1, last: 7, lang: "python")
 
@@ -89,6 +89,8 @@
 #strong[Connect it to the chapter.] The next questions fill in the “think” box of this loop. Remember that the dashed arrow is not tested here.
 
 #include "visuals/05-robotics-chapter.typ"
+
+#labnext[The saved split has 3,819 training and 1,637 test readings, and the four sensors were chosen from training data alone.]
 
 #labquestion(3)[Fit an interpretable rule controller][
   A shallow decision tree is a fixed set of threshold rules. Carve an internal validation set out of the training rows, choose the tree depth by validation macro F1, refit on all training rows, and export the final tree as explicit if--then rules.
@@ -152,7 +154,9 @@
 ]
 
 #labquestion(6)[Test robustness to sensor noise][
-  Add zero-mean Gaussian noise to the test readings at 2, 5 and 10 % of the training-set standard deviation of each selected sensor, and plot the rule controller’s macro F1 against the noise level.
+  Add zero-mean Gaussian noise at 2, 5 and 10 % of each chosen sensor’s training-set standard deviation. Report macro F1 at each level, plot the drop, and explain it. Name the controller’s hardest action and recommend one response to a 5 % noise budget, including the trade-off.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab05/` files.
 ]
 
 #labanswer[
@@ -186,18 +190,4 @@
   / Sensor names look wrong: The file has no header, so `header=None` and `names=...` must both be present, as in Question~1.
   / A feature-name warning at `predict`: You passed a NumPy array to a model fitted on a DataFrame. Wrap it in `pd.DataFrame(values, columns=selected)`.
   / Test scores much higher than the reference: You probably selected sensors or depth using test rows. Check that every `fit` before Question~5 uses training rows only.
-]
-
-#checklist[
-  - The 5,456 readings are split 70/30 with stratification, and the split is saved.
-  - The four sensors are selected by mutual information on the training rows only.
-  - The tree depth is chosen by validation macro F1, and the final tree is exported as readable if--then rules.
-  - On the test rows the rule controller reaches about 92 % accuracy and 0.90 macro F1, and its hardest action is identified.
-  - Macro F1 is reported at every noise level, and you can explain why it falls.
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, including the cells you added for the exercises, and the generated `results/lab05/` folder.
-  - Add a short conclusion: identify the hardest action, and recommend one response to a 5 % sensor-noise budget, including its trade-off.
 ]

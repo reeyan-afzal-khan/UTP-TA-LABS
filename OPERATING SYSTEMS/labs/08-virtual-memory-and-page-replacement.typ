@@ -4,15 +4,13 @@
 #labsection(8, label: <sec:lab08>)[Virtual memory and page replacement]
 
 #labproject[Trace FIFO, LRU, and LFU using the same reference string][
-  #strong[Coverage.] Chapter~#ref(<ch:vm>): page hits, page faults, replacement state. \
+  #strong[Read first.] Chapter~#ref(<ch:vm>): page hits, page faults, replacement state.
 
-  #strong[Goal.] Run three policies on one reference string so the victim rule is the only major change. \
-
-  #strong[Explain.] Justify at least one replacement decision from each policy’s stored state.
+  #strong[Goal.] Run three policies on one reference string so the victim rule is the only major change. Justify at least one replacement decision from each policy’s stored state.
 
   #include "visuals/08-flow.typ"
 
-  #heading(depth: 2, numbering: none)[Source code]
+  #labstep(outline: true)[Source code]
 
   #labsourcecard[`fifo.c`][Replace the page that has been resident the longest.][`next` rotates through frame positions; page-use history is ignored.]
 
@@ -20,9 +18,7 @@
 
   #include "visuals/08-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:vm>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] The pointer changes only in the fault branch. Verify hits plus faults equals the number of references. LRU needs different metadata, so do not copy FIFO’s hit handling into the recency-based implementation.
+  #strong[Trace the code.] The pointer changes only in the fault branch. Verify hits plus faults equals the number of references. LRU needs different metadata, so do not copy FIFO’s hit handling into the recency-based implementation.
 
   #include "visuals/08-worked-case.typ"
 
@@ -56,7 +52,7 @@
 
   #numbered[#lstinput("/OPERATING SYSTEMS/all_experiments/Lab08/lfu.c", first: 59, last: 61, lang: "c")]
 
-  #heading(depth: 2, numbering: none)[Task 1 --- Compile and collect traces]
+  #labstep(outline: true)[Task 1 --- Compile and collect traces]
 
   ```bash
   cd all_experiments/Lab08
@@ -67,7 +63,7 @@
    done
   ```
 
-  Fill in the final hit/fault totals.
+  Record the final hit and fault totals for all three policies on the same reference string.
 
   #utptable[
     #tabularx(
@@ -80,34 +76,22 @@
     )
   ]
 
-  #heading(depth: 2, numbering: none)[Task 2 --- Explain one victim from each policy]
+  #labstep(outline: true)[Task 2 --- Explain one victim from each policy]
 
   Choose a step where all three frames are full and a fault occurs. For FIFO identify the oldest frame position; for LRU compare last-use steps; for LFU compare frequencies and then the tie-break rule if needed.
 
-  #heading(depth: 2, numbering: none)[Task 3 --- Verify the beginning by hand]
+  #labstep(outline: true)[Task 3 --- Verify the beginning by hand]
 
   Manually trace the first six references: 7, 0, 1, 2, 0, 3. Compare your frame table with all three programs. The first few decisions should make the policies’ state differences visible.
 
-  #heading(depth: 2, numbering: none)[Task 4 --- Controlled edit]
+  #labstep(outline: true)[Task 4 --- Controlled edit]
 
-  Choose one policy. In Vim change the final reference in its array from 2 to 7. Predict whether that final access is a hit or a fault for that policy, recompile, and verify.
-
-  #questions[
-    + What event causes a page fault?
-    + What state does LRU need that FIFO does not?
-    + Why can two replacement policies choose different victims for the same reference?
-  ]
-
-  #strong[Chapter connection.] Revisit #link(<ch:vm>)[the chapter explanation] and map its states to the steps below.
+  Choose one policy. In Vim change the final reference in its array from 2 to 7. Write down whether you predict a hit or a fault for that policy, then recompile and verify.
 
   #include "visuals/08-virtual-memory-and-page-replacement-chapter.typ"
 
-  #checklist[
-    #strong[Explain and extend your result.] Use the same reference string for all algorithms. Mark hits, faults and victims at every step and independently total faults before comparing the printed summaries.
+  #labstep[Explain and extend your result]
 
-    - The final hit and fault totals are recorded for all three policies on the same reference string.
-    - One victim decision per policy is justified from that policy’s rule.
-    - The first six references are traced by hand and agree with the program.
-    - The prediction for the final-reference edit is written down before the rerun.
-  ]
+  Use the same reference string for all algorithms. Mark hits, faults and victims at every step and independently total faults before comparing the printed summaries.
+
 ]

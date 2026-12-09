@@ -3,7 +3,7 @@
 
 = Virtual Memory and Page Replacement <ch:vm>
 
-#chapterguide[Chapter 7: physical-memory placement and fragmentation.][translate page/frame terminology, identify hits and page faults, and justify FIFO, LRU, and LFU replacement decisions in Lab 8.]
+#chapterguide[Physical allocation and fragmentation.][Trace pages and frames; justify FIFO, LRU, and LFU victim choices.]
 
 == Why virtual memory changes the problem
 
@@ -62,7 +62,29 @@ frame number, while the offset stays unchanged. In compact form:
 
 == Page faults
 
-A #term[page fault] occurs when a referenced virtual page is not currently resident in a usable physical frame. The OS must locate the page on backing storage (or otherwise materialize it), obtain a frame, update mapping metadata, and restart/resume the faulting instruction as appropriate.
+#conceptfig([Load the missing page, then retry the access.], [In demand paging, a valid access uses a resident frame on a hit and transfers control to the OS on a fault.], label: <fig:page-fault-flow>)[
+  #canvas({
+    let step = (..utpbox, min-width: 2.68, min-height: 0.84)
+    let action = (..step, draw: orange, fill: pale-orange)
+    let fault-arrow = (..utparrow, draw: orange, end: arrow-tip("Stealth", length: 2.2mm, line: widths.thick))
+    node((0, 0), [Memory access], name: "access", ..step)
+    node((3.48, 0), [Check mapping], name: "mapping", ..step)
+    node((7.02, 0), [Use mapped frame], name: "hit", ..step, draw: teal, fill: pale-teal)
+    node((3.48, -2), [Get a frame], name: "frame", ..action)
+    node((7.02, -2), [Load the page], name: "load", ..action)
+    node((10.56, -2), [Map and retry], name: "retry", ..step, draw: teal, fill: pale-teal)
+    connect("access", "mapping", ..utparrow)
+    connect("mapping", "hit", ..utparrow)
+    node((5.25, 0.47), [Hit], font: font("script", weight: "bold", fill: teal), anchor: "south")
+    connect("mapping", "frame", ..fault-arrow)
+    node((3.67, -1), [Page fault], font: font("script", weight: "bold", fill: orange), anchor: "west")
+    connect("frame", "load", ..fault-arrow)
+    connect("load", "retry", ..utparrow)
+    node((3.48, -2.63), [Use a free frame or select a victim], font: font("script", fill: muted), anchor: "north")
+  })
+]
+
+In demand paging, a valid access to a virtual page that lacks a resident frame raises a #term[page fault]. The OS obtains a frame from the free list or by selecting a victim. It reads the requested page from backing storage or materializes it some other way, such as supplying a zero-filled page. After installing the mapping, it restarts or resumes the faulting instruction as appropriate.
 
 == Replacement policies
 
@@ -106,9 +128,3 @@ Programs often reuse recently accessed instructions and data (temporal locality)
 == How to trace replacement professionally
 
 A trustworthy trace shows the reference, frame contents after the reference, hit/fault result, and enough policy state to justify a victim. Totals are useful only after individual decisions can be checked.
-
-#questions[
-  + Which part of a virtual address remains unchanged during page-table translation?
-  + What is the difference between a page hit and a page fault?
-  + Why can LRU and LFU choose different victims even on the same reference string?
-]

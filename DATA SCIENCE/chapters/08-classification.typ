@@ -3,7 +3,7 @@
 
 = Classification and Decision Thresholds <ch:classification>
 
-#chapterguide[You should understand train/test evaluation and numeric prediction metrics.][fit a binary logistic model, convert probabilities to decisions, construct a confusion matrix, and explain accuracy, precision, sensitivity, and specificity.]
+#chapterguide[Train/test evaluation and numeric prediction errors.][Turn probabilities into decisions and count the errors.]
 
 == Classification predicts categories
 
@@ -68,25 +68,7 @@ If 99% of cases are negative, predicting “negative” every time yields 99% ac
 ]
 
 #utpfig([The probability model and the decision rule are separate. Changing the threshold can change false-negative and false-positive rates without refitting the model.], label: <fig:threshold-tradeoff>)[
-  #canvas(x: 16.06cm, {
-    let stage = (draw: mix(blue, 65%), fill: pale-blue, rounded: 1.8mm, line-width: 0.6974pt, text-width: 0.14 * 16.06, min-width: 0.19 * 16.06, min-height: 1.7, inner-xsep: 3mm, inner-ysep: 2.5mm, align: center, font: font("script", fill: navy))
-    let flow = (line-width: 0.8966pt, draw: teal, end: arrow-tip("Stealth", length: 2.2mm, width: 1.6mm, line: 0.8966pt))
-    node((0.11, 0), [#text(fill: teal)[#strong[01 SCORE]] \ #v(4.9813pt)
-   #strong[Model outputs] \ #v(3.9851pt)
-   Scores or probabilities], name: "p", ..stage, draw: mix(teal, 80%), fill: pale-teal)
-    node((0.37, 0), [#text(fill: mix(orange, 85%, other: black))[#strong[02 THRESHOLD]] \ #v(4.9813pt)
-   #strong[Choose cutoff] \ #v(3.9851pt)
-   Set the decision rule], name: "t", ..stage, draw: mix(orange, 80%), fill: pale-orange)
-    node((0.63, 0), [#text(fill: blue)[#strong[03 DECIDE]] \ #v(4.9813pt)
-   #strong[Class decisions] \ #v(3.9851pt)
-   Positive or negative], name: "d", ..stage)
-    node((0.89, 0), [#text(fill: teal)[#strong[04 EVALUATE]] \ #v(4.9813pt)
-   #strong[Measure errors] \ #v(3.9851pt)
-   Confusion matrix and costs], name: "c", ..stage, draw: mix(teal, 80%), fill: pale-teal)
-    connect("p.east", "t.west", ..flow)
-    connect("t.east", "d.west", ..flow)
-    connect("d.east", "c.west", ..flow)
-  })
+  #include "/DATA SCIENCE/figures/threshold-workflow.typ"
 ]
 
 #utpfig([Sensitivity, specificity, and precision move differently as the same fitted model is evaluated at different decision thresholds. The choice must be connected to real error costs.], label: <fig:classification-threshold-metrics>)[
@@ -109,13 +91,6 @@ A probability output lets analysts rank cases and choose thresholds. It should s
 
 #note[
   Classification performance is multi-dimensional. Always ask which error matters, for whom, and under what prevalence and deployment conditions.
-]
-
-#questions[
-  + Why can accuracy be misleading with rare positive cases?
-  + What does sensitivity measure?
-  + What happens to false positives and false negatives when a threshold changes?
-  + Why is calibration different from accuracy?
 ]
 
 == Two classification datasets, two different lessons

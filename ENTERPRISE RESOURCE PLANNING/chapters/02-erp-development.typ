@@ -3,7 +3,7 @@
 
 = The Development of ERP Systems: Architecture, Benefits, and Challenges <ch:erp-development>
 
-#chapterguide[You should understand the idea of functional silos from Chapter 1.][explain how MRP evolved into ERP, describe ERP modularity and shared data, evaluate major benefits and implementation challenges, and identify conditions that make an ERP project more likely to succeed.]
+#chapterguide[Review functional silos in #link(<ch:business-processes>)[Business Processes].][Trace the move from MRP to ERP and weigh the benefits and implementation risks.]
 
 #note[
   This chapter is based on Tutorial 2 and Chapter 2 of #emph[Concepts in Enterprise Resource Planning], with implementation ideas reinforced by Chapter 7.
@@ -288,10 +288,4 @@ a distinct job; the records are connected.
   each write: (1) the mechanism, (2) one operational example at West End Bicycles,
   and (3) one metric that would show whether it improved. This mirrors Tutorial 2
   while forcing the argument to be measurable.
-]
-
-#questions[
-  + What is the difference between master data and transaction data? Give two Odoo examples of each.
-  + Why is top-management support important in a cross-functional ERP implementation?
-  + Why can copying an inefficient legacy process exactly into an ERP system reduce the expected benefit?
 ]

@@ -3,7 +3,7 @@
 
 = WAN Links: HDLC, PPP, PAP, and CHAP <ch:wan>
 
-#chapterguide[Routing, OSPF, IPv4 interface addressing, and basic AAA concepts from earlier labs.][Configure serial addressing, apply HDLC and PPP encapsulation, identify a DCE and set its baud rate, run OSPF across WAN links, configure PAP and CHAP authentication, and use PPP debugging to investigate negotiation.]
+#chapterguide[Review IPv4 addressing, OSPF, and basic AAA.][Configure HDLC and PPP links, set DCE clocking, and verify PPP authentication.]
 
 == Scenario: connect headquarters and branches
 
@@ -90,7 +90,22 @@ After convergence, inspect learned routes and ping from R1 to R3.
 
 == Step 4: identify the DCE and change the clock rate
 
-One side of a synchronous serial link provides clocking. Here R1 Serial1/0/0 is the DCE; change its baud rate from 64,000 to 128,000 bit/s.
+#conceptfig([Set the clock rate on the DCE.], [R1 supplies the timing on this serial link. R2 follows that timing.], label: <fig:dte-dce>)[
+  #canvas({
+    node((0, 0), [R1], name: "r1", ..router)
+    node((8.5, 0), [R2], name: "r2", ..router)
+    node(above-of("r1", 0.1), [DCE], font: font("small", weight: "bold", fill: teal))
+    node(above-of("r2", 0.1), [DTE], font: font("small", weight: "bold", fill: muted))
+    connect((0.55, 0), (7.95, 0), line-width: 1.5pt, draw: muted)
+    node((4.25, -0.1), [Serial link • `10.0.12.0/24`], ..netlabel, anchor: "north")
+    connect((1.15, 0.55), (1.15, 0.85), (1.55, 0.85), (1.55, 0.55), (1.95, 0.55), (1.95, 0.85), (2.35, 0.85), (2.35, 0.55), (2.75, 0.55), (2.75, 0.85), (3.15, 0.85), (3.15, 0.55), draw: teal, line-width: widths.thick)
+    connect((3.35, 0.7), (7.4, 0.7), ..utparrow)
+    node((5.2, 0.85), [Clock signal], font: font("small", weight: "bold", fill: teal), anchor: "south")
+    node(below-of("r1", 0.15), [`baudrate 128000`], font: font("script", fill: ink))
+  })
+]
+
+On the synchronous serial link, the DCE supplies the clock signal and the DTE uses it for timing. In eNSP, the starting end of the dragged cable is the DCE. Confirm which interface owns the clock in the device output before changing its rate. Here, R1 Serial1/0/0 is the DCE, and the lab changes its baud rate from 64,000 to 128,000 bit/s. #link("https://www.juniper.net/documentation/us/en/software/junos/interfaces-fundamentals/topics/topic-map/serial-interfaces.html")[Serial clocking reference]
 
 #vrpbox[\<R1\> display interface Serial 1/0/0][
   #vrp(
@@ -109,27 +124,7 @@ One side of a synchronous serial link provides clocking. Here R1 Serial1/0/0 is 
 
 #vrpread[three lines answer three different questions. `Link layer protocol` is the encapsulation, and it must match the far end. `Interface is DCE` identifies which router owns the clock. `Baudrate` is the rate you are about to change --- and it is only settable on the line that says DCE.]
 
-A synchronous serial link has no separate clock wire, so one end must
-generate the timing the other end samples against. That end is the DCE.
-The DTE takes whatever rate it is given, which is why `baudrate` is
-rejected or ignored on that side.
-
-#utpfig([Clocking on a synchronous serial link. In eNSP the DCE is the end the cable was dragged #emph[from], and `display interface Serial1/0/0` names it explicitly.], label: <fig:dte-dce>)[
-  #canvas({
-    node((0, 0), [R1], name: "r1", ..router)
-    node((7, 0), [R2], name: "r2", ..router)
-    node(above-of("r1", 0.1), [DCE], font: font("script", weight: "bold", fill: teal))
-    node(above-of("r2", 0.1), [DTE], font: font("script", weight: "bold", fill: muted))
-    connect((0.55, 0), (6.45, 0), line-width: 1.594pt, draw: muted)
-    node(below-of(("r1", 50%, "r2"), 0.1), [S1/0/0 #h(1em)10.0.12.0/24], ..netlabel)
-    connect((1.3, 0.55), (1.3, 0.85), (1.7, 0.85), (1.7, 0.55), (2.1, 0.55), (2.1, 0.85), (2.5, 0.85), (2.5, 0.55), (2.9, 0.55), (2.9, 0.85), (3.3, 0.85), (3.3, 0.55), draw: teal, line-width: widths.thick)
-    connect((3.45, 0.7), (5.6, 0.7), draw: teal, line-width: widths.thick, end: arrow-tip("Stealth", length: 2.2mm, line: widths.thick))
-    node((1.3, 1.15), [clock generated here], font: font("script", fill: teal), anchor: "west")
-    node((4.6, 1.15), [and followed here], font: font("script", fill: muted), anchor: "west")
-    node((-0.6, -1.15), [`baudrate 128000` is set on #strong[R1 only]. Setting it on the DTE changes nothing.], anchor: "west", font: font("script", fill: ink), align: left, text-width: 5)
-    node((5.3, -1.15), [A missing clock leaves the physical state up and the protocol state down --- the same symptom as an encapsulation mismatch.], anchor: "west", font: font("script", fill: muted), align: left, text-width: 4.6)
-  })
-]
+If the physical state is up and the line protocol is down, check both clocking and encapsulation. Those two faults can produce the same state in the simulator.
 
 ```terminal
 [R1] interface Serial 1/0/0
@@ -142,11 +137,7 @@ rejected or ignored on that side.
 
 == Step 5: replace HDLC with PPP
 
-PPP brings a link up in stages, and each stage must finish before the
-next begins. The verification order used throughout this chapter is
-simply this diagram read left to right.
-
-#utpfig([How a PPP link comes up. Authentication sits between link establishment and IP, which is why enabling PAP or CHAP can take down a link whose cabling and addressing never changed.], label: <fig:ppp-phases>)[
+#conceptfig([PPP establishes the link before it brings up IPv4.], [LCP comes first. If authentication is required, it must succeed before IPCP can run.], label: <fig:ppp-phases>)[
   #canvas({
     node((0, 0), [Dead], name: "d", ..statebad)
     node((2.9, 0), [Establish], name: "e", ..netstate)
@@ -163,16 +154,16 @@ simply this diagram read left to right.
     node(along("n", "o", t: 50%), [IPCP ok], ..stlabel, anchor: "south")
     node(below-of("e", 0.15), [LCP agrees MTU \
    and options], ..stlabel, text-width: 2.5)
-    node(below-of("a", 0.15), [optional --- skipped \
-   until Step 6], ..stlabel, text-width: 2.6, text: orange)
+    node(below-of("a", 0.15), [Optional until Step 6], ..stlabel, text-width: 2.6, text: orange)
     node(below-of("n", 0.15), [IPCP exchanges \
    IP parameters], ..stlabel, text-width: 2.5)
-    node(below-of("o", 0.15), [protocol up, \
-   ping works], ..stlabel, text-width: 2.3, text: green)
+    node(below-of("o", 0.15), [IPv4 traffic allowed], ..stlabel, text-width: 2.3, text: green)
     connect("a.north", "d.north", bend: -38deg, ..stedge, draw: red, dash: "dashed", name: "curve-1")
     node((name: "curve-1", anchor: 50%), [bad credentials], ..stlabel, anchor: "south")
   })
 ]
+
+Use the phases as a verification order. Link Control Protocol (LCP) settles the link options first. In this lab, enabling PAP or CHAP adds an authentication step before IP Control Protocol (IPCP) configures IPv4 for the link. Failed authentication blocks that next phase even when the cabling and addresses stayed the same. A successful IPCP negotiation allows IPv4 traffic, and a ping then checks reachability. #link("https://www.rfc-editor.org/info/rfc1661/")[RFC 1661]
 
 Change both ends of each serial link to PPP.
 
@@ -316,11 +307,4 @@ Cycle the serial interface and enable PPP CHAP debugging to regenerate negotiati
 
 #exercises[
   Complete the source assignment: create a three-router WAN using PPP, configure PAP and CHAP authentication on the required links, verify connectivity, and capture command-prompt evidence that demonstrates the working links.
-]
-
-#questions[
-  + Why must both ends of a serial link agree on HDLC or PPP encapsulation?
-  + What is the purpose of the DCE side in the supplied serial exercise?
-  + Which link uses PAP and which uses CHAP in the lab?
-  + Why does the debugging procedure cycle the interface before observing CHAP messages?
 ]

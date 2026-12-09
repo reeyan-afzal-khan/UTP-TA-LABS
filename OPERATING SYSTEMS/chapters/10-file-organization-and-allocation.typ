@@ -3,7 +3,7 @@
 
 = File Organization and Disk-Block Allocation <ch:filesystems>
 
-#chapterguide[Chapter 2: file I/O and Chapter 9: names, inodes, and file-system objects.][separate application record formats from file-system block placement, compare text and binary records, and trace indexed allocation in Lab 10.]
+#chapterguide[File I/O, names, inodes, and file-system objects.][Compare text and binary records and trace indexed block allocation.]
 
 == A file is a byte sequence; applications add meaning
 
@@ -55,18 +55,7 @@ Each allocated block identifies the next block in the file. Files can grow witho
 A separate index block stores references to the file’s data blocks. Logical block 0 can be found through the first index entry, logical block 1 through the second, and so on. The data blocks themselves do not need to be adjacent.
 
 #utpfig([Indexed allocation. Index block 7 lists the file’s data blocks in logical order, so the blocks themselves need not be adjacent.], label: <fig:indexed-allocation>)[
-  #canvas({
-    let b = (draw: blue, fill: pale-blue, rounded: 1mm, min-width: 2.2, min-height: 0.7, font: font("small", weight: "bold", fill: navy))
-    let d = (draw: teal, fill: pale-teal, rounded: 1mm, min-width: 1.7, min-height: 0.65, font: font("script", fill: navy))
-    let arr = (draw: muted, line-width: widths.thick, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
-    node((0, 0), [Index block 7], name: "idx", ..b)
-    node(right-of("idx", 2.2), [block 12], name: "d1", ..d, yshift: 1cm)
-    node(right-of("idx", 2.2), [block 19], name: "d2", ..d)
-    node(right-of("idx", 2.2), [block 31], name: "d3", ..d, yshift: -1cm)
-    connect("idx", "d1", ..arr)
-    connect("idx", "d2", ..arr)
-    connect("idx", "d3", ..arr)
-  })
+  #include "../labs/visuals/10-indexed-blocks.typ"
 ]
 
 #utptable[
@@ -105,9 +94,3 @@ Real file systems must survive interruptions during metadata updates. Techniques
 == Keep the layers separate
 
 When an application stores a student record, it decides which bytes represent the ID, name, and GPA. When the file system stores the file, it decides how file offsets map to blocks. One file can change its physical allocation without changing its application record format.
-
-#questions[
-  + Which layer decides how an employee record is encoded?
-  + Which allocation method uses a dedicated block of pointers?
-  + Why should a multi-block allocation request be fully checked before state is modified?
-]

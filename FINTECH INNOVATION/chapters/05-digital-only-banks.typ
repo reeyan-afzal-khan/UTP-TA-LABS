@@ -3,7 +3,7 @@
 
 = Digital-Only Banks <ch:digital-banks>
 
-#chapterguide[Chapter~@ch:mobile-banking explained the mobile channel and platform banking. This chapter asks what happens when the entire banking proposition is designed to be digital from the beginning.][distinguish the lecture’s neobank and challenger-bank categories, explain their value proposition and prerequisites, analyze growth-versus-profitability trade-offs, identify key risks and regulatory criteria, and compare incumbent response strategies.]
+#chapterguide[Review the mobile channel in Chapter~@ch:mobile-banking.][Compare neobanks and challenger banks on growth, profitability, and risk.]
 
 A digital-only bank is not simply a traditional bank with a good app. The Week 5 lecture treats the most important difference as architectural and organizational: the business is built around digital delivery, modern technology, low physical overhead, rapid product iteration, and a customer experience designed without decades of legacy systems and processes.
 
@@ -232,9 +232,32 @@ As more neobanks enter a market, their products can begin to look similar. If ev
 
 == Strategic priority 3: expand profitably
 
-This is one of the most important Week 5 themes. Digital-only banks may have low cost bases and rapid user growth while still losing money.
+#conceptfig([Growth multiplies a loss per customer.], [With the same servicing margin, RM2 lost per active customer becomes RM2 million across one million customers.], label: <fig:unit-economics>)[
+  #canvas({
+    let value = (font: font("small", weight: "bold", fill: navy),)
+    let detail = (font: font("script", fill: muted),)
+    let loss = (draw: red, fill: pale-red, rounded: 2mm, text-width: 3, min-height: 1.65,
+      font: font("small", weight: "bold", fill: red), align: center)
+    node((1.75, 2.65), [Per active customer], ..value)
+    rectangle((0.6, 0), (1.6, 1.2), draw: teal, fill: pale-teal, line-width: 0.8pt)
+    rectangle((1.95, 0), (2.95, 1.8), draw: red, fill: pale-red, line-width: 0.8pt)
+    connect((0.35, 0), (3.2, 0), draw: muted)
+    node((1.1, 1.4), [RM4], ..value)
+    node((2.45, 2), [RM6], ..value)
+    node((1.1, -0.25), [Revenue], ..detail)
+    node((2.45, -0.25), [Service cost], ..detail)
+    node((5.55, 0.92), [Loss per customer \ RM2], name: "margin", ..loss)
+    node((11.05, 0.92), [Total servicing loss \ RM2 million], name: "total", ..loss)
+    connect((3.2, 0.92), "margin.west", ..utparrow)
+    connect("margin", "total", ..utparrow)
+    node(along("margin", "total", t: 50%), [$times$ 1 million], ..detail, anchor: "south")
+  })
+]
 
-Why?
+Digital-only banks can grow quickly while losing money. The figure isolates the
+margin from serving active customers. It assumes revenue and service cost per
+customer stay the same as the bank grows. Several pressures can make this margin
+negative.
 
 - young users may hold small balances and generate limited revenue;
 - many users keep the neobank as a secondary account;
@@ -244,42 +267,6 @@ Why?
 - compliance, support, fraud, and technology still have significant costs.
 
 The lecture uses Revolut, Monzo, Starling, N26, Varo, and others to illustrate the industry’s shift from “growth at all costs” toward profitability.
-
-#utpfig([Unit economics. When the cost to serve one active customer exceeds the revenue that customer brings, a million customers have the same shape of loss; only lowering the cost to serve or raising revenue per customer changes it.], label: <fig:unit-economics>)[
-  #canvas({
-    let rev = (draw: teal, fill: pale-teal, line-width: 0.797pt)
-    let cst = (draw: red, fill: pale-red, line-width: 0.797pt)
-    let bl = (font: font("tiny", fill: muted), align: center)
-    let hd = (font: font("small", weight: "bold", fill: navy),)
-    let gap = (font: font("tiny", weight: "bold", fill: red), align: center)
-    let lev = (draw: green, fill: white, rounded: 1.5mm, text-width: 3.5, min-height: 0.9, align: center, font: font("script", fill: navy))
-    let go = (line-width: widths.thick, draw: muted, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
-    node((1.35, 2.55), [One active customer], ..hd)
-    rectangle((0.55, 0), (1.15, 0.95), ..rev, fill: auto)
-    rectangle((1.55, 0), (2.15, 1.75), ..cst, fill: auto)
-    connect((0.35, 0), (2.45, 0), draw: mix(muted, 60%))
-    node((0.85, -0.3), [revenue], ..bl)
-    node((1.85, -0.3), [cost to serve], ..bl)
-    connect((2.35, 0.95), (2.35, 1.75), draw: red, start: arrow-tip("Stealth", length: 1.6mm, line: 0.4pt), end: arrow-tip("Stealth", length: 1.6mm, line: 0.4pt))
-    node((2.45, 1.35), [loss], ..gap, anchor: "west")
-    node((6.55, 2.55), [One million active customers], ..hd)
-    rectangle((5.75, 0), (6.35, 0.95), ..rev, fill: auto)
-    rectangle((6.75, 0), (7.35, 1.75), ..cst, fill: auto)
-    connect((5.55, 0), (7.65, 0), draw: mix(muted, 60%))
-    node((6.05, -0.3), [revenue], ..bl)
-    node((7.05, -0.3), [cost to serve], ..bl)
-    connect((7.55, 0.95), (7.55, 1.75), draw: red, start: arrow-tip("Stealth", length: 1.6mm, line: 0.4pt), end: arrow-tip("Stealth", length: 1.6mm, line: 0.4pt))
-    node((7.65, 1.35), [loss $times thin 10^6$], ..gap, anchor: "west")
-    connect((3.55, 0.9), (5.05, 0.9), ..go)
-    node(along((3.55, 0.9), (5.05, 0.9), t: 50%), [growth], ..bl, anchor: "south")
-    node((4.3, 0.28), [the shape does not change], ..bl, text-width: 1.9)
-    node((1.75, -1.6), [lower the cost to serve], ..lev)
-    node((5.75, -1.6), [raise revenue per customer], ..lev)
-    node((9.75, -1.6), [shift into lending, paid tiers, and other margin], ..lev)
-    node((-0.15, -1.6), [levers], font: font("script", weight: "bold", fill: green), anchor: "east")
-    node((5.3, -2.85), [Adding customers repeats the left-hand picture; it does not redraw it. Only the three levers change the relative height of the two bars, which is why Week~5 treats user growth as evidence of demand rather than evidence of a viable bank.], font: font("script", fill: ink), align: center, text-width: 12.6)
-  })
-]
 
 === Paths toward better economics
 
@@ -471,15 +458,4 @@ The desired experience is summarized by the lecture’s phrase: support should b
 
 #exercises[
   Design a digital-only bank for Malaysian university students or micro-businesses. Define the target need, onboarding model, three core features, one partner integration, one revenue source, and the most serious risk. Then explain why the proposition is more than “a traditional bank with a new app.”
-]
-
-#questions[
-  + How does the Week 5 lecture distinguish a neobank from a challenger bank?
-  + Why can digital-only banks operate at lower servicing cost?
-  + Name four ways a digital bank can differentiate beyond interface design.
-  + What market prerequisites support successful digital-only banking?
-  + Why can rapid customer growth coexist with persistent losses?
-  + Compare acquisition, parallel-brand, and partnership strategies for incumbents.
-  + What five criteria does the lecture suggest regulators may examine?
-  + What does “rebundling” mean in an open-banking context?
 ]

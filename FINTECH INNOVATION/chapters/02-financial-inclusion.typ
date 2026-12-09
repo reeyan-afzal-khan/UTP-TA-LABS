@@ -3,7 +3,7 @@
 
 = Financial Inclusion <ch:financial-inclusion>
 
-#chapterguide[Chapter~@ch:intro-fintech introduced FinTech as a response to cost, friction, and unmet needs.][describe the FinTech ecosystem, distinguish unbanked from underbanked users, define financial inclusion, explain how digital financial services change access economics, and analyze demand- and supply-side barriers.]
+#chapterguide[Review cost and friction in Chapter~@ch:intro-fintech.][Identify barriers to financial access and explain how digital services change them.]
 
 Financial inclusion asks a different question from ordinary product innovation: #emph[who is still unable to use useful financial services, and why?] The lecture frames FinTech as one mechanism for overcoming the economic, geographic, informational, and institutional barriers that keep people outside the formal financial system.
 
@@ -254,14 +254,4 @@ When evaluating a financial-inclusion initiative, use the following sequence.
 
 #exercises[
   Use the framework above for a mobile microloan targeted at a rural worker with irregular income and no conventional credit history. Explain which old barriers the product removes and which new risks it creates.
-]
-
-#questions[
-  + What is the difference between an unbanked and an underbanked customer?
-  + Name the five FinTech ecosystem components used in the lecture.
-  + Give four demand-side and three supply-side constraints to financial inclusion.
-  + What five qualities make a financial service genuinely inclusive?
-  + How do information innovation and communication innovation differ?
-  + Why can alternative data be valuable for a thin-file customer?
-  + Why does digital access not automatically guarantee meaningful inclusion?
 ]

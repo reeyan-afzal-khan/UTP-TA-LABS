@@ -4,7 +4,7 @@
 
 = Informed Search: Greedy Best-First Search and A\* <ch:informed>
 
-#chapterguide[Trace BFS, DFS and UCS (#chapref(<ch:uninformed>)) and explain what a priority queue does.][define a heuristic and compute $g$, $h$ and $f$ for a state; trace Greedy Best-First Search and A$""^(star.op)$; decide whether a heuristic is admissible and why that matters; explain why a sharper guess saves work; and read the effort-versus-quality trade-off in Lab~2’s tables.]
+#chapterguide[BFS, DFS, UCS, and priority queues (#chapref(<ch:uninformed>)).][Trace greedy search and A$""^(star.op)$; assess heuristic quality and search effort.]
 
 Look at where UCS went on the rainy maze. It spread evenly in every direction, even away from the charger, and expanded 47 of the 48 cells. It only counts the battery it has spent, so it has no idea which way the charger is. On the airline network the same blindness costs 1,851 expanded airports for the route from Kuala Lumpur to Keflavík.
 
@@ -30,6 +30,29 @@ A guess like this is written $h(n)$. It is quick to work out and it is only an e
 
 == Three quantities on one path
 
+#conceptfig([A\* adds cost so far and estimated cost to go.], [Uniform-cost search uses $g$, greedy best-first uses $h$, and A$""^(star.op)$ uses $g+h$.], label: <fig:fgh>)[
+  #canvas({
+    let method = (rounded: 2mm, text-width: 2.75, min-height: 1.02, align: center, font: font("script", fill: navy), inner-sep: 1.5mm, line-width: 0.7472pt)
+    node((0, 0), [Start], name: "S", font: font("small"), ..utpnodedone, min-size: 0.9)
+    node((4, 0), [$n$], name: "N", font: font("small"), ..utpnodehot, min-size: 0.9)
+    node((8, 0), [Goal], name: "G", font: font("small"), ..utpnode, min-size: 0.9, fill: pale-teal, draw: green)
+    connect("S", (1.15, 0.48), (2.55, -0.32), "N", ..utpedge, draw: blue, line-width: 1.2951pt)
+    connect("N", "G", ..utpedge, draw: mix(muted, 55%), line-width: 1.1955pt, dash: "dashed")
+    connect((-0.3, 0.92), (4, 0.92), ..utpbrace, draw: blue)
+    connect((4, 0.92), (8.3, 0.92), ..utpbrace, draw: orange)
+    node((1.85, 1.22), [$g(n)$ \
+  Cost so far], font: font("small"), ..utplabel, anchor: "south", align: center, text: blue)
+    node((6.15, 1.22), [$h(n)$ \
+  Estimated cost to go], font: font("small"), ..utplabel, anchor: "south", align: center, text: orange)
+    node((0.75, -1.65), [#strong[UCS] \
+  $g(n)$], name: "ucs", font: font("small"), ..method, draw: blue, fill: pale-blue)
+    node((4, -1.65), [#strong[GBFS] \
+  $h(n)$], name: "gbfs", font: font("small"), ..method, draw: orange, fill: pale-orange)
+    node((7.25, -1.65), [#strong[A\*] \
+  $f(n)=g(n)+h(n)$], name: "astar", font: font("small"), ..method, draw: green, fill: pale-teal)
+  })
+]
+
 Every informed method reasons about a frontier state $n$ using up to three numbers:
 
 #utptable[
@@ -45,34 +68,6 @@ Every informed method reasons about a frontier state $n$ using up to three numbe
 ]
 
 On a road trip, the odometer tells you how far you have driven and the map tells you roughly how far is left. The odometer is exact and backward-looking; it is $g$. The map is an estimate and forward-looking; it is $h$. Add them and you have a fair estimate of the whole trip, which is the number you would use to compare two possible routes.
-
-#figref(<fig:fgh>) separates known cost from estimated remaining cost. UCS uses the former, GBFS the latter, and A$""^(star.op)$ both.
-
-#utpfig([$f(n)=g(n)+h(n)$ combines known cost with estimated remaining cost. UCS prioritises $g$, GBFS $h$, and A$""^(star.op)$ their sum.], label: <fig:fgh>)[
-  #canvas({
-    let method = (rounded: 2mm, text-width: 2.75, min-height: 1.02, align: center, font: font("script", fill: navy), inner-sep: 1.5mm, line-width: 0.7472pt)
-    node((0, 0), [S], name: "S", font: font("small"), ..utpnodedone, min-size: 0.9)
-    node((4, 0), [$n$], name: "N", font: font("small"), ..utpnodehot, min-size: 0.9)
-    node((8, 0), [G], name: "G", font: font("small"), ..utpnode, min-size: 0.9, fill: pale-teal, draw: green)
-    connect("S", (1.15, 0.48), (2.55, -0.32), "N", ..utpedge, draw: blue, line-width: 1.2951pt)
-    connect("N", "G", ..utpedge, draw: mix(muted, 55%), line-width: 1.1955pt, dash: "dashed")
-    connect((-0.3, 0.92), (4, 0.92), ..utpbrace, draw: blue)
-    connect((4, 0.92), (8.3, 0.92), ..utpbrace, draw: orange)
-    node((1.85, 1.22), [$g(n)$ --- exact cost \
-  from start to $n$], font: font("small"), ..utplabel, anchor: "south", align: center, text: blue)
-    node((6.15, 1.22), [$h(n)$ --- estimated cost \
-  from $n$ to goal], font: font("small"), ..utplabel, anchor: "south", align: center, text: orange)
-    node((0.75, -1.65), [#strong[UCS] \
-  priority $g(n)$ \
-  actual cost only], name: "ucs", font: font("small"), ..method, draw: blue, fill: pale-blue)
-    node((4, -1.65), [#strong[GBFS] \
-  priority $h(n)$ \
-  estimate only], name: "gbfs", font: font("small"), ..method, draw: orange, fill: pale-orange)
-    node((7.25, -1.65), [#strong[A\*] \
-  priority $f(n)=g(n)+h(n)$ \
-  combines both], name: "astar", font: font("small"), ..method, draw: green, fill: pale-teal)
-  })
-]
 
 == Greedy best-first search: go where it looks closest
 
@@ -372,13 +367,4 @@ Sixteen is much closer to the truth than seven, so A$""^(star.op)$ wastes far le
   - UCS, GBFS and A$""^(star.op)$ are one priority queue sorted by $g$, $h$ and $g+h$. GBFS is quick and can be badly wrong; A$""^(star.op)$ is both quick and correct.
   - The one rule: an admissible heuristic never overestimates. Break it, as weighted A$""^(star.op)$ does on purpose, and speed comes at the price of the guarantee.
   - Among admissible heuristics, the one closest to the true cost does the least work.
-]
-
-#questions[
-  + Which quantity does GBFS ignore that A$""^(star.op)$ uses, and which failure in Lab~2 does that explain?
-  + Frontier states $X$ and $Y$ have $(g,h)=(8,2)$ and $(3,6)$. Which does UCS expand first? GBFS? A$""^(star.op)$?
-  + Why must $h$ be expressed in the same units as the edge costs?
-  + Lab~2 computes $h^(star.op)$ by running Dijkstra on the #emph[reversed] graph from the goal. Why reversed?
-  + Weighted A$""^(star.op)$ with $w=1.5$ changed the cost for KUL$arrow.r$KEF but not for SIN$arrow.r$EZE. What property of the SIN$arrow.r$EZE route explains this?
-  + On the rainy maze, cell $(3,2)$ has $g=7$ and $h=8$. Why does A$""^(star.op)$ never expand it, even though it joined the frontier early?
 ]

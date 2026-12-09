@@ -3,11 +3,15 @@
 
 = Create and submit the course repository <ch:repo-submission>
 
+#chapterguide[Your assignment brief and repository URL.][Push your lab and verify the link your reviewer will open.]
+
 == Clone your assignment repository
 
-Open the repository your instructor assigned. If the brief asks you to create one, use the required name and visibility and add a README. On the repository page, select #strong[Code] and copy the HTTPS or SSH URL you use for GitHub.
+#utpfigure[
+  #image("../figures/01-clone.svg", width: 100%, alt: "Clone copies the assignment repository to your computer and sets origin to its GitHub address.")
+]
 
-#image("../figures/01-clone.svg", width: 100%, alt: "Clone copies the assignment repository to your computer and sets origin to its GitHub address.")
+On GitHub, select #strong[Code] and copy your HTTPS or SSH URL. If the brief requires a new repository, use its specified name and visibility and add a README.
 
 ```terminal
 git clone https://github.com/USERNAME/ASSIGNMENT.git
@@ -36,9 +40,11 @@ Keep credentials and `.env` files out of the staged changes. If a new branch has
 
 == Verify and submit the link
 
-#image("../figures/03-verify-submit.svg", width: 100%, alt: "On the required branch, compare your local commit ID with GitHub and open the submitted file before copying the requested link.")
+#utpfigure[
+  #image("../figures/03-verify-submit.svg", width: 100%, alt: "On the required branch, compare your local commit ID with GitHub and open the submitted file before copying the requested link.")
+]
 
-Run `git log -1 --oneline` and match the short commit ID on GitHub. Open the required files, check that your reviewer has access, and hand in the repository or commit link specified in the brief. To send a correction, edit, stage, commit and push again.
+Match the ID from `git log -1 --oneline` with GitHub. Check reviewer access and submit the link specified in the brief. For corrections, edit, stage, commit, and push again.
 
 == Publish a project you already have
 

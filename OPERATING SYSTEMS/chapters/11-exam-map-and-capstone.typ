@@ -1,7 +1,7 @@
 #import "/.shared/typst/utp.typ": *
 #unit("chapters", "11-exam-map-and-capstone")
 
-#chapter-star[Revision Map and Capstone Practice]
+#chapter-star[Revision Map and Capstone Practice] <ch:os-capstone>
 
 #heading(depth: 2, numbering: none)[The five exam-solving habits]
 

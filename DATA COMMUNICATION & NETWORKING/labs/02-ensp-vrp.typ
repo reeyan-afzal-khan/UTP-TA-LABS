@@ -4,45 +4,40 @@
 #labsection(2, label: <sec:lab02-ensp>)[Build a topology and survive the VRP command line]
 
 #labproject[Two routers, one cable, and a working ping][
-  #strong[Coverage.] Chapter~#ref(<ch:ensp-vrp>). \
+  #strong[Read.] Chapter~#ref(<ch:ensp-vrp>)
 
-  #strong[Goal.] Learn the view hierarchy well enough that every later lab becomes typing rather than guessing.
+  Move between VRP views, configure two interfaces, and verify a direct link.
 
   #include "visuals/02-flow.typ"
 
-  #strong[Worked implementation: Two routers on one subnet.]
-  Use fresh lab devices. These blocks target the classic eNSP VRP command family used in the chapter. Match interface names with `display interface brief`. Enter each block on its named device; respond to interactive prompts before continuing.
+  #labstep[Worked example · Two routers on one subnet]
+  #labsetup[Use fresh eNSP devices with classic VRP. Match interfaces with `display interface brief`. Apply each block to its named device and answer its prompts before moving on.]
 
-  #strong[R1.] Cable R1 GE0/0/0 to R2 GE0/0/0. Apply this block on the named router.
+  Cable R1 GE0/0/0 to R2 GE0/0/0.
+
+  #labstep[Configure R1]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab02-01.txt", lang: "terminal")
 
-  #strong[R2.] Cable R1 GE0/0/0 to R2 GE0/0/0. Apply this block on the named router.
+  #labstep[Configure R2]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab02-02.txt", lang: "terminal")
 
-  #strong[Verify on R1.] Both interfaces must be up/up before the ping. Save only after the check succeeds; answer the device confirmation prompt.
+  #labstep[Verify on R1]
+
+  Both interfaces must be up/up before the ping. Save only after the check succeeds; answer the device confirmation prompt.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab02-03.txt", lang: "terminal")
 
-  #strong[Expected evidence.] R1 must reach R2 directly; no static route is needed for their shared subnet.
+  #labnext[R1 can ping R2 directly over their shared subnet.]
 
-  #note[
-    This lab has almost no networking content, and it is the most important one in the course. Every configuration you write for the next seven labs assumes you can move between VRP views without thinking about it.
-
-    Do it until it is boring. Then do the troubleshooting section, which is where the actual learning is.
-  ]
-
-  #v(6pt)
-  #strong[Part A --- The view hierarchy.]
+  #labstep[Part A · The view hierarchy]
 
   VRP puts you in one of several #term[views], and a command only exists in the view it belongs to. “Command not found” almost always means “right command, wrong view”.
 
   #include "visuals/02-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:ensp-vrp>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Keep the worked configuration’s addressing together. Later individual CLI exercises may use a separate practice subnet; do not mix one side from each example. Check the prompt to distinguish configuration commands from display commands.
+  Keep the worked configuration’s addressing together. Later individual CLI exercises may use a separate practice subnet; do not mix one side from each example. Check the prompt to distinguish configuration commands from display commands.
 
   #include "visuals/02-worked-case.typ"
 
@@ -67,8 +62,7 @@
     If a command is rejected, read the prompt before re-reading the command.
   ]
 
-  #v(6pt)
-  #strong[Part B --- Build the direct link.]
+  #labstep[Part B · Build the direct link]
 
   Place two routers, connect `GE0/0/0` to `GE0/0/0`, and start both devices. Wait for the interface indicators to turn green before configuring --- eNSP will accept configuration on a booting device and then discard it.
 
@@ -93,8 +87,7 @@
     Pick one and use it everywhere. This course uses prefix length.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Verify, never assume.]
+  #labstep[Part C · Verify, never assume]
 
   Configuration entered without error is not configuration that works.
 
@@ -130,8 +123,9 @@
     Reading these two columns correctly will diagnose most of the faults you meet this semester.
   ]
 
-  #v(6pt)
-  #strong[Part D --- Save your work.]
+  #labnext[both routers show `up/up` and you have captured a successful ping with its statistics line.]
+
+  #labstep[Part D · Save your work]
 
   ```terminal
   <R1> save
@@ -153,15 +147,10 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:ensp-vrp>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/02-ensp-vrp-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Save the working configuration and capture the interface summary. Temporarily shut the lab link, observe the state change, then restore it and repeat the direct ping.
+#labstep[Explain and extend]
 
-  - `display ip interface brief` shows up/up on both routers.
-  - A successful ping is captured with its statistics line, not just the prompt.
-  - The configuration was saved and confirmed with `display saved-configuration`.
-  - Address style (prefix length or mask) is consistent throughout.
-]
+Save the working configuration and capture the interface summary. Temporarily shut the lab link, observe the state change, then restore it and repeat the direct ping.
+
+Confirm persistence with `display saved-configuration` and keep the same address format throughout.

@@ -3,31 +3,14 @@
 
 = Business Functions, Business Processes, and ERP Integration <ch:business-processes>
 
-#chapterguide[You only need a basic idea of what departments such as Sales, Finance, Supply Chain, and HR do.][distinguish a functional area from a business function and a business process, trace cross-functional information flows, and explain why a shared ERP database improves coordination.]
+#chapterguide[Know the basic roles of Sales, Finance, Supply Chain, and HR.][Trace how a shared record connects departments in one process.]
 
-#note[
-  This chapter follows Tutorial 1 on Business Process / Business Functions and
-  Chapter 1 of #emph[Concepts in Enterprise Resource Planning]. The West End
-  Bicycles scenario and the four functional areas are preserved from the course
-  materials; the explanations and diagrams reorganise those ideas into a study
-  sequence.
-]
+== How work is organised
 
-== Start with the organisation, not the software
-
-An ERP system exists to support how a business works. Before learning menus and
-modules, identify the work the organisation actually performs.
-
-A #term[functional area] is a broad part of the organisation responsible for a
-family of activities. A #term[business function] is one activity inside such an
-area --- “taking a sales order.” A #term[business process] is broader: a
-connected set of activities that turns an input into an output someone values.
-The three are often confused because they sit at different levels.
-
-#utpfig([The three levels. Functional areas are vertical containers of responsibility; business functions are the individual activities inside them; a business process runs horizontally across the containers. The mismatch between the vertical structure and the horizontal flow is the problem ERP exists to solve.], label: <fig:area-function-process>)[
+#conceptfig([Departments specialise. Processes connect their work.], [Read the columns for examples of departmental work. Follow order-to-cash across the bottom.], label: <fig:area-function-process>)[
   #canvas({
     for (x, nm, c) in ((0, "Marketing & Sales", blue), (3.9, "Supply Chain", teal), (7.8, "Accounting & Finance", green), (11.7, "Human Resources", orange)) {
-      rectangle((x, -0.15), (x + 3.45, 4.5), draw: mix(c, 55%), fill: mix(c, 7%), rounded: 2mm)
+      rectangle((x, 1.5), (x + 3.45, 4.5), draw: mix(c, 55%), fill: mix(c, 7%), rounded: 2mm)
       node((x + 1.72, 4.12), [#nm], font: font("script", weight: "bold", fill: mix(c, 75%, other: black)), align: center, text-width: 3.2)
     }
     for (x, a, b, c) in ((0, "Quotation", "Sales order", "Forecast"), (3.9, "Purchasing", "Production", "Delivery"), (7.8, "Invoicing", "Receivables", "Reporting"), (11.7, "Recruiting", "Training", "Payroll admin.")) {
@@ -35,13 +18,10 @@ The three are often confused because they sit at different levels.
       node((x + 1.72, 2.72), [#b], ..procdoc, min-width: 2.9, min-height: 0.55)
       node((x + 1.72, 2.02), [#c], ..procdoc, min-width: 2.9, min-height: 0.55)
     }
-    node((-0.05, -0.75), [#strong[functional \
-  areas]], ..proccap, anchor: "west", text-width: 2.6)
-    node((2.9, -0.75), [each holds many #emph[business functions]], ..proccap, anchor: "west")
-    rectangle((-0.35, 0.35), (15.5, 1.4), draw: navy, fill: mix(navy, 8%), rounded: 2mm)
-    node((-0.15, 1.12), [Business process: #emph[order-to-cash]], font: font("script", weight: "bold", fill: navy), anchor: "west")
+    rectangle((0, -0.2), (15.15, 1.05), draw: navy, fill: mix(navy, 8%), rounded: 2mm)
+    node((0.2, 0.77), [Business process: #emph[order-to-cash]], font: font("script", weight: "bold", fill: navy), anchor: "west")
     for (x, t) in ((1.2, "Capture"), (4.3, "Reserve"), (7.3, "Ship"), (10.3, "Invoice"), (13.3, "Collect")) {
-      node((x, 0.68), [#t], name: "c" + t, ..procchip)
+      node((x, 0.29), [#t], name: "c" + t, ..procchip)
     }
     connect("cCapture", "cReserve", ..procflow)
     connect("cReserve", "cShip", ..procflow)
@@ -49,6 +29,10 @@ The three are often confused because they sit at different levels.
     connect("cInvoice", "cCollect", ..procflow)
   })
 ]
+
+#term[Functional areas] group related responsibilities, such as Sales. A #term[business function] is one activity in that area, such as taking an order. A #term[business process] links activities to produce an outcome, such as a delivered and paid order. ERP helps departments share data as they hand off the work.
+
+The West End Bicycles example follows Tutorial 1 (Business Process / Business Functions) and Chapter 1 of #emph[Concepts in Enterprise Resource Planning].
 
 #utptable[
   #tabularx(
@@ -60,11 +44,6 @@ The three are often confused because they sit at different levels.
     [Accounting and Finance], [Recording transactions, receivables and payables, budgeting, cash management, financial reporting, and profitability analysis.],
     [Human Resources], [Recruiting, hiring, training, payroll-related administration, benefits, employee records, and compliance.],
   )
-]
-
-#note[
-  A department is an organisational box. A process is a journey. The customer sees
-  one experience; the company sees several departments.
 ]
 
 == Why business processes cross functional boundaries
@@ -139,12 +118,7 @@ the others’ data.
 
 == Silos versus an integrated information system
 
-A #term[silo] is a departmental system that keeps its own data and does not
-automatically stay synchronised with the others. Silos are not inherently bad.
-The problem appears when a cross-functional process depends on a fact that now
-exists in several different versions.
-
-#utpfig([The same three departments, twice. On the left each holds its own copy and the copies drift apart between transfers; on the right one record serves all three, so there is nothing to reconcile.], label: <fig:silo-vs-erp>)[
+#conceptfig([Three departments can read one stock record.], [Follow the quantity on each side. The separate copies give two stock counts.], label: <fig:silo-vs-erp>)[
   #resizebox(99%)[#canvas({
     node((3.6, 3.55), [Disconnected silos], ..prochead, text: red)
     node((0, 2.3), [Sales DB], name: "s1", ..procbad, min-width: 2.6)
@@ -160,7 +134,7 @@ exists in several different versions.
     for (a, b) in (("s1", "c1"), ("s2", "c2"), ("s3", "c3")) {
       connect(a, b, ..proclink)
     }
-    node((3.6, 0.05), [three answers to one question], ..procchipbad)
+    node((3.6, 0.05), [copies disagree], ..procchipbad)
     draw.scope({
       draw.translate((10.6, 0))
       node((3.1, 3.55), [Integrated ERP], ..prochead, text: teal)
@@ -172,10 +146,16 @@ exists in several different versions.
       for n in ("i1", "i2", "i3") {
         connect(n, "db", ..procflow)
       }
-      node((3.1, -0.42), [one answer, read three ways], ..procchip)
+      node((3.1, -0.42), [one current quantity], ..procchip)
     })
   })]
 ]
+
+A #term[silo] is a departmental system that keeps its own data and relies on
+transfers to stay synchronised with the others. Separate systems can serve
+their departments well. A cross-functional process runs into trouble when, for
+example, Sales promises 40 units while the Warehouse copy shows 38. An integrated
+system gives those departments the same record to consult before making a promise.
 
 The structural cost of silos is easiest to see at the keyboard: the same fact
 gets typed once per system, and each retype is an opportunity to disagree.
@@ -283,10 +263,4 @@ fastest way to see where each chapter lands.
   Do not define ERP as “software that combines departments.” The point is
   process integration: one business event should be visible consistently to the
   functions that need it, when they need it.
-]
-
-#questions[
-  + Explain the difference between a functional area, a business function, and a business process using West End Bicycles.
-  + Why can a weekly printed credit report cause a sales-order problem even if the Accounting data was correct when it was printed?
-  + Name three pieces of information that must move between Sales and Supply Chain when fulfilling a bicycle order.
 ]

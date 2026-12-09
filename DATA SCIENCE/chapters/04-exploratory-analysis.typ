@@ -3,47 +3,38 @@
 
 = Exploratory Data Analysis <ch:eda>
 
-#chapterguide[You should be able to prepare an analysis table and compute grouped summaries.][use distribution, outlier, and relationship summaries to discover structure while separating exploration from confirmation.]
+#chapterguide[A prepared table and grouped summaries.][Find unusual values, patterns, and relationships.]
 
 == EDA asks what the data are trying to tell you
 
-#term[Exploratory data analysis (EDA)] is a systematic search for distribution shape, unusual records, group differences, and relationships worth investigating. It is not a licence to report every pattern as a finding.
-
-#utpfig([Move from one variable to pairs and then to conditional or multivariate structure.], label: <fig:eda-lenses>)[
+#conceptfig([Start with one variable, then add context.], [Group patterns can differ from the overall pattern.], label: <fig:eda-lenses>)[
   #canvas(x: 16.06cm, {
-    let lens = (draw: mix(blue, 65%), fill: pale-blue, rounded: 1.8mm, line-width: 0.6974pt, text-width: 0.235 * 16.06, min-width: 0.29 * 16.06, min-height: 2.2, inner-xsep: 4mm, inner-ysep: 3mm, align: center, font: font("script", fill: navy))
+    let lens = (draw: mix(blue, 65%), fill: pale-blue, rounded: 1.8mm, line-width: 0.6974pt, text-width: 0.235 * 16.06, min-width: 0.29 * 16.06, min-height: 1.75, inner-xsep: 4mm, inner-ysep: 3mm, align: center, font: font("script", fill: navy))
     let flow = (line-width: 0.8966pt, draw: teal, end: arrow-tip("Stealth", length: 2mm, width: 1.5mm, line: 0.8966pt))
-    node((0.17, 0), [#text(fill: blue)[#strong[01 DESCRIBE]] \ #v(4.9813pt)
-   #fsize("footnote")[#strong[UNIVARIATE]] \ #v(3.9851pt)
-   #strong[One variable] \ #v(4.9813pt)
+    node((0.17, 0), [#strong[One variable] \ #v(4pt)
    Shape, centre, and spread], name: "u", ..lens)
-    node((0.5, 0), [#text(fill: blue)[#strong[02 RELATE]] \ #v(4.9813pt)
-   #fsize("footnote")[#strong[BIVARIATE]] \ #v(3.9851pt)
-   #strong[Two variables] \ #v(4.9813pt)
+    node((0.5, 0), [#strong[Two variables] \ #v(4pt)
    Differences and relationships], name: "b", ..lens)
-    node((0.83, 0), [#text(fill: teal)[#strong[03 CONDITION]] \ #v(4.9813pt)
-   #fsize("footnote")[#strong[MULTIVARIATE]] \ #v(3.9851pt)
-   #strong[Multiple variables] \ #v(4.9813pt)
-   Patterns within groups \
-  and joint structure], name: "m", ..lens, draw: mix(teal, 80%), fill: pale-teal)
+    node((0.83, 0), [#strong[Within groups] \ #v(4pt)
+   Relationships in context], name: "m", ..lens, draw: mix(teal, 80%), fill: pale-teal)
     connect("u.east", "b.west", ..flow)
     connect("b.east", "m.west", ..flow)
   })
 ]
 
-== Start with shape before choosing a summary
+#term[Exploratory data analysis (EDA)] looks for shapes, unusual records, group differences, and relationships worth testing.
 
-A mean and standard deviation are informative when the distribution is roughly symmetric and not dominated by extreme values. For skewed or multi-modal distributions, the median, quantiles, and plots often communicate structure more faithfully.
+== Start with distribution shape
 
-#utpfig([Symmetric, skewed, and bimodal distributions can require different summaries and different follow-up questions. Bimodality often suggests hidden groups or multiple data-generating processes.], label: <fig:eda-shapes>)[
+#utpfig([Two peaks can signal hidden groups or multiple data-generating processes.], label: <fig:eda-shapes>)[
   #image("/DATA SCIENCE/figures/eda_distribution_shapes.pdf", width: 90%)
 ]
 
-A useful first pass records the minimum, lower quartile, median, upper quartile, maximum, mean, standard deviation, missing count, and sample size. The goal is not to report every number, but to notice when the numbers disagree in ways that suggest skew, extreme values, or subgroup structure.
+Use the mean and standard deviation for roughly symmetric data without extreme values. For skewed data, start with the median and quartiles. Record the range, missing count, and sample size. Gaps among the summaries can point to skew, extreme values, or subgroups.
 
 == Center without spread is incomplete
 
-The mean is sensitive to extreme values; the median is more robust. Standard deviation describes typical distance from the mean; the interquartile range (IQR) describes the middle half of the data.
+Compare a measure of centre with one of spread. The interquartile range (IQR) covers the middle half of the data.
 
 #utptable[
   #tabularx(
@@ -60,13 +51,13 @@ The mean is sensitive to extreme values; the median is more robust. Standard dev
   )
 ]
 
-#utpfig([The mean shifts toward an extreme observation because every value contributes its magnitude. The median depends mainly on order and therefore moves much less.], label: <fig:eda-mean-median>)[
+#utpfig([An extreme value pulls the mean more than the median, which depends on rank.], label: <fig:eda-mean-median>)[
   #image("/DATA SCIENCE/figures/eda_mean_median_outlier.pdf", width: 84%)
 ]
 
 == Quantiles describe relative position
 
-The $p$th quantile is a value below which approximately $p$ proportion of observations fall. Quartiles divide ordered data into four parts; percentiles generalise the same idea. Quantiles are particularly useful for skewed variables because they describe position without assuming symmetry.
+About a proportion $p$ of observations falls below the $p$ quantile. Quartiles mark quarters and percentiles mark hundredths, even for skewed data.
 
 == Outliers are observations to investigate
 
@@ -74,10 +65,8 @@ The common 1.5-IQR rule flags values outside
 
 $ [Q_1 - 1.5 thin I Q R, med Q_3 + 1.5 thin I Q R]. $
 
-A flag is not a deletion instruction. An extreme observation may be a data error, a rare but valid case, or the most important record in the dataset.
-
 #warning[
-  Deleting outliers because they “look wrong” can manufacture a cleaner relationship than the population actually has. Investigate provenance and domain plausibility before removal.
+  Check the source and domain plausibility of flagged values. An outlier may be an error or a rare valid case. Removing valid records can distort a relationship.
 ]
 
 == Bivariate EDA depends on variable types
@@ -94,7 +83,7 @@ The main question is whether the second variable changes the distribution of the
 
 Correlation summarizes linear association on a scale from -1 to 1. It does not establish causation and can be distorted by nonlinearity, outliers, restricted ranges, or confounding variables.
 
-#utpfig([The matrix summarises pairwise linear association. Strong blocks can reveal redundant features or groups of measurements that move together, but correlation alone does not identify causal relationships.], label: <fig:eda-corr-heatmap>)[
+#utpfig([Blocks of strong correlation flag groups of related or redundant variables.], label: <fig:eda-corr-heatmap>)[
   #image("/DATA SCIENCE/figures/eda_correlation_heatmap.pdf", width: 74%)
 ]
 
@@ -125,13 +114,6 @@ EDA generates hypotheses. Confirmatory analysis evaluates a question that is suf
   + Plot important numeric pairs and inspect correlations cautiously.
   + Investigate unusual records and record any exclusions.
   + Summarise three to five evidence-backed observations and open questions.
-]
-
-#questions[
-  + When is the median more informative than the mean?
-  + Why is an IQR outlier flag not sufficient reason to delete a row?
-  + Name two ways a correlation can be misleading.
-  + Why should exploratory and confirmatory analysis be distinguished?
 ]
 
 == Worked EDA: medical insurance charges

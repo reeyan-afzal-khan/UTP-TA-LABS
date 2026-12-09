@@ -4,43 +4,54 @@
 #labsection(3, label: <sec:lab03-static>)[Static routing and the backup route]
 
 #labproject[Three routers, three networks, and one deliberate failure][
-  #strong[Coverage.] Chapter~#ref(<ch:static-routing>). \
+  #strong[Read.] Chapter~#ref(<ch:static-routing>)
 
-  #strong[Goal.] Make a router forward to a network it is not attached to, then prove a backup route takes over when the primary fails.
+  Reach a remote network and prove when the backup route takes over.
 
   #include "visuals/03-flow.typ"
 
-  #strong[Worked implementation: Three-router primary and backup paths.]
-  Use fresh lab devices. These blocks target the classic eNSP VRP command family used in the chapter. Match interface names with `display interface brief`. Enter each block on its named device; respond to interactive prompts before continuing.
+  #labstep[Worked example · Three-router primary and backup paths]
+  #labsetup[Use fresh eNSP devices with classic VRP. Match interfaces with `display interface brief`. Apply each block to its named device and answer its prompts before moving on.]
 
-  #strong[R1 addressing.] Cable the matching 10.0.12, 10.0.23 and 10.0.13 subnets. R1 and R3 GE0/0/2 connect to their LAN PCs.
+  Cable the matching 10.0.12, 10.0.23 and 10.0.13 subnets. R1 and R3 GE0/0/2 connect to their LAN PCs.
+
+  #labstep[R1 addressing]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab03-01.txt", lang: "terminal")
 
-  #strong[R2 addressing.] Cable the matching 10.0.12, 10.0.23 and 10.0.13 subnets. R1 and R3 GE0/0/2 connect to their LAN PCs.
+  #labstep[R2 addressing]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab03-02.txt", lang: "terminal")
 
-  #strong[R3 addressing.] Cable the matching 10.0.12, 10.0.23 and 10.0.13 subnets. R1 and R3 GE0/0/2 connect to their LAN PCs.
+  #labstep[R3 addressing]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab03-03.txt", lang: "terminal")
 
-  #strong[R1 routes.] Apply after recording the connected-only route table. To observe the missing-return-path failure, apply R3’s routes last.
+  Record the routing table before adding static routes. Apply R3’s routes last to observe the missing return path.
+
+  #labstep[R1 routes]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab03-04.txt", lang: "terminal")
 
-  #strong[R2 routes.] Apply after recording the connected-only route table. To observe the missing-return-path failure, apply R3’s routes last.
+  #labstep[R2 routes]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab03-05.txt", lang: "terminal")
 
-  #strong[R3 routes.] Apply after recording the connected-only route table. To observe the missing-return-path failure, apply R3’s routes last.
+  #labstep[R3 routes]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab03-06.txt", lang: "terminal")
 
-  #strong[Expected evidence.] R3 normally returns directly over the R1--R3 link; this keeps the return path available when R1’s R2-facing link is disabled. The forward and return paths may differ. Use PC1 192.168.1.10/24, gateway 192.168.1.1, and PC3 192.168.3.10/24, gateway 192.168.3.1. Ping between PCs. Disable R1 GE0/0/0 to withdraw the local primary next hop; inspect the route before restoring the interface.
+  #labstep[Test failover]
 
-  #v(6pt)
-  #strong[Part A --- Why the first ping fails.]
+  + Set PC1 to `192.168.1.10/24`, gateway `192.168.1.1`, and PC3 to `192.168.3.10/24`, gateway `192.168.3.1`.
+  + Ping between PCs. Disable R1 GE0/0/0 to withdraw the local primary next hop.
+  + Inspect the route before restoring the interface.
+
+  #labnext[R1 switches to the backup next hop after you disable GE0/0/0.]
+
+  R3 normally returns directly to R1. Forward and return paths may differ.
+
+  #labstep[Part A · Why the first ping fails]
 
   Configure the interfaces, then ping from R1’s LAN to R3’s LAN before adding any routes. It will fail, and understanding exactly why is the point of the lab.
 
@@ -54,9 +65,7 @@
 
   #include "visuals/03-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:static-routing>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Match the destination prefix and next hop in display ip routing-table to the configuration, not just to a successful ping. This experiment removes R1’s direct link to the primary next hop. It does not demonstrate detection of every remote failure. Record the selected next hop before shutdown, during failover and after undo shutdown; then explain the return path from R3.
+  Match the destination prefix and next hop in display ip routing-table to the configuration, not just to a successful ping. This experiment removes R1’s direct link to the primary next hop. It does not demonstrate detection of every remote failure. Record the selected next hop before shutdown, during failover and after undo shutdown; then explain the return path from R3.
 
   #include "visuals/03-worked-case.typ"
 
@@ -66,8 +75,7 @@
 
   Count the entries. Identify connected prefixes and local host routes; the exact route types depend on the VRP image. Record that output --- it is the \"before\" half of your evidence.
 
-  #v(6pt)
-  #strong[Part B --- Static route syntax.]
+  #labstep[Part B · Static route syntax]
 
   ```terminal
   ip route-static <destination> <mask> <next-hop>
@@ -85,8 +93,7 @@
     Always write the network address with host bits zeroed.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Routes are one-directional.]
+  #labstep[Part C · Routes are one-directional]
 
   Add routes on R1 so it can reach R3’s LAN. Ping again. It still fails.
 
@@ -100,8 +107,9 @@
 
   Use the LAN PCs for this test. Inspect the forward and return route tables separately: a stalled traceroute alone cannot prove which direction failed.
 
-  #v(6pt)
-  #strong[Part D --- Backup routes and preference.]
+  #labnext[you have recorded the one-way failure and configured routes in both directions.]
+
+  #labstep[Part D · Backup routes and preference]
 
   Add a second route to the same destination through a different neighbour, with a worse preference:
 
@@ -118,8 +126,7 @@
     This is failover, not load sharing. Traffic does not split across the two paths --- give them equal preference if that is what you want.
   ]
 
-  #v(6pt)
-  #strong[Part E --- Prove the failover.]
+  #labstep[Part E · Prove the failover]
 
   #utpsteps[
     + `display ip routing-table` --- confirm only the primary is present, with preference 60.
@@ -145,15 +152,10 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:static-routing>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/03-static-routing-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Record the route and ping before, during and after the specified shutdown. Explain why return routing must still work and why a failed ping alone does not identify the failed hop.
+Capture routing tables before adding routes, after adding them, and after failover. Keep the preference values visible and record the packet-loss count.
 
-  - Routing tables captured before routes, after routes, and after the failover.
-  - Both directions configured, with the one-way failure demonstrated rather than skipped.
-  - Preference values visible in the table output.
-  - Packet loss during failover counted and reported.
-]
+#labstep[Explain and extend]
+
+Record the route and ping before, during and after the specified shutdown. Explain why return routing must still work and why a failed ping alone does not identify the failed hop.

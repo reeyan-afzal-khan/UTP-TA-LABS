@@ -3,9 +3,15 @@
 
 = Your Toolkit and Environment Setup <ch:toolkit>
 
-#chapterguide[Create folders and run basic #strong[terminal commands].][organize data and notebooks, configure an environment, install dependencies, check that everything works, and run labs reproducibly.]
+#chapterguide[Basic terminal commands.][Set up, verify, and rerun a lab environment.]
 
 Every lab in this course runs from the same folder, in the same Python environment. Twenty minutes spent here saves hours of chasing path errors later.
+
+#tip[
+  From the course folder in a full repository clone, run `.\setup_lab\setup.bat` on Windows or
+  `sh setup_lab/setup.sh` on macOS or Linux. Add `--check` to verify the environment later.
+  See `setup_lab/README.md` for the JupyterLab command and PyTorch platform support.
+]
 
 == The course project layout
 
@@ -154,7 +160,7 @@ which -a python3
 
 #strong[`venv`] keeps this project’s packages separate from other projects. See the #link("https://docs.python.org/3/library/venv.html")[#strong[venv documentation]].
 
-The root-level #strong[`requirements.txt`] lists dependencies: PyTorch (`torch`) for the networks of Labs~7--8, `flask` and `streamlit` for the web service and page of Lab~10, and `nltk` for one word-stemming experiment in Chapter 31. A CPU is sufficient.
+The root-level #strong[`requirements.txt`] reads the package list in `setup_lab/requirements.txt`. It includes PyTorch for the networks of Labs~7--8, `flask` and `streamlit` for the web service and page of Lab~10, and `nltk` for the word-stemming demo. A CPU is sufficient. Current PyTorch wheels for macOS require Apple Silicon. Use Linux in a VM or a course-provided Linux runtime for the PyTorch labs on Intel Macs.
 
 ```terminal
 numpy
@@ -194,11 +200,11 @@ source .venv/bin/activate
 ```terminal
 # Windows
 py -m pip install --upgrade pip
-py -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # macOS or Linux
 python3 -m pip install --upgrade pip
-python3 -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 #strong[Install once; activate every session.] Reuse #strong[`.venv`] without reinstalling unchanged requirements.

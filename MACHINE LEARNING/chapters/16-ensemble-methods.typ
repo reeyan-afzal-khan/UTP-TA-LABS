@@ -4,7 +4,7 @@
 
 = Ensemble Methods <ch:ensembles>
 
-#chapterguide[Decision trees from #chapref(<ch:decision-trees>) and the bias--variance ideas from #chapref(<ch:training>).][explain why averaging helps and when it stops helping; bootstrap and compute an out-of-bag fraction; run one round of AdaBoost and several rounds of gradient boosting by hand; choose between forests and boosting; and validate whether the added complexity pays.]
+#chapterguide[#chapsref(<ch:decision-trees>, <ch:training>).][Compare trees built in parallel with trees that correct earlier errors.]
 
 Ask one person to guess how many sweets are in a jar, and they may be far off. Average the guesses of a whole room, and the answer is often uncannily close, because the high guesses and the low guesses cancel. An #term[ensemble] applies this to models: combine many whose errors differ, and the mistakes partly cancel. Random forests and boosted trees are among the strongest tools for tabular data, and they rest on two different ways of getting that difference.
 
@@ -386,13 +386,4 @@ Apply the association-versus-causation distinction from #secref(<sec:correlation
 
 #exercises[
   Compare a single tree, a random forest and gradient boosting on the same cross-validation splits: mean score, fold spread, fit time and prediction time. Does any gain justify its cost? Then test the locked choice once.
-]
-
-#questions[
-  + How does bagging reduce variance, and how does boosting build its later learners differently?
-  + With $rho =0.25$ and $B=100$, what fraction of one model’s variance does the average keep?
-  + Why does a random forest consider only a subset of features at many splits?
-  + A weak learner has weighted error 0.1. What is its say $alpha$, and by what factor do misclassified weights grow before renormalizing?
-  + In gradient boosting with $nu =0.5$, a row has prediction 7 and label 10, and the next tree predicts its residual exactly. What is the new prediction?
-  + Why must predictions used to train a stacking meta-model be out-of-fold rather than fitted predictions from the same rows?
 ]

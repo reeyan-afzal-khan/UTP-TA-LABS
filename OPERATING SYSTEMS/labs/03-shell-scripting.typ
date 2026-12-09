@@ -4,15 +4,13 @@
 #labsection(3, label: <sec:lab03>)[Shell scripting for OS observation and automation]
 
 #labproject[Turn repeatable terminal observations into readable Bash scripts][
-  #strong[Coverage.] Chapter~#ref(<ch:shell>): quoting, pipelines, redirection, exit status. \
+  #strong[Read first.] Chapter~#ref(<ch:shell>): quoting, pipelines, redirection, exit status.
 
-  #strong[Goal.] Read and run three scripts that inspect the actual Linux environment. \
-
-  #strong[Explain.] Explain what data each command produces and where that data flows next.
+  #strong[Goal.] Read and run three scripts that inspect the actual Linux environment. Explain what data each command produces and where that data flows next.
 
   #include "visuals/03-flow.typ"
 
-  #heading(depth: 2, numbering: none)[Source code]
+  #labstep(outline: true)[Source code]
 
   #labsourcecard[`system_report.sh`][Collect a compact system report and optionally redirect it to a named file.][The function produces normal output; the final `if` decides whether it goes to the terminal or a file.]
 
@@ -20,9 +18,7 @@
 
   #include "visuals/03-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:shell>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Run once without an argument, then with a scratch filename containing spaces. Quoting preserves the filename as one argument. The script uses replacement redirection, so use a new practice file rather than a file whose contents you need.
+  #strong[Trace the code.] Run once without an argument, then with a scratch filename containing spaces. Quoting preserves the filename as one argument. The script uses replacement redirection, so use a new practice file rather than a file whose contents you need.
 
   #include "visuals/03-worked-case.typ"
 
@@ -40,7 +36,7 @@
 
   #numbered[#lstinput("/OPERATING SYSTEMS/all_experiments/Lab03/log_summary.sh", first: 1, last: 18, lang: "bash")]
 
-  #heading(depth: 2, numbering: none)[Task 1 --- Syntax check before execution]
+  #labstep(outline: true)[Task 1 --- Syntax check before execution]
 
   ```bash
   cd all_experiments/Lab03
@@ -49,9 +45,9 @@
   bash -n log_summary.sh
   ```
 
-  No output means Bash found no syntax error.
+  #labnext[All three `bash -n` checks return no output.]
 
-  #heading(depth: 2, numbering: none)[Task 2 --- System report and redirection]
+  #labstep(outline: true)[Task 2 --- System report and redirection]
 
   ```bash
   bash system_report.sh
@@ -61,7 +57,7 @@
 
   Mark three facts that came from commands rather than hard-coded text.
 
-  #heading(depth: 2, numbering: none)[Task 3 --- Process observation]
+  #labstep(outline: true)[Task 3 --- Process observation]
 
   ```bash
   bash process_summary.sh bash
@@ -70,9 +66,9 @@
   echo "status=$?"
   ```
 
-  Explain why the second call can be a valid execution even though its status is non-zero.
+  Record both exit statuses. Explain why the second call can be valid even though its status is non-zero.
 
-  #heading(depth: 2, numbering: none)[Task 4 --- Log pipeline]
+  #labstep(outline: true)[Task 4 --- Log pipeline]
 
   ```bash
   bash log_summary.sh events.log
@@ -93,18 +89,8 @@
     )
   ]
 
-  #questions[
-    + What is the difference between redirection and a pipeline?
-    + Why should shell variables that contain filenames normally be quoted?
-    + What does a non-zero exit status tell the script that called a command?
-  ]
+  #labstep[Explain and extend your result]
 
-  #checklist[
-    #strong[Explain and extend your result.] Run the script with a valid value, an empty value and a value containing spaces. Record the exit status and explain which validation branch handles each case.
+  Run the script with a valid value, an empty value and a value containing spaces. Record the exit status and explain which validation branch handles each case.
 
-    - `bash -n` reports no syntax error before any script is run.
-    - At least three facts in `my-system.txt` come from commands rather than hard-coded text.
-    - Both process queries are recorded with their exit statuses, and the non-zero one is explained.
-    - The ERROR count rises by exactly one after the log line is added.
-  ]
 ]

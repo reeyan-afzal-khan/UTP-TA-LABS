@@ -3,7 +3,7 @@
 
 = Capstone: An End-to-End Data-Science Analysis <ch:capstone>
 
-#chapterguide[You should have completed the ten labs and be able to audit, explore, model, validate, and communicate tabular data.][produce a compact, reproducible analysis in which every technical choice is connected to a question and every conclusion is connected to evidence.]
+#chapterguide[The ten labs.][Connect a question, method, and conclusion in a reproducible analysis.]
 
 == The capstone is a workflow, not a bigger coding exercise
 

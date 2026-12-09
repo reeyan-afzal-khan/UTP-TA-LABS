@@ -4,7 +4,7 @@
 
 = Decision Trees <ch:decision-trees>
 
-#chapterguide[#chapref(<ch:training>) plus basic probability from #chapref(<ch:foundations>)\; entropy is helpful but re-explained here.][compute Gini impurity and information gain by hand; choose a split on real counts; read a fitted tree as rules; control depth and pruning; and treat feature importance with care.]
+#chapterguide[#chapref(<ch:training>) and probability from #chapref(<ch:foundations>).][Score a split, read a tree, and control its depth.]
 
 In the game of Twenty Questions you never ask “is it a giraffe?” first. You ask a question that splits the possibilities well, such as “is it alive?”, and then ask the next one depending on the answer. A decision tree plays that game with a table. It routes each row through questions such as “age below 30?” until it reaches a #term[leaf], which holds the prediction. Small trees can be read aloud, and forests and boosting combine many of them into stronger models (#chapref(<ch:ensembles>)).
 
@@ -249,12 +249,4 @@ Inspect paths and leaf counts. Lab~3’s loan tree splits first on the interest 
   + A depth-20 tree has nearly perfect training accuracy and unstable feature importance across random splits. Diagnose the likely failure mode, then compare depth 2, 5, and 20 using identical validation folds and a sealed test set.
 
   + Choose between a shallow single tree and a random forest for a decision that must be explained to a nontechnical reviewer. Your memo must separate predictive performance from interpretability and state what level of performance loss, if any, you would accept for the simpler model.
-]
-
-#questions[
-  + What does a decision-tree split try to improve at each node?
-  + A node holds 8 positives and 2 negatives. What is its Gini impurity? A split gives children of $[4+,0-]$ and $[4+,2-]$; what is the gain?
-  + Why can an unconstrained tree achieve excellent training performance yet generalize poorly?
-  + Why are ordinary decision trees largely insensitive to monotonic rescaling of a numerical feature?
-  + Why can a regression tree not predict a mark above the highest mark it trained on?
 ]

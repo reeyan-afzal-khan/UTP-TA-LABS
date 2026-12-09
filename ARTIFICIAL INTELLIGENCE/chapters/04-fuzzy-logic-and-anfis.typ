@@ -3,7 +3,7 @@
 
 = Fuzzy Logic and ANFIS <ch:fuzzy>
 
-#chapterguide[Know Boolean true/false logic and be comfortable with NumPy arrays and a scikit-learn train/test split.][express a graded concept as a membership function; trace the four stages of a fuzzy inference system on one reading; distinguish Mamdani from Sugeno rules; explain what ANFIS learns and how; and evaluate a learned model without leaking test data into its selection.]
+#chapterguide[Boolean logic, NumPy arrays, and scikit-learn train/test splits.][Trace fuzzy inference, compare rule types, and evaluate ANFIS without leakage.]
 
 Search needs exact facts: a cell is either a wall or it is not. Much of what we know about the world is not like that. Is $29^(compose)$C hot? Is 55 % humidity uncomfortable? People handle such questions easily, with rules of thumb full of vague words, and this chapter shows how to make those rules run on a computer.
 
@@ -79,9 +79,7 @@ The lab implements the triangle in a few lines, with the shoulder cases written 
 
 == The four stages of a fuzzy inference system
 
-A #term[fuzzy inference system] (FIS) turns crisp inputs into a crisp output by passing through words in between (#figref(<fig:fis-pipeline>)). The numbers go in, become degrees of “cold” and “comfortable”, meet the rules, and come back out as one number for the fan.
-
-#utpfig([Inputs of $15^(compose)$C and 45 % become membership degrees, activate rules and yield one crisp ventilation demand.], label: <fig:fis-pipeline>)[
+#conceptfig([Fuzzy rules turn several readings into one decision.], [At $15^(compose)$C and 45 % humidity, the controller returns 40.4 % ventilation demand.], label: <fig:fis-pipeline>)[
   #canvas({
     node((0, 0), [crisp in \
   #strong[$15^(compose)$C, 45 %]], name: "in", ..utpbox, min-width: 1.65, min-height: 0.9, fill: pale-gray, draw: muted, font: font("script", fill: navy))
@@ -107,9 +105,11 @@ A #term[fuzzy inference system] (FIS) turns crisp inputs into a crisp output by 
     node((10.6, -0.6), [centroid of \
   that shape], font: font("small"), ..utplabel, anchor: "north", align: center, text: orange)
     connect((1.4, 0.68), (11.8, 0.68), ..utpbrace)
-    node((6.6, 1), [everything inside this brace is fuzzy; the two ends are not], font: font("small"), ..utplabel, anchor: "south", text: navy)
+    node((6.6, 1), [Fuzzy stages], font: font("small"), ..utplabel, anchor: "south", text: navy)
   })
 ]
+
+A #term[fuzzy inference system] (FIS) turns crisp inputs into a crisp output by passing through words in between (#figref(<fig:fis-pipeline>)). The numbers go in, become degrees of “cold” and “comfortable”, meet the rules, and come back out as one number for the fan.
 
 #utptable[
   #tabularx(
@@ -381,12 +381,4 @@ A random split of hourly readings ignores time order and sensor drift, so it may
   - Mamdani conclusions are readable fuzzy sets. Sugeno conclusions are formulas, which makes them trainable.
   - ANFIS learns a Sugeno system by least squares on the consequents and a downhill walk on the memberships.
   - Fit everything on training rows, choose on validation rows, and read the test rows once.
-]
-
-#questions[
-  + A temperature of $28^(compose)$C: which of the lab’s three temperature sets have non-zero membership, and roughly what are the degrees?
-  + Why is AND implemented with `min` and the joining of rules with `max`?
-  + Which single change turns the Mamdani controller into a Sugeno one, and why does that change make least-squares training possible?
-  + ANFIS with three sets per input and two inputs has how many rules, and how many consequent coefficients?
-  + The scaler in Lab~4 is fitted on the training rows only. What would be wrong with the reported test RMSE if it had been fitted on all rows?
 ]

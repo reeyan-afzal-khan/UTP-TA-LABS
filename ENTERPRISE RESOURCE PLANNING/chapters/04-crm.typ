@@ -3,7 +3,7 @@
 
 = Customer Relationship Management <ch:crm>
 
-#chapterguide[You should know the sales-order process and the difference between a potential sale and a confirmed order.][explain the purpose of CRM, distinguish operational CRM activities, connect CRM to ERP data, and evaluate how CRM supports acquisition, retention, sales, marketing, and service.]
+#chapterguide[Review the sales order process and its confirmation step.][Trace how CRM helps teams acquire, retain, and serve customers.]
 
 #note[
   This chapter follows Tutorial 4 and the CRM section of Chapter 3 in the
@@ -61,11 +61,7 @@ must also answer what happens next, and who owns it.
 
 == Lead, opportunity, quotation, and order are different states
 
-A common beginner mistake is to treat every prospect as a sales order. CRM
-exists partly because sales work begins long before a customer commits --- and
-because most prospects never do.
-
-#utpfig([Each stage is a smaller, better-qualified set. The illustrative counts show why a pipeline cannot be read as revenue: only the last two stages are commitments.], label: <fig:sales-funnel>)[
+#conceptfig([A customer commits at the sales order.], [Illustrative counts shrink as prospects qualify. The relationship continues after the sale.], label: <fig:sales-funnel>)[
   #canvas({
     for (i, w, lbl, n, c) in ((0, 11.4, "Lead — an expression of interest", 200, muted), (1, 9.4, "Qualified opportunity — actively pursued", 60, blue), (2, 7.4, "Quotation — a commercial offer", 25, blue), (3, 5.4, "Sales order — customer commitment", 12, green), (4, 5.4, "Ongoing relationship — service, repeat, referral", 12, green)) {
       let y = -i * 1.02
@@ -85,18 +81,11 @@ because most prospects never do.
   })
 ]
 
-A #term[lead] is a potential contact. An #term[opportunity] is a deal being
-actively pursued. A #term[quotation] is a commercial offer. A #term[sales order]
-is a confirmed commitment. After the sale, service and marketing continue the
-relationship.
+Use leads, opportunities, and quotations to track the pipeline. Confirmed orders measure customer commitments.
 
 == Why CRM becomes more valuable when integrated with ERP
 
-CRM holds customer-facing information; ERP holds operational and financial
-information. Connected, the salesperson never has to guess whether a customer
-was delivered, invoiced, or paid.
-
-#utpfig([What a salesperson can see when CRM and ERP share master data. The left column is relationship history; the right column is operational truth that would otherwise require a phone call to another department.], label: <fig:customer-360>)[
+#conceptfig([A shared customer identity connects relationship history with order status.], [CRM records interactions. ERP records what the customer ordered, received, and paid for.], label: <fig:customer-360>)[
   #canvas({
     node((7.3, 0.9), [Seri Iskandar \
   #fsize("script")[#strong[Cycling Club]]], name: "cust", ..procstore, min-width: 3.4, min-height: 1.3, draw: navy, fill: mix(navy, 8%))
@@ -112,13 +101,10 @@ was delivered, invoiced, or paid.
     }
     node((2.7, 3.25), [#strong[from CRM]], ..proccap, text: blue)
     node((11.9, 3.25), [#strong[from ERP]], ..proccap, text: green)
-    node((7.3, -0.35), [one identity, so both halves describe the same customer], ..procnote, text-width: 5)
   })
 ]
 
-This supports better decisions: which customers to prioritise, which products to
-cross-sell, which accounts need service attention, and whether a discount is
-commercially sensible.
+Together these records help Sales prioritise accounts, identify cross-sell opportunities, assess discounts, and spot customers who need service.
 
 == The Luna Electronics problem
 
@@ -229,10 +215,4 @@ For the Tutorial 4 proposal, six questions make a strong evaluation framework:
   For Luna Electronics, choose one customer problem and write a chain in this
   format: #emph[problem $arrow.r$ CRM feature $arrow.r$ changed employee behaviour $arrow.r$ measurable business outcome]. If one link is vague, the
   proposal needs more detail.
-]
-
-#questions[
-  + Why is an opportunity different from a sales order?
-  + Give one example of cross-selling and one of up-selling for Luna Electronics.
-  + Why does CRM data quality affect sales forecasting?
 ]

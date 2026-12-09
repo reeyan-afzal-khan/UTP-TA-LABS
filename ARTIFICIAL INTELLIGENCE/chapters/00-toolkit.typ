@@ -3,9 +3,16 @@
 
 = Your Toolkit and Environment Setup <ch:toolkit>
 
-#chapterguide[Create folders and run basic #strong[terminal commands].][organize data and notebooks, configure an environment, install dependencies, check that everything works, and run labs reproducibly.]
+#chapterguide[Basic terminal commands and folder navigation.][Set up the Python environment and rerun a lab reproducibly.]
 
 Every lab in this course runs from the same folder, in the same Python environment. Twenty minutes spent here saves hours of chasing path errors later.
+
+#tip[
+  From the course folder in a full repository clone, run `.\setup_lab\setup.bat` on Windows or
+  `sh setup_lab/setup.sh` on macOS or Linux. The script prepares `.venv` and verifies the Python
+  packages. Add `--check` to verify it later. See `setup_lab/README.md` for the JupyterLab command
+  and the Tesseract engine for live OCR in Lab~6.
+]
 
 == The course project layout
 
@@ -138,7 +145,7 @@ which -a python3
 
 #strong[`venv`] keeps this project’s packages separate from other projects. See the #link("https://docs.python.org/3/library/venv.html")[#strong[venv documentation]].
 
-The root-level #strong[`requirements.txt`] lists the dependencies. A CPU is sufficient for every lab, and no lab needs a GPU.
+The root-level #strong[`requirements.txt`] reads the package list in `setup_lab/requirements.txt`. A CPU is sufficient for every lab.
 
 ```terminal
 numpy
@@ -177,11 +184,11 @@ source .venv/bin/activate
 ```terminal
 # Windows
 py -m pip install --upgrade pip
-py -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # macOS or Linux
 python3 -m pip install --upgrade pip
-python3 -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 #strong[Install once; activate every session.] Reuse #strong[`.venv`] without reinstalling unchanged requirements.
@@ -300,3 +307,11 @@ Lab~6 also needs the Tesseract OCR engine, which is not a Python package. Its la
   / A notebook cannot import a package: Jupyter is running from a different environment. Activate the course environment, restart Jupyter, and run `import sys; print(sys.executable)` in a cell to confirm which Python it uses.
   / `No module named utils`: Start Jupyter from `all_experiments/`, or run the `.py` files from the course folder as shown on each lab sheet.
 ]
+
+== Lab workflow and source credits <sec:ai-lab-workflow>
+
+With Python set up and the data in place, predict a result, run the matching notebook cell, compare the output, and explain it. Submit your notebook and evidence according to the lab sheet.
+
+Labs 1–3 use OpenFlights routes and airports. Labs 4–5 use UCI Air Quality and SCITOS wall-following sensor readings. Labs 6–7 use Doctor Handwriting Recognition and Twitter Airline Sentiment. Lab 8 uses the Medical Cost Personal Dataset. The local-search puzzles and noughts and crosses need no dataset.
+
+The robot maze storyline and teaching analogies draw on #link("https://www.youtube.com/watch?v=fCEvvkAbJOs")[an hour on search] and #link("https://www.youtube.com/watch?v=42IVf4m-5fk")[an hour on machine learning]. The book’s maze, puzzles, game positions, code, and results can be reproduced from `all_experiments/`.

@@ -3,17 +3,64 @@
 
 = VLAN Configuration: Access, Trunk, and Hybrid Ports <ch:vlan>
 
-#chapterguide[Ethernet switch configuration and Eth-Trunk/LACP concepts from Lab 7.][Create VLANs, bind access ports, turn the inter-switch Eth-Trunk into a VLAN trunk, configure hybrid ports and PVID behavior, and verify same-VLAN and controlled cross-VLAN communication.]
+#chapterguide[Review Lab~7 switch configuration and link aggregation.][Configure VLAN access, trunk, and hybrid ports and verify isolation and PVID behavior.]
 
 == Purpose of VLANs
 
 VLANs create separate Layer-2 broadcast domains on shared switches. Hosts in different VLANs remain isolated unless the design deliberately connects them.
 
-#utpfig([The VLAN topology from the supplied Lab~8 slide.], label: <fig:vlan-topology>)[
-  #fitted-image("/DATA COMMUNICATION & NETWORKING/figures/vlan-topology.png", width: 88%, height: 404.7848pt)
+#utpfig([Lecturer's hybrid-port topology. The two member links between S1 and S2 form one logical trunk. Every endpoint in the drawing uses `10.0.4.0/24`.], label: <fig:vlan-topology>)[
+  #canvas({
+    node((2.7, 2.8), [S1], name: "s1", ..switch)
+    node((9.9, 2.8), [S2], name: "s2", ..switch)
+    for y in (2.94, 2.66) {
+      connect((3.46, y), (9.14, y), draw: teal, line-width: widths.thick)
+    }
+    node((6.3, 3.06), [Eth-Trunk 1 · `G0/0/9` and `G0/0/10` on both ends], ..netlabel, anchor: "south")
+
+    node((0, 0), [S3], name: "s3", ..switch)
+    node((4.2, 0), [R1], name: "r1", ..router)
+    node((8.4, 0), [R3], name: "r3", ..router)
+    node((12.6, 0), [S4], name: "s4", ..switch)
+    for (a, b) in (("s1", "s3"), ("s1", "r1"), ("s2", "r3"), ("s2", "s4")) {
+      connect(a, b, draw: blue, line-width: widths.thick)
+    }
+    node((1.24, 1.34), [`G0/0/13` both ends], ..netlabel, anchor: "east")
+    node((3.66, 1.14), [`G0/0/1` both ends], ..netlabel, anchor: "west")
+    node((9.05, 1.23), [`G0/0/3` to `G0/0/2`], ..netlabel, anchor: "east")
+    node((11.38, 1.32), [`G0/0/6` both ends], ..netlabel, anchor: "west")
+
+    node((0, -0.7), [*VLAN 3* \ `10.0.4.2`], ..netlabel, anchor: "north", align: center)
+    node((4.2, -0.7), [*VLAN 4* \ `10.0.4.1`], ..netlabel, anchor: "north", align: center)
+    node((8.4, -0.7), [*VLAN 4* \ `10.0.4.3`], ..netlabel, anchor: "north", align: center)
+    node((12.6, -0.7), [*VLAN 2* \ `10.0.4.4`], ..netlabel, anchor: "north", align: center)
+  })
 ]
 
 == Three port behaviors used in the exercise
+
+#conceptfig([The trunk carries the VLAN ID between switches.], [For this VLAN 10 exchange, both host links carry untagged frames and the inter-switch link carries the tag.], label: <fig:vlan-tag>)[
+  #canvas({
+    node((0, 0), [PC1], name: "pc1", ..host)
+    node(right-of("pc1", 1.5), [SW1], name: "sw1", ..switch)
+    node(right-of("sw1", 2.9), [SW2], name: "sw2", ..switch)
+    node(right-of("sw2", 1.5), [PC3], name: "pc3", ..host)
+    connect("pc1", "sw1", ..flowarrow)
+    node(along("pc1", "sw1", t: 50%), [access], ..netlabel, anchor: "south")
+    connect("sw1", "sw2", ..flowarrow)
+    node(along("sw1", "sw2", t: 50%), [trunk], ..netlabel, anchor: "south")
+    connect("sw2", "pc3", ..flowarrow)
+    node(along("sw2", "pc3", t: 50%), [access], ..netlabel, anchor: "south")
+    node(below-of("pc1", 0.8), [#strong[Untagged]], ..netframe, text-width: 1.9, align: center)
+    node(below-of(("sw1", 50%, "sw2"), 0.8), [#strong[VLAN 10 tag]], ..netframe, text-width: 2.5, align: center, draw: blue, fill: pale-blue)
+    node(below-of("pc3", 0.8), [#strong[Untagged]], ..netframe, text-width: 1.9, align: center)
+    connect((rel: (0, -0.35), to: "pc1"), (rel: (0, -0.75), to: "pc1"), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
+    connect((rel: (0, -0.2), to: ("sw1", 50%, "sw2")), (rel: (0, -0.68), to: ("sw1", 50%, "sw2")), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
+    connect((rel: (0, -0.35), to: "pc3"), (rel: (0, -0.75), to: "pc3"), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
+  })
+]
+
+SW1 assigns PC1's untagged frame to the access port's VLAN. It sends the frame over the trunk with the VLAN 10 tag. SW2 uses the tag to select the same VLAN and removes it when forwarding to PC3's access port. Both PCs can use ordinary Ethernet because the switches perform the classification and tagging in this lab.
 
 #utptable[
   #tabularx(
@@ -26,30 +73,6 @@ VLANs create separate Layer-2 broadcast domains on shared switches. Hosts in dif
   )
 ]
 
-#utpfig([Where the VLAN tag is added, carried, and removed. The tag exists only between the switches. Hosts never see it, which is why a VLAN needs no configuration on the PC --- and why the switch, not the host, decides which VLAN a frame belongs to.], label: <fig:vlan-tag>)[
-  #canvas({
-    node((0, 0), [PC1], name: "pc1", ..host)
-    node(right-of("pc1", 1.5), [SW1], name: "sw1", ..switch)
-    node(right-of("sw1", 2.9), [SW2], name: "sw2", ..switch)
-    node(right-of("sw2", 1.5), [PC3], name: "pc3", ..host)
-    connect("pc1", "sw1", ..flowarrow)
-    node(along("pc1", "sw1", t: 50%), [access], ..netlabel, anchor: "south")
-    connect("sw1", "sw2", ..flowarrow)
-    node(along("sw1", "sw2", t: 50%), [trunk], ..netlabel, anchor: "south")
-    connect("sw2", "pc3", ..flowarrow)
-    node(along("sw2", "pc3", t: 50%), [access], ..netlabel, anchor: "south")
-    node(below-of("pc1", 0.8), [#strong[no tag] \
-   #fsize("tiny")[the host has no idea VLANs exist]], ..netframe, text-width: 1.9, align: center)
-    node(below-of(("sw1", 50%, "sw2"), 0.8), [#strong[tag = VLAN 10] \
-   #fsize("tiny")[added on entry, so the far switch knows]], ..netframe, text-width: 2.5, align: center, draw: blue, fill: pale-blue)
-    node(below-of("pc3", 0.8), [#strong[no tag] \
-   #fsize("tiny")[stripped again on the way out]], ..netframe, text-width: 1.9, align: center)
-    connect((rel: (0, -0.35), to: "pc1"), (rel: (0, -0.75), to: "pc1"), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
-    connect((rel: (0, -0.2), to: ("sw1", 50%, "sw2")), (rel: (0, -0.68), to: ("sw1", 50%, "sw2")), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
-    connect((rel: (0, -0.35), to: "pc3"), (rel: (0, -0.75), to: "pc3"), draw: muted, dash: "dotted", end: arrow-tip("to", line: 0.4pt))
-  })
-]
-
 #note[
   A VLAN is enforced by the switch, not by the host’s IP address. Two PCs can share a subnet and still be unable to reach each other if they sit in different VLANs --- changing the PC’s address cannot bypass the separation.
 ]
@@ -60,7 +83,7 @@ The tag is four bytes pushed into the Ethernet header between the source
 address and the type field. Twelve of its bits carry the VLAN ID, which
 is why the usable range stops at 4094.
 
-#utpfig([An 802.1Q tag inserted into the Ethernet II frame from #figref(<fig:eth-frame>). The frame grows by four bytes, which is why a trunk port needs an MTU four bytes larger than its access ports.], label: <fig:dot1q>)[
+#utpfig([An 802.1Q tag adds four bytes to the Ethernet II frame in #figref(<fig:eth-frame>). The IP packet inside keeps the same size.], label: <fig:dot1q>)[
   #canvas({
     let u = 0.4
     node((-0.15, 0), [untagged], anchor: "east", font: font("script", weight: "bold", fill: muted))
@@ -220,28 +243,25 @@ Hybrid ports then deliver VLAN 2 and VLAN 4 traffic untagged to selected devices
 
 == PVID and untagged behavior
 
-The commands are complementary:
-
-- `port hybrid pvid vlan <id>` assigns a VLAN classification to untagged frames received from the host.
-- `port hybrid untagged vlan 2 4` permits frames from the listed VLANs to leave that host-facing port without a VLAN tag.
-
-Retest reachability: the selected VLAN-2 and VLAN-4 hosts should communicate, while the VLAN-3 host remains isolated.
-
-#utpfig([The same two questions asked of all three port types. Access and trunk are special cases of hybrid, which is why hybrid is the only one that needs two separate commands.], label: <fig:port-types>)[
+#conceptfig([PVID classifies incoming untagged frames. Egress has its own rules.], [For a hybrid port, the PVID selects the ingress VLAN and the tagged or untagged lists control egress.], label: <fig:port-types>)[
   #canvas({
-    node((2.5, 0.9), [Untagged frame arrives], font: font("script", weight: "bold", fill: navy), anchor: "west")
-    node((7.6, 0.9), [Frame leaves the port], font: font("script", weight: "bold", fill: navy), anchor: "west")
+    node((2.5, 0.9), [Ingress • untagged frame], font: font("small", weight: "bold", fill: navy), anchor: "west")
+    node((7.6, 0.9), [Egress • permitted VLAN], font: font("small", weight: "bold", fill: navy), anchor: "west")
     node((2.3, 0), [Access], anchor: "east", font: font("script", weight: "bold", fill: navy))
-    node((2.5, 0), [tagged with the port’s single VLAN], ..hdrb, min-width: 4.9, anchor: "west", min-height: 1, font: font("script", fill: navy))
-    node((7.55, 0), [tag removed, always untagged], ..hdrg, min-width: 5.3, anchor: "west", min-height: 1, font: font("script", fill: navy))
+    node((2.5, 0), [Assign the access VLAN], ..hdrb, min-width: 4.9, anchor: "west", min-height: 1, font: font("small", fill: navy))
+    node((7.55, 0), [Send untagged], ..hdrg, min-width: 5.3, anchor: "west", min-height: 1, font: font("small", fill: navy))
     node((2.3, -1.15), [Trunk], anchor: "east", font: font("script", weight: "bold", fill: navy))
-    node((2.5, -1.15), [tagged with the PVID (the native VLAN)], ..hdrb, min-width: 4.9, anchor: "west", min-height: 1, font: font("script", fill: navy))
-    node((7.55, -1.15), [tagged, except the native VLAN], ..hdrg, min-width: 5.3, anchor: "west", min-height: 1, font: font("script", fill: navy))
+    node((2.5, -1.15), [Assign the PVID], ..hdrb, min-width: 4.9, anchor: "west", min-height: 1, font: font("small", fill: navy))
+    node((7.55, -1.15), [Tag VLANs other than the PVID], ..hdrg, min-width: 5.3, anchor: "west", min-height: 1, font: font("small", fill: navy))
     node((2.3, -2.3), [Hybrid], anchor: "east", font: font("script", weight: "bold", fill: navy))
-    node((2.5, -2.3), [tagged with `port hybrid pvid vlan`], ..hdrb, min-width: 4.9, anchor: "west", min-height: 1, font: font("script", fill: navy))
-    node((7.55, -2.3), [per VLAN: `tagged` or `untagged`], ..hdrg, min-width: 5.3, anchor: "west", min-height: 1, font: font("script", fill: navy))
+    node((2.5, -2.3), [Assign the PVID], ..hdrb, min-width: 4.9, anchor: "west", min-height: 1, font: font("small", fill: navy))
+    node((7.55, -2.3), [Follow each VLAN's tag setting], ..hdrg, min-width: 5.3, anchor: "west", min-height: 1, font: font("small", fill: navy))
   })
 ]
+
+On a hybrid port, `port hybrid pvid vlan <id>` assigns incoming untagged frames to that VLAN. `port hybrid untagged vlan 2 4` lets frames from VLANs 2 and 4 leave without a tag. In the worked setup, S1's host-facing port puts incoming untagged traffic in VLAN 4 and sends traffic from either VLAN 2 or VLAN 4 back untagged. The settings address separate directions. #link("https://info.support.huawei.com/info-finder/encyclopedia/en/VLAN.html")[Huawei VLAN reference]
+
+Retest reachability. The selected VLAN-2 and VLAN-4 hosts should communicate, while the VLAN-3 host remains isolated.
 
 #note[
   The two hybrid commands answer the two different questions above.
@@ -289,11 +309,4 @@ A trunk sends exactly one VLAN #emph[untagged] --- the native VLAN, taken from t
 
 #exercises[
   Complete the source assignment: build a topology with two switches, two routers, and two PCs. Put the routers in VLAN 2 and the PCs in VLAN 3. Verify same-VLAN and different-VLAN connectivity and capture the command-prompt evidence.
-]
-
-#questions[
-  + Why is the inter-switch Eth-Trunk configured as a trunk rather than an access port?
-  + What does an access port simplify for a non-VLAN-aware host?
-  + In the source exercise, what does the hybrid PVID control?
-  + Why should the lab include both successful and failed ping tests?
 ]

@@ -7,15 +7,14 @@
 #labproject[A regression problem, two classification problems, and saved models at the end][
   #strong[Read first.] Chapters~#ref(<ch:supervised>)--#ref(<ch:classification>). \
 
-  #strong[Goal.] Fit regression and classification pipelines on messy data, validate in date order where time matters, choose thresholds and hyperparameters on purpose, test once, and save models that can be loaded and used. \
+  #strong[Goal.] Fit regression and classification pipelines, validate in date order where needed, select thresholds and settings, test once, and save reusable models. \
 
-  #strong[Scenario.] Three commissions: a used-car dealer wants asking prices estimated from a listing, a hotel group wants to know which bookings will be cancelled so it can resell rooms without turning guests away, and a telecom company wants a churn model it can hand to its call centre. Then the models must leave the notebook as files. \
+  #strong[Scenario.] Estimate used-car asking prices, predict cancellations so a hotel can resell rooms without turning guests away, and deliver a telecom churn model for a call centre. \
 
   #strong[Data.] In `all_datasets/supervised/`: `used_cars/used_cars.zip`, 150,000 car listings collected from Cars.com in October 2026; `hotel_bookings/hotel_bookings.zip`, the hotel bookings from Lab~1; and `telco_customer_churn/telco_customer_churn.csv`, the telecom customers from Lab~1. Each folder’s `README.md` is its data card. \
 
-  #strong[Notebook.] `all_experiments/lab02_supervised_workflow/lab02_supervised_workflow_worked.ipynb`, with `predict_churn.py` and a README beside it. \
+  #strong[Notebook.] `all_experiments/lab02_supervised_workflow/lab02_supervised_workflow_worked.ipynb`, with `predict_churn.py` and a README beside it.
 
-  #strong[Hand in.] The executed notebook, `results/lab02/`, the model files and a decision memo, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -37,8 +36,8 @@
   [Finish],
   [Save the evidence; then model log prices and write an overbooking memo],
   [17--19],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -210,12 +209,7 @@
   #strong[What it means.] The residuals fan out: a typical miss of \$8,000 to \$9,000 on the cheaper half of the predictions grows to \$23,079 on the dearest quarter, and 377 cars get a negative price. One straight surface cannot serve a \$5,000 hatchback and a \$150,000 sports car equally well, because a car loses value in proportions, not in fixed dollars. The Try-it fixes the shape; Exercise~1 adds the idea the model is missing.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Linear regression misses by \$9,009 on average, against \$15,408 for always guessing the mean; ridge is no better.
-    - The residual spread grows to \$23,079 on the dearest quarter of predictions, and 377 cars get a negative price.
-  ]
-]
+#labnext[you can compare each model with the constant baseline and explain what the residual fan reveals about expensive cars.]
 
 #labpartopen([Part B], [Classification in time: validate in date order], [Questions 6--8 • Data: hotel bookings], [Validate a cancellation model the way a hotel would use it: train on past arrivals, score future ones.])
 
@@ -291,12 +285,7 @@
   #strong[What it means.] The model follows the training months closely, then under-predicts most of 2017: 30.3% expected in January against 34.0%, and about 41% in April to June against 43 to 44%. Its ranking still works, but the world it learned from had moved on, and only a split in date order shows it. Lab~8 forecasts a series from its own past, where the same rule holds.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Training arrivals end on 31 December 2016; the 40,687 arrivals of 2017 are the validation set.
-    - The same model scores ROC AUC 0.858 shuffled and 0.824 in date order.
-  ]
-]
+#labnext[you can verify that training arrivals finish in 2016 and explain why the 2017 validation score differs from the shuffled score.]
 
 #labpartopen([Part C], [Classification: baselines, probabilities, and the threshold], [Questions 9--12 • Data: hotel bookings, split in date order], [Beat a baseline, read predicted probabilities, and choose a threshold by what each error costs.])
 
@@ -406,13 +395,7 @@
 
 #include "visuals/02-supervised-workflow-chapter.typ"
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - On 2017, the majority baseline scores 0.613; logistic regression 0.764 accuracy and 0.824 ROC AUC.
-    - At a threshold of 0.50, 2,479 flagged bookings are kept; at 0.70, only 194 are.
-    - ROC AUC 0.824, and average precision 0.786 against 0.387 for guessing.
-  ]
-]
+#labnext[you can read the validation confusion matrix at two thresholds and explain the cost trade-off.]
 
 #labpartopen([Part D], [Tune with cross-validation, then test once], [Questions 13--14 • Data: Telco customer churn], [Choose settings by cross-validation on the training rows, then open the test set exactly once.])
 
@@ -467,12 +450,7 @@
 
 #include "visuals/02-trace.typ"
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Best setting: `C` = 10 without class weights, cross-validated ROC AUC 0.844.
-    - The final test ROC AUC, 0.846, is reported once, and nothing is tuned after it.
-  ]
-]
+#labnext[you have selected settings using training folds and recorded the final test ROC AUC once, before any further tuning.]
 
 #labpartopen([Part E], [Save the models and use them], [Questions 15--16 • Data: the two fitted models], [Save each model with a card, reload it, and use it from a script.])
 
@@ -530,17 +508,12 @@
   ```
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - `customer_churn.joblib` and its card are in `models/`, beside `used_car_prices.joblib`.
-    - `predict_churn.py` prints a churn probability from the terminal.
-  ]
-]
+#labnext[both saved models reload and `predict_churn.py` returns a churn probability from the terminal.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 17--19], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 17--19], [Save the results and try the extension before reading its solution.])
 
 #labquestion(17)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results.
 ]
 
 #labanswer[
@@ -592,7 +565,7 @@
   #strong[A model memo.] Threshold 0.65 for the cancellation model. At the default 0.50 the hotel would resell the rooms of 2,479 guests who then arrive, while missing 7,129 cancellations; at 0.70 only 194 guests would be walked, but 11,117 cancelled rooms would stand empty. If walking a guest costs twice an empty room, the cheapest threshold on the 2017 bookings is 0.65, with 10,065 empty rooms and 611 walked guests (Exercise~3). It sits close to the break-even probability, $2\/(2+1)=0.67$: resell a room only when the booking is at least twice as likely to cancel as to arrive. Lowering a threshold moves the line left through the histogram: more bookings are flagged, so fewer rooms stand empty but more guests are walked, and recall goes up while precision goes down. Change the cost ratio, and the right threshold changes with it: the threshold is a statement about costs.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -617,15 +590,4 @@
   / `FileNotFoundError` in `predict_churn.py`: Run Question~15 first: the script needs `models/customer_churn.joblib` and its card.
   / Question~2 keeps a different number of listings: The three rules must use the same bounds as the cell: a price from 1,000 to 200,000 dollars, inclusive, and more than 100 miles.
   / A loky or joblib message when the kernel stops: `n_jobs=-1` sometimes prints a harmless resource-tracker message on Windows when a pool closes. If the cell’s results printed, the run is fine.
-]
-
-#labchecklists[
-  #checklist[
-    - Every model beats its baseline, and each comparison uses validation data, not the test set.
-    - You can explain the car-price residual fan, why ridge did not help, and why Lancia’s coefficient deserves no trust.
-    - The hotel split is in date order, and you can explain why the shuffled split scored higher.
-    - The overbooking threshold is chosen from validation evidence and stated as a policy.
-    - The final churn test ROC AUC, 0.846, is reported once, from test rows set aside before tuning.
-    - `models/` holds `customer_churn.joblib` with its card, and `used_car_prices.joblib`, and both reload and predict.
-  ]
 ]

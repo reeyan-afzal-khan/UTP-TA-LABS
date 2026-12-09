@@ -4,7 +4,7 @@
 
 = Remotes, pull requests and teamwork <ch:collaboration>
 
-GitHub is the team's shared copy. Work on your own branch and use a #term[pull request] to show the team what you want to merge.
+#chapterguide[A branch with work to share.][Sync it with GitHub and open a pull request.]
 
 == Remotes and remote-tracking branches <sec:remotes>
 
@@ -16,7 +16,7 @@ origin  git@github.com:USERNAME/todo-app.git (fetch)
 origin  git@github.com:USERNAME/todo-app.git (push)
 ```
 
-Think of `origin/main` as a bookmark for the last position your computer recorded for GitHub's `main`. Run `git fetch` to refresh that bookmark before comparing it with your own branch.
+`origin/main` records where `main` was at the last fetch. Run `git fetch` before comparing it with your branch.
 
 `git branch -vv` shows each local branch, the remote branch it tracks, and how far apart they are:
 
@@ -26,7 +26,7 @@ $ git branch -vv
   main          7d3b2f0 [origin/main: behind 2] Add README
 ```
 
-#emph[Ahead 1] means one commit here that GitHub has not received; #emph[behind 2] means two commits on GitHub (as of the last fetch) that you have not brought in. `git branch -a` lists remote-tracking branches too, and `git remote show origin` prints a full report.
+#emph[Ahead 1] means one local commit to publish. #emph[Behind 2] means two fetched commits to bring into your branch. Use `git branch -a` to list all branches and `git remote show origin` for remote details.
 
 == Fetch, pull and push <sec:fetch-pull-push>
 
@@ -46,9 +46,9 @@ $ git branch -vv
   )
 ]
 
-Read the transfer line that every push and pull prints. `7d3b2f0..4c2a9e1  main -> main` means the branch moved from the first commit to the second; the name on the left of the arrow is the sender's branch, the one on the right the receiver's.
+In `7d3b2f0..4c2a9e1  main -> main`, the hashes show the old and new tips. The arrow points from the source branch to the destination branch.
 
-Two settings save typing and confusion. The first makes `git push` on a new branch create its upstream automatically (Git 2.37 or later); the second removes `origin/...` notes for branches that were deleted on GitHub:
+Git 2.37 or later can set an upstream on the first push. Pruning removes local `origin/...` references for deleted remote branches.
 
 ```terminal
 git config --global push.autoSetupRemote true
@@ -75,21 +75,7 @@ Your teammate pushed first. GitHub will not let your push throw their commits aw
 
 === When `git pull` stops at #emph[divergent branches]
 
-If both you and GitHub have new commits on the same branch, the histories have #term[diverged]. Recent versions of Git refuse to choose how to combine them for you:
-
-```terminal
-hint: You have divergent branches and need to specify how to reconcile them.
-hint: You can do so by running one of the following commands sometime before
-hint: your next pull:
-hint:
-hint:   git config pull.rebase false  # merge
-hint:   git config pull.rebase true   # rebase
-hint:   git config pull.ff only       # fast-forward only
-...
-fatal: Need to specify how to reconcile divergent branches.
-```
-
-#utpfig([After `git fetch`, `origin/main` points to GitHub's commit E. Your local `main` points to D. Both branches descend from C.], label: <fig:diverged>)[
+#conceptfig([Each branch tip has work the other lacks.], [After fetching, `origin/main` records E. Local `main` points to D. Both descend from C.], label: <fig:diverged>)[
   #canvas({
     node((1.95, 2.4), [GitHub], ..gtitle)
     for (i, l) in ("A", "B", "C").enumerate() { node((i * 1.3, 0), l, name: "g" + l, ..gcommit) }
@@ -116,7 +102,21 @@ fatal: Need to specify how to reconcile divergent branches.
   })
 ]
 
-Set the behaviour once. While you are learning, merging is the easiest to understand, because nothing you committed changes; after #chapref(<ch:rebase>) you may prefer rebasing, which keeps the history in one straight line.
+If both you and GitHub have new commits on the same branch, the histories have #term[diverged]. Git asks which strategy to use when a pull must reconcile them and you have no default configured.
+
+```terminal
+hint: You have divergent branches and need to specify how to reconcile them.
+hint: You can do so by running one of the following commands sometime before
+hint: your next pull:
+hint:
+hint:   git config pull.rebase false  # merge
+hint:   git config pull.rebase true   # rebase
+hint:   git config pull.ff only       # fast-forward only
+...
+fatal: Need to specify how to reconcile divergent branches.
+```
+
+Start with merge to keep your existing commit IDs. For a linear history, see the rebase workflow in #chapref(<ch:rebase>).
 
 ```terminal
 git config --global pull.rebase false     # pull merges (recommended to start)

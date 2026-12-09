@@ -4,7 +4,7 @@
 
 = Statistics, Geometry, and Similarity <ch:foundations>
 
-#chapterguide[#chapref(<ch:data>), #chapref(<ch:learning>), and comfort with arithmetic, fractions, powers and basic algebra.][describe a column by its center and spread; read a correlation and know what it hides; reason with base rates; multiply matrices by checking shapes; measure distance and similarity; and say what a gradient is.]
+#chapterguide[#chapsref(<ch:data>, <ch:learning>) and basic algebra.][Describe distributions, reason with base rates, and measure similarity.]
 
 This chapter holds the mathematics the rest of the book leans on, and nothing more. Part~A is about columns: where they sit, how much they spread, and which ones move together. Part~B is about rows: each row of a table is an arrow in space, and most of machine learning is arithmetic on those arrows. Both parts use the tutor’s study log from #figref(<fig:study-log>) wherever they can.
 
@@ -557,13 +557,4 @@ $ bold(theta) arrow.l bold(theta)- alpha nabla _(bold(theta))J. $
   - Correlation measures straight-line association. It finds twin columns and misses arches, and it never proves cause.
   - A row is a vector, a table is a matrix, a linear model is a dot product, and matrix shapes must match on the inside.
   - Distance depends on scale and on your choice of measure. The gradient lists one slope per parameter.
-]
-
-#questions[
-  + When would the median and IQR describe a distribution more faithfully than the mean and standard deviation?
-  + The correlation between hours and mark in the study log is $-0.25$. Does that mean study has little to do with the mark? How would you check?
-  + A rare-disease test has 99% sensitivity and a 1% false-positive rate, and 1 person in 1,000 has the disease. Out of 100,000 people, about how many test positive, and what fraction of those have it?
-  + If $X$ has shape $n times p$, what shape must a coefficient vector have for $X bold(w)$ to produce one prediction per row?
-  + Why can standardizing features change a nearest-neighbor or clustering result even though the observations themselves did not change?
-  + What does a gradient of zero tell you about where you are standing on a bowl?
 ]

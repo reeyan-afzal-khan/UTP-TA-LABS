@@ -3,7 +3,7 @@
 
 = Linked Lists II: Circular Linked Lists <ch:circular-list>
 
-#chapterguide[Understand the node/head model and singly linked-list traversal from #chapref(<ch:linked-lists>).][explain the circular link, compare singly/doubly/circular lists, trace circular traversal, and implement beginning/end insertion and deletion plus deletion by value.]
+#chapterguide[Nodes, head pointers, and traversal from #chapref(<ch:linked-lists>).][Trace a circular list and update its links to insert or delete.]
 
 A circular linked list changes one crucial link: the last node points back to the first node instead of pointing to `NULL`. The result is a sequence that can continue in a loop.
 
@@ -236,8 +236,4 @@ The Week IV lab also requires deletion by value. Traversal must both detect the 
 
 #warning[
   The easiest circular-list bug is an infinite traversal. Every loop over the list must make progress and must have a condition tied to returning to the starting node.
-]
-
-#questions[
-  Why does `while (current != nullptr)` fail as a normal stopping condition in a circular list? What special pointer updates are needed when the list contains only one node?
 ]

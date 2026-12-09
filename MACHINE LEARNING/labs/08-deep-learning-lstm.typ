@@ -7,15 +7,14 @@
 #labproject[Forecast the next hour of electricity demand from the previous twenty-four][
   #strong[Read first.] Chapter~#ref(<ch:sequence>), with Chapter~#ref(<ch:deep-training>) on early stopping, and the time-split rule in Chapter~#ref(<ch:data>). \
 
-  #strong[Goal.] Add up four years of meter readings into one demand series, split it by date, turn it into supervised windows, set three free forecasts any model must beat, train an LSTM that keeps its best epoch, open the test half-year once, find the hours it gets most wrong, and save the weights with the scaling they depend on. \
+  #strong[Goal.] Build a demand series from four years of readings. Split by date, create windows, compare with three baselines, keep the best LSTM epoch, and test the final half-year once. Find the hardest hours and save the weights with their scale. \
 
-  #strong[Scenario.] An electricity supplier in Portugal buys power an hour ahead for 158 customers. Buy too little and it pays the spot price for the gap; buy too much and the surplus is wasted. Repeating yesterday’s figure for the same hour costs nothing and is already close, so a network has to beat it by enough to be worth running. \
+  #strong[Scenario.] A Portuguese supplier buys power an hour ahead for 158 customers. Shortfalls cost the spot price and surplus goes unused. Yesterday’s same-hour demand is a strong free baseline. \
 
   #strong[Data.] `all_datasets/time_series/electricity_load/electricity_load_hourly.zip`: hourly electricity use of 158 Portuguese customers from 2011 to 2014, in kWh, from the UCI ElectricityLoadDiagrams20112014 dataset (Trindade, 2015). \
 
-  #strong[Notebook.] `all_experiments/lab08_deep_learning_lstm/lab08_deep_learning_lstm_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab08_deep_learning_lstm/lab08_deep_learning_lstm_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, `results/lab08/`, the weights with their card and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -34,8 +33,8 @@
   [Finish],
   [Save the evidence; then try other lookbacks and a wider LSTM],
   [11--13],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -171,13 +170,7 @@
   #strong[What it means.] $N$ values give $N-24$ windows, matching your warm-up’s rule, and the first 24 training hours have no full window before them. Read the slicing bounds literally: `values[t - lookback:t]` stops before position `t`, which is the label. The first validation row predicts midnight on 1 January 2014 from the last 24 hours of 2013. That is allowed, because those hours are in the past when the forecast is made.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 35,064 hours, and 109.8~MWh in an average hour.
-    - Train on 2011--2013, validate on the first half of 2014, test on the second; the scale is 193.6~MWh.
-    - 26,280 training windows of 24 hours each.
-  ]
-]
+#labnext[the split follows the calendar, the scale came only from training years and you can identify the target hour of each window.]
 
 #labpartopen([Part B], [Forecasts that cost nothing], [Question 5 • Data: the demand series], [Set the bar that any model has to clear.])
 
@@ -205,11 +198,7 @@
   #strong[What it means.] Same hour yesterday is the one to beat. With one strong daily rhythm and little difference at weekends, yesterday is a good guess for today, while the last hour misses every morning ramp and evening fall.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Validation MAE: last hour 5.77, same hour yesterday 3.07, same hour last week 4.51~MWh.
-  ]
-]
+#labnext[all three free forecasts are recorded in MWh on the same validation hours.]
 
 #labpartopen([Part C], [The LSTM], [Questions 6--9 • Data: the 24-hour windows], [Train an LSTM that keeps its best epoch, open the test period once, and find the hours it gets wrong.])
 
@@ -326,13 +315,7 @@
   #strong[What it means.] The largest errors are not random. The top two are 1 and 2~a.m. on 26 October 2014, the night the clocks went back, when the meters record two hours as one: the 1~a.m. reading is far too high, and the forecast for 2~a.m. inherits it from its window. Next come New Year’s Eve evening and Christmas morning, holidays that break the pattern of the day before, which is what the network leans on. By hour of day the morning ramp at 8 and 9~a.m. is hardest, at about twice the average error. In the plotted week the forecast follows every rise and fall, while same hour yesterday overshoots the Sunday afternoon by repeating Saturday. A supplier would handle the clock-change nights and the holidays with rules or a calendar, rather than ask the network to learn them from three examples each.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - 4,513 weights; the loop keeps epoch 10, at 2.16~MWh.
-    - Test MAE 2.57~MWh against 3.69 for same hour yesterday.
-    - The two worst hours are the night the clocks went back, 26 October 2014.
-  ]
-]
+#labnext[you chose the epoch on validation, opened the test period once and can explain the dates behind the largest errors.]
 
 #labpartopen([Part D], [Save the weights and the scale with them], [Question 10 • Data: the trained LSTM], [Save the weights with the scale they depend on, and make one real forecast.])
 
@@ -360,16 +343,12 @@
   #strong[What it means.] Without the scale of 193.6~MWh in the card, `electricity_lstm.pt` would be useless. The forecast for New Year’s midnight is low, about half an average hour. Given Question~9, treat a holiday forecast with care.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - The card holds the scale, 193.6~MWh, and the reloaded network reproduces every test forecast.
-  ]
-]
+#labnext[the card contains the scale and the reloaded network reproduces the test forecasts.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 11--13], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 11--13], [Save the results and try the extension before reading its solution.])
 
 #labquestion(11)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -418,7 +397,7 @@
   #strong[What it means.] Six hours of history is clearly worse, 3.63~MWh, which is worse even than same hour yesterday: the network can no longer see the value that free forecast uses. Forty-eight hours gives 2.14, no better than 24 within the epoch-to-epoch wobble, because one day already holds the daily shape. The wider LSTM has 17,217 weights, matching your warm-up, almost four times as many, and reaches 2.09: a gain smaller than the wobble of one model between epochs. A whole day of history matters; more of everything else does not, here.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers. Each run of 12 epochs takes about a minute on a laptop CPU, and the 30-epoch run about two and a half.
@@ -440,14 +419,4 @@
   / `Expected 3D input`: An LSTM with `batch_first=True` needs (rows, steps, values per step). `unsqueeze(-1)` adds the last dimension.
   / `best_weights` is `None`: The validation MAE came out as `nan`, so no epoch was ever the best. Look for a missing value in the inputs, or a learning rate so large that training diverged.
   / Very slow on a CPU: Lower the number of epochs only for a quick test. The lookback of 48 is the slowest run in the solution.
-]
-
-#labchecklists[
-  #checklist[
-    - The split follows the calendar, the scale comes from the training years only, and you can state which hour each row predicts.
-    - All three free forecasts are computed and reported before the LSTM, on the same hours.
-    - The kept epoch is chosen on validation, and the test period is opened once, at the end.
-    - The largest errors are listed with their dates, and you can explain the top ones.
-    - `models/electricity_lstm.pt` and its card, with the scale, are saved, and the reloaded model matches the one in memory.
-  ]
 ]

@@ -3,7 +3,7 @@
 
 = Sampling, Uncertainty, and Statistical Inference <ch:inference>
 
-#chapterguide[You should be comfortable with descriptive statistics, distributions, and group comparisons.][distinguish population from sample, explain sampling variability, construct bootstrap confidence intervals, and interpret hypothesis tests alongside effect size.]
+#chapterguide[Descriptive statistics and distributions.][Quantify uncertainty and interpret tests alongside effect size.]
 
 == A sample is one possible view of a population
 
@@ -55,6 +55,17 @@ The square-root relationship is important: quadrupling sample size roughly halve
 A large convenience sample can estimate the wrong population very precisely. More observations reduce random variability, but they do not automatically repair selection bias, measurement bias, or confounding.
 
 == Bootstrap confidence intervals
+
+#conceptfig([Resample, recompute, repeat.], [Each resample draws three values with replacement. A value can appear twice or be left out.], label: <fig:bootstrap-draws>)[
+  #canvas({
+    let panel = (..utpbox, min-width: 3.65, min-height: 2.3, font: font("small", fill: navy))
+    node((0, 0), [*Observed sample* \ $2, 4, 6$], name: "sample", ..panel)
+    node(right-of("sample", 0.72), [*Draw with replacement* \ $2, 2, 4$ \ $2, 4, 6$ \ $4, 4, 6$], name: "draw", ..panel)
+    node(right-of("draw", 0.72), [*Mean of each sample* \ $2.67$ \ $4.00$ \ $4.67$], name: "mean", ..panel, draw: teal, fill: pale-teal)
+    connect("sample", "draw", ..utparrow)
+    connect("draw", "mean", ..utparrow)
+  })
+]
 
 The bootstrap approximates sampling variability by repeatedly resampling the observed data with replacement.
 
@@ -122,13 +133,6 @@ Randomised experiments can isolate treatment effects when implemented well. Obse
 
 #note[
   Inference is not a machine for turning samples into certainty. It is a framework for expressing what the data say while keeping sampling and design uncertainty visible.
-]
-
-#questions[
-  + What is the difference between sampling variability and selection bias?
-  + What does resampling with replacement accomplish in the bootstrap?
-  + What does a p-value #emph[not] tell you?
-  + Why should effect size accompany statistical significance?
 ]
 
 == Worked inference: student performance and observational uncertainty

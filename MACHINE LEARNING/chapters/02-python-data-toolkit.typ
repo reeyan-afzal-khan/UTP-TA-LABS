@@ -7,7 +7,7 @@
 
 = Python for Data: NumPy, pandas and Plots <ch:pydata>
 
-#chapterguide[#chapref(<ch:toolkit>): a working environment. You can write a Python loop, a function and a list.][do arithmetic on whole columns with NumPy; pick rows with a condition; read a file into a pandas table and take its first measurements; summarize by group; join two tables without losing or multiplying rows; choose a chart for a question; and hand a table to a scikit-learn model.]
+#chapterguide[#chapref(<ch:toolkit>) and basic Python.][Turn raw files into model-ready tables with NumPy and pandas.]
 
 Open any lab notebook in this course and count the lines. About one line in ten trains a model. The other nine load a table, pick columns, fill gaps, group, join and draw. Those nine are this chapter. It is a tour of the moves the labs use again and again, each shown on the tutor's ten students first and on a real table second, so that when a lab says `groupby` you are reading, not decoding.
 
@@ -563,14 +563,4 @@ Three habits prevent most wasted hours.
 
 #exercises[
   Run `python all_experiments/book_checks/demo_data_toolkit.py`, then answer these by changing it. Which student has the highest standardized hours? What is the churn rate of customers who pay by electronic check, in the `PaymentMethod` column? Among customers with fiber internet, what share have been with the company more than two years? Each answer is one line.
-]
-
-#questions[
-  + `mark` holds the ten marks of the study log. What does `(mark < 50).mean()` compute, and what is its value?
-  + `LOG` has shape `(10, 4)`. What are the shapes of `LOG.mean(axis=0)` and `LOG.mean(axis=1)`, and what does each number in them describe?
-  + Why does `log[log["hours"] > 10 & log["mark"] >= 50]` fail, and how do you repair it?
-  + In the telecom table, `groupby("Contract")["left"].mean()` gives three numbers. What would `groupby("Contract")["left"].transform("mean")` give instead, and how many values would it hold?
-  + You join 5,000 orders to a table of customers and get 5,230 rows. Name two possible causes and the check you would run first.
-  + A histogram of a column shows two separate humps. Why is the mean of that column a poor summary, and what would you do next?
-  + Why does scikit-learn want `X` as a table with double brackets even when there is only one feature?
 ]

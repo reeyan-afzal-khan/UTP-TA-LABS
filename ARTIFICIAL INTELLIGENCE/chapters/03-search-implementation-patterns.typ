@@ -3,7 +3,7 @@
 
 = Search Engineering: One Loop, Five Algorithms, Tested <ch:searchpatterns>
 
-#chapterguide[Know what BFS, DFS, UCS, GBFS and A$""^(star.op)$ each optimise (#chapsref(<ch:uninformed>, <ch:informed>)).][explain why the five algorithms are one loop with a pluggable frontier; read and extend the `utils` package; write a unit test for a search function; run the toolkit from the command line; and design a benchmark whose numbers can be compared fairly.]
+#chapterguide[Search guarantees in #chapsref(<ch:uninformed>, <ch:informed>).][Swap frontier policies in one search loop, then test and benchmark it.]
 
 You have now met five searches, and every one of them is the same loop with its own answer to one question: #emph[what do we look at next?] A programmer should find that suspicious in a useful way, because a single idea written out five times is five places for bugs to hide. Lab~3 turns the search code from Labs~1--2 into reusable software: a package with a common interface, tests you can check by hand, a command-line interface and a broader benchmark.
 
@@ -241,12 +241,4 @@ The table below collects every route search from these three chapters on one sma
 
 #exercises[
   Paste the table above into your notes, then change one thing in a copy of `demo_robot_maze.py`: set `PUDDLE_COST = 2`. Predict which rows change before you run it. With puddles that cheap, the middle corridor costs 13 and ties with the bottom route, so BFS should stop running dry while A$""^(star.op)$ still returns a 13-unit route. Remember to set `CHECK_BOOK_NUMBERS = False`.
-]
-
-#questions[
-  + Which #emph[one] function differs between UCS and A$""^(star.op)$ in `best_first`, and which module would you edit to add a fourth mode?
-  + Why is `path_cost_km` recomputed from the returned path instead of taken from the search’s $g$ value?
-  + What is the `counter` in the heap tuple for, and what goes wrong without it when states cannot be compared?
-  + Why do the tests use a five-state graph rather than the airline network?
-  + The benchmark reports GBFS as costlier than UCS on seven of ten queries. Why is “seven of ten” more informative than the mean cost gap alone?
 ]

@@ -4,15 +4,13 @@
 #labsection(6, label: <sec:lab06>)[Threads, mutexes, and resource safety]
 
 #labproject[See a race condition, protect it, then trace a safe-state test][
-  #strong[Coverage.] Chapter~#ref(<ch:deadlock>): threads, critical sections, mutexes, safe resource states. \
+  #strong[Read first.] Chapter~#ref(<ch:deadlock>): threads, critical sections, mutexes, safe resource states.
 
-  #strong[Goal.] Run the same increment loop with and without a lock, then inspect a Banker trace. \
-
-  #strong[Explain.] Explain why a race is timing-dependent and why “unsafe” is not identical to “deadlocked now”.
+  #strong[Goal.] Run the same increment loop with and without a lock, then inspect a Banker trace. Explain why a race is timing-dependent and why “unsafe” is not identical to “deadlocked now”.
 
   #include "visuals/06-flow.typ"
 
-  #heading(depth: 2, numbering: none)[Source code]
+  #labstep(outline: true)[Source code]
 
   #labsourcecard[`threads_demo.c`][Two threads increment one shared counter.][The read-increment-write sequence is protected only when the mutex is enabled.]
 
@@ -30,9 +28,7 @@
 
   #strong[Start the file.] `banker.c`, lines 1--30.
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:deadlock>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Process numbering in this example is zero-based. Work is the simulated available vector. Releasing allocation, rather than maximum or need, is the critical update. In --unsafe mode work starts at zero; check the no-progress exit.
+  #strong[Trace the code.] Process numbering in this example is zero-based. Work is the simulated available vector. Releasing allocation, rather than maximum or need, is the critical update. In --unsafe mode work starts at zero; check the no-progress exit.
 
   #include "visuals/06-worked-case.typ"
 
@@ -46,7 +42,7 @@
 
   #numbered[#lstinput("/OPERATING SYSTEMS/all_experiments/Lab06/banker.c", first: 64, last: 94, lang: "c")]
 
-  #heading(depth: 2, numbering: none)[Task 1 --- Repeat the race, do not trust one run]
+  #labstep(outline: true)[Task 1 --- Repeat the race, do not trust one run]
 
   ```bash
   cd all_experiments/Lab06
@@ -56,15 +52,17 @@
 
   Record all five Actual values. A race condition means the result is not protected by a correctness guarantee; it does #emph[not] mean every run must fail differently.
 
-  #heading(depth: 2, numbering: none)[Task 2 --- Enable the mutex]
+  #labstep(outline: true)[Task 2 --- Enable the mutex]
 
   ```bash
   for i in 1 2 3; do ./threads_demo; done
   ```
 
-  The locked runs should reach the Expected count. On paper, mark the critical section: read counter $arrow.r$ increment $arrow.r$ write counter.
+  #labnext[All three locked runs reach the Expected count.]
 
-  #heading(depth: 2, numbering: none)[Task 3 --- Safe and unsafe resource states]
+  On paper, mark the critical section: read counter $arrow.r$ increment $arrow.r$ write counter.
+
+  #labstep(outline: true)[Task 3 --- Safe and unsafe resource states]
 
   ```bash
   gcc -Wall -Wextra -std=c11 banker.c -o banker
@@ -72,7 +70,7 @@
   ./banker --unsafe
   ```
 
-  For the safe run, copy the sequence and verify the first selected process by comparing its Need with the initial Work vector. For the unsafe run, identify the first point at which no unfinished process can satisfy `Need <= Work`.
+  For the safe run, copy the sequence and verify the first selected process by comparing its Need with the initial Work vector. For the unsafe run, identify the first point at which no unfinished process can satisfy `Need <= Work`. Explain why an unsafe state does not by itself demonstrate an actual deadlock.
 
   #utptable[
     #tabularx(
@@ -86,22 +84,10 @@
     )
   ]
 
-  #questions[
-    + What memory do threads in one process share?
-    + What does a mutex guarantee when used correctly around a critical section?
-    + What is the difference between a deadlocked state and an unsafe state?
-  ]
-
-  #strong[Chapter connection.] Revisit #link(<ch:deadlock>)[the chapter explanation] and map its states to the steps below.
-
   #include "visuals/06-threads-and-deadlocks-chapter.typ"
 
-  #checklist[
-    #strong[Explain and extend your result.] Trace one safe sequence and one unsafe case. For the counter, repeat locked and unlocked runs and explain the critical section rather than relying on one observed wrong total.
+  #labstep[Explain and extend your result]
 
-    - Five unlocked runs are recorded, not one.
-    - All three locked runs reach the Expected count.
-    - The critical section is marked as read, increment, write.
-    - The Banker’s check identifies one safe and one unsafe state, and an unsafe state is distinguished from an actual deadlock.
-  ]
+  Trace one safe sequence and one unsafe case. For the counter, repeat locked and unlocked runs and explain the critical section rather than relying on one observed wrong total.
+
 ]

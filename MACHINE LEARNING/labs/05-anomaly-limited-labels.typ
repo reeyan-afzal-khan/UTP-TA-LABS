@@ -7,15 +7,14 @@
 #labproject[Ranking card fraud without labels, and getting the most from a small labeling budget][
   #strong[Read first.] Chapters~@ch:anomaly and~#ref(<ch:semi-supervised>). \
 
-  #strong[Goal.] Rank card transactions for review with an anomaly detector that never sees a fraud label, judge the ranking with metrics that respect a 0.17% base rate, then stretch a small labeling budget with self-training and active learning, checking each against a labels-only baseline. \
+  #strong[Goal.] Rank fraud without labels and evaluate at a 0.17% base rate. Compare self-training and active learning with a labels-only baseline. \
 
-  #strong[Scenario.] A bank’s fraud team can review a few hundred alerts a day and wants the right ones at the top of the list. A bank’s support team wants customer messages routed to the right one of 77 desks automatically, and can pay for only a thousand or so of them to be labeled by hand. In both cases labels are the scarce resource, and the question is how far you can get without them. \
+  #strong[Scenario.] A fraud team must prioritise a few hundred daily alerts. A support team must route messages to 77 desks using about 1,000 hand-labeled examples. \
 
   #strong[Data.] In `all_datasets/`: `unsupervised/creditcard_fraud_ulb/creditcard_fraud_ulb.zip`, 284,807 transactions by European cardholders over two days in September 2013, released by the Machine Learning Group of the Université Libre de Bruxelles (Dal Pozzolo and others, 2015); and `advanced/banking77/banking77.csv`, 13,083 messages to a bank’s support chat, each labeled with one of 77 intents (Casanueva and others, PolyAI, 2020). \
 
-  #strong[Notebook.] `all_experiments/lab05_anomaly_limited_labels/lab05_anomaly_limited_labels_worked.ipynb`, with a README beside it. \
+  #strong[Notebook.] `all_experiments/lab05_anomaly_limited_labels/lab05_anomaly_limited_labels_worked.ipynb`, with a README beside it.
 
-  #strong[Hand in.] The executed notebook, `results/lab05/` and a short conclusion, as listed in the checklist at the end of this sheet.
 ]
 
 #labroadmap([Your map of this lab],
@@ -28,8 +27,8 @@
   [Finish],
   [Save the evidence; then size a review budget and read the messages the learner finds hardest],
   [10--12],
-  [After],
-  [Exercises, answers, troubleshooting tips and the two checklists],
+  [Practice],
+  [Exercises, answers and troubleshooting],
   [---],
 )
 
@@ -158,12 +157,7 @@
   #strong[What it means.] Frauds sit to the right, with overlap. The precision curve falls from about one half at the top of the list towards the base rate: every extra review finds fewer frauds. A fraud team therefore plans by review budget, not by ROC AUC.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - ROC AUC 0.950, but average precision only 0.219.
-    - The top 100 alerts hold 39 of the 148 test frauds.
-  ]
-]
+#labnext[you ranked the test rows using a model fitted without the fraud column and can explain the gap between ROC AUC and average precision.]
 
 #labpartopen([Part B], [Learning from few labels], [Questions 5--9 • Data: Banking77 customer-support messages], [Stretch 1,000 labels with self-training, then compare two ways of buying more labels.])
 
@@ -292,17 +286,12 @@
   #strong[What it means.] The validation lead holds on the test messages: about 4 points from the same 1,054 labels. To reach 0.712 on validation, random querying would need more labels than the ten rounds bought, so on a real budget the choice of #emph[which] messages to label is worth money. One seed and one dataset, though: report it as a promising result, not a law.
 ]
 
-#labcheckpoint[
-  #listopts(leftmargin: 1.2em, itemsep: 1.9925pt, topsep: 0.9963pt)[
-    - Labels only: 0.638. Self-training: 0.632. Every label: 0.882.
-    - With 1,054 labels, uncertainty sampling scores 0.725 on the test messages and random querying 0.682.
-  ]
-]
+#labnext[each querying policy has a labels-only baseline on the same validation rows and the selected policy has been tested once on the official test messages.]
 
-#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 10--12], [Write the results folder, then extend the lab yourself before reading one worked solution.])
+#labpartopen([Finish], [Save the evidence, then try it yourself], [Questions 10--12], [Save the results and try the extension before reading its solution.])
 
 #labquestion(10)[Save the evidence][
-  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand.
+  Write the numbers above to the results folder. These files are regenerated on every run, so do not edit them by hand. Keep the executed notebook with these results. Record a short conclusion after the extension.
 ]
 
 #labanswer[
@@ -352,7 +341,7 @@
   #strong[What it means.] A thousand reviews find 99 of the 148 frauds, two in three, at a hit rate that has fallen to one in ten. The messages the active learner would buy next are genuinely ambiguous: a payment that “hasn’t gone through yet” could be a pending card payment or a transfer the recipient has not received, and “I had a problem with my card payment” fits two intents equally well. Those are the cases where a human label teaches the model the most. One intent’s name, `reverted_card_payment?`, ends in a question mark in the source, hence the double mark.
 ]
 
-#labpartopen([After the lab], [Exercises, troubleshooting and hand-in], [Exercises • Answers • Troubleshooting • Checklists], [Extend the lab with the exercises, compare with the answers, and check your work against the two checklists before you hand it in.])
+#labpartopen([Practice], [Exercises and troubleshooting], [Exercises • Answers • Troubleshooting], [Try the exercises before checking the answers. Use the troubleshooting notes when results differ.])
 
 #exercises[
   Add new cells at the end of the notebook for these tasks, and record your numbers before reading the answers.
@@ -376,13 +365,4 @@
   / `FileNotFoundError` for a data file: Keep the card-payment ZIP zipped in `all_datasets/unsupervised/`, and the Banking77 CSV in `all_datasets/advanced/`; match the names in Chapter~#ref(<ch:toolkit>).
   / Self-training is slow or warns about convergence: Each round refits a logistic regression with 77 classes on up to 8,003 messages. A run of under a minute is normal; the warning does not change the result.
   / Your active-learning curve differs: The policies depend on the random starting set; keep the seeds in Questions~6 and~7 to reproduce the sheet.
-]
-
-#labchecklists[
-  #checklist[
-    - The Isolation Forest is fitted without the fraud column, and the ranking is judged by average precision and frauds found, not by accuracy.
-    - You can explain why the top alerts include genuine transactions.
-    - Every semi-supervised and active result is compared with a labels-only baseline on the same validation rows.
-    - The official test messages are scored once, at the end.
-  ]
 ]

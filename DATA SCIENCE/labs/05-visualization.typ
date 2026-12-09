@@ -6,61 +6,62 @@
 #labproject[Visual communication: turn analysis into evidence][
   #strong[Coverage.] Chapter~#ref(<ch:visualization>). \
 
-  #strong[Goal.] You should be able to map analytical questions to chart forms, identify misleading encodings, write evidence-focused captions, and distinguish information revealed by raw and aggregated views. \
+  #strong[Goal.] Match questions to chart forms, spot misleading encodings, and write evidence captions for raw and grouped views. \
 
   #strong[Datasets.] `red_wine_quality_dataset.csv`; Bike Sharing hourly data are used for the extension. \
 
-  #strong[Scenario.] You are preparing figures for an analytical report. The objective is not decoration: each chart must answer a specific question, use an appropriate visual encoding, and make the intended comparison easy to see.
+  #strong[Scenario.] Build report figures that make each audience comparison easy to see.
 
   #include "visuals/05-flow.typ"
 
-  #strong[Run the complete script.] Start a clean R session in the course folder. Each step continues the same file; comment headings identify the operation performed by the next block.
+  #labsetup[
+    Run the complete script from the course folder in a fresh R session. Follow its comment headings as you work through the steps.
 
-  ```terminal
-  Rscript all_experiments/lab05_visualization.R
-  ```
+    ```terminal
+    Rscript all_experiments/lab05_visualization.R
+    ```
+  ]
 
-  #strong[Step 1.] Load, validate and prepare the data
+  #labstep[Step 1 · Load, validate and prepare the data]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab05_visualization.R", first: 1, last: 8, lang: "r")
 
-  #strong[Step 2.] Figure 1 - Distribution question: how common is each discrete quality score?
+  #labstep[Step 2 · Figure 1 · Show the frequency of each quality score]
 
   #include "visuals/05-trace.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab05_visualization.R", first: 9, last: 13, lang: "r")
 
-  #strong[Step 3.] Figure 2 - Comparison question: how does alcohol content vary by quality score?
+  As you build Figures 1–3, write one question in a sentence above each chart and a two- or three-sentence caption below it. Each caption should explain the claim on its own.
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:visualization>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Use the same quality order across charts. The bar chart answers how common each score is; the alcohol comparison answers how measurements differ within those scores. Keep those denominators and questions distinct.
+  #labstep[Step 3 · Figure 2 · Compare alcohol content across quality scores]
 
   #include "visuals/05-worked-case.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab05_visualization.R", first: 14, last: 22, lang: "r")
 
-  #strong[Step 4.] Figure 3 - Relationship question: how do two chemical measurements co-vary?
+  #labnext[both charts use the same quality-score order and the appropriate denominator. The bar chart counts records by score, while the alcohol chart compares measurements within scores.]
+
+  #labstep[Step 4 · Figure 3 · Show how two chemical measurements co-vary]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab05_visualization.R", first: 23, last: 30, lang: "r")
 
-  #strong[Step 5.] Redesign example: change the question rather than the styling.
+  #labstep[Step 5 · Redesign a chart for a different question]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab05_visualization.R", first: 31, last: 36, lang: "r")
 
-  #strong[Step 6.] Extension - hour-by-weekday heatmap with Bike Sharing.
+  Prefer the simplest chart that makes the comparison accurately. Add visual detail only when it reveals additional structure.
+
+  #labstep[Step 6 · Extension · Plot a Bike Sharing hour-by-weekday heatmap]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab05_visualization.R", first: 37, last: 51, lang: "r")
 
-  #strong[Chapter connection.] Revisit #link(<ch:visualization>)[the chapter explanation] and map its states to the steps below.
+  Use the #link(<ch:visualization>)[chapter explanation] to trace what changed at each step.
 
   #include "visuals/05-visualization-chapter.typ"
 
-  #checklist[
-    #strong[Explain and extend your result.] Revise one chart for one explicit audience question. Keep the data unchanged and explain how the axis, ordering or annotation improves the comparison.
+  #labstep[Extend your result]
 
-    #strong[Required evidence.] Submit a three-figure mini-report. Each figure must have a one-sentence question above it and a two-to-three sentence evidence caption below it. A reader should understand the analytical claim without seeing the R code.
+  Revise one chart for one explicit audience question. Keep the data unchanged and explain how the axis, ordering or annotation improves the comparison.
 
-    #strong[Professional standard.] Prefer the simplest chart that makes the required comparison accurately. Visual complexity is justified only when it reveals additional structure.
-  ]
 ]

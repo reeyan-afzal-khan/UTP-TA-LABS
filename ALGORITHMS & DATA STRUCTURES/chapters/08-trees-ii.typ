@@ -3,7 +3,7 @@
 
 = Trees II: BSTs, Heaps, and Height Balancing <ch:trees-ii>
 
-#chapterguide[Understand binary trees, node height, and the array/linked representations from #chapref(<ch:trees-i>).][state the BST ordering rule, distinguish almost-complete and heap structures, compare max-heaps and min-heaps, and explain the purpose of height balancing.]
+#chapterguide[Binary trees, node height, and representations from #chapref(<ch:trees-i>).][Apply BST ordering and compare heaps and height balancing.]
 
 The Trees II slides specialize the general binary-tree idea into structures that impose additional rules. Those rules are valuable because they constrain where values can appear.
 
@@ -128,10 +128,7 @@ The slide deck does not specify how duplicate keys should be handled, so the exa
 
 == BST deletion
 
-Deletion is the one BST operation with genuinely distinct cases, because removing a node
-must leave the ordering rule intact for everything below it (#figref(<fig:bst-delete>)).
-
-#utpfig([The three deletion cases. A leaf simply goes. A node with one child is replaced by that child. A node with two children keeps its position in the tree but takes the value of its #emph[inorder successor] --- the smallest key in its right subtree --- which is then deleted from below, where it is guaranteed to have at most one child.], label: <fig:bst-delete>)[
+#conceptfig([Count the target's children to choose the deletion case.], [For two children, replace key 8 with its inorder successor, 10.], label: <fig:bst-delete>)[
   #canvas({
     draw.scope({
       node((0, 1.35), [#strong[1\. Leaf]], font: font("small"), ..utplabel, anchor: "south", align: center, text: navy)
@@ -181,6 +178,8 @@ must leave the ordering rule intact for everything below it (#figref(<fig:bst-de
     })
   })
 ]
+
+Every case must preserve the BST ordering rule. For a leaf, clear the parent link. With one child, point that link to the child. With two children, keep the target node and replace its key with the #emph[inorder successor], the smallest key in its right subtree. The successor has no left child, so deleting its original node reduces to the leaf or one-child case. When the target is the root, update the root pointer in the cases that remove the node.
 
 #note[
   Deletion is not spelled out in the supplied Trees II material. The three-case treatment above
@@ -341,8 +340,4 @@ The slide deck names AVL trees and B-trees as examples associated with height ba
 
 #note[
   The supplied Trees II deck names AVL and B-tree concepts but does not teach rotations, B-tree node-order rules, split/merge operations, or full B-tree algorithms. The notes therefore keep those structures at the conceptual level and preserve B-tree creation/add/remove as lab-directed practice rather than inventing a detailed lecture that was not present.
-]
-
-#questions[
-  What additional condition turns a binary tree into a BST? What two independent properties define a heap: its shape and its ordering rule?
 ]

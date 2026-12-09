@@ -3,7 +3,7 @@
 
 = How Unsupervised Learning Works <ch:unsupervised>
 
-#chapterguide[The shared foundations in Stages 1--2 and the supervised workflow in Stage 3A for comparison.][say what an unsupervised method optimizes when no answers exist; match a question to a family of methods; gather internal, external and practical evidence for a result; and justify your scaling before you interpret anything.]
+#chapterguide[Stages 1–2 and the supervised workflow in Stage 3A.][Match a question to an unsupervised method and test the structure it finds.]
 
 Tip a box of old holiday photos onto the table and start sorting them into piles. Nobody told you which piles to make. You might sort by place, by year, or by who is in them, and each sorting would be sensible. Nobody can mark it right or wrong either. You can only ask whether a sorting is tidy, stable, and useful for what you wanted.
 
@@ -127,11 +127,4 @@ In supervised learning, a poor representation shows up as a poor validation scor
   - The question picks the family: groups, fewer columns, unusual cases, density, or co-occurrence.
   - No universal accuracy exists. Combine internal evidence, external evidence where it exists, and practical usefulness.
   - Nothing protests when the representation is wrong, so justify scaling before interpreting. Changing one column’s units changed the mall clustering completely.
-]
-
-#questions[
-  + Why is there no universal unsupervised-learning accuracy score?
-  + Give one internal, one external, and one downstream form of evidence that could support an unsupervised result.
-  + When does an unsupervised project need a held-out split even though no label is used during fitting?
-  + A clustering looks tidy. Then income is re-expressed in cents and the clusters change completely. What does that tell you, and what should you do?
 ]

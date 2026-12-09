@@ -3,7 +3,7 @@
 
 = Your Toolkit and Environment Setup <ch:toolkit>
 
-#chapterguide[Basic familiarity with files and folders is enough; no previous R installation is assumed.][install R and RStudio, optionally manage R through Anaconda/conda, configure Git and GitHub with SSH, create a reproducible course project, verify the software stack, and understand the datasets used throughout the course.]
+#chapterguide[Basic file and folder navigation.][Install and verify the R, RStudio, and Git tools for the labs.]
 
 == What you are installing---and why
 
@@ -166,7 +166,9 @@ The first two lines identify the R installation. The working directory should ev
 
 The core lab scripts are deliberately written so that they can run with base R on a standard installation. Additional packages are valuable for larger projects, publication graphics, reshaping, and reporting.
 
-Packages from CRAN are installed once and loaded in each new R session when needed:
+From the course folder, run `.\setup_lab\setup.bat` on Windows or `sh setup_lab/setup.sh` on macOS or Linux. The launcher verifies Lab 1, then installs the chapter packages from CRAN into your R user library. Add `--check --labs-only` for a base-R check without installing packages. See `setup_lab/README.md` for troubleshooting.
+
+In an R session, you can install the same packages manually and load them when needed:
 
 ```r
 install.packages(c("ggplot2", "dplyr", "tidyr", "readr", "broom"))
@@ -230,3 +232,21 @@ R
 RStudio normally discovers standard system installations of R. A conda-managed R lives inside an environment-specific directory, so discovery can be less automatic and varies by operating system. Students who require both RStudio and conda should confirm which R instance RStudio launches by checking `R.home()` and compare it with the R executable shown by the activated conda environment.
 
 For this course, if RStudio is using the native CRAN R while the terminal uses conda R, choose one route for course work and stay consistent. Reproducibility improves when all labs use the same interpreter and package library.
+
+== Lab dataset index <sec:lab-datasets>
+
+#utptable[
+  #tabularx(
+    columns: (9%, 38%, 9%, 1fr),
+    align: (center, left, center, left),
+    styles: (navy-bold, none, navy-bold),
+    header: ([Lab], [Dataset], [Lab], [Dataset]),
+    [#link(<sec:lab01>)[1]], [Bike Sharing (daily)], [#link(<sec:lab06>)[6]], [Student Performance],
+    [#link(<sec:lab02>)[2]], [Iris and Titanic], [#link(<sec:lab07>)[7]], [Ames Housing],
+    [#link(<sec:lab03>)[3]], [Bike Sharing (hourly)], [#link(<sec:lab08>)[8]], [Heart Failure],
+    [#link(<sec:lab04>)[4]], [Medical Costs], [#link(<sec:lab09>)[9]], [Credit-card Fraud],
+    [#link(<sec:lab05>)[5]], [Red Wine Quality], [#link(<sec:lab10>)[10]], [Mall Customers and Wine Recognition],
+  )
+]
+
+Use the #link(<fig:analytical-cycle>)[analytical cycle] in every lab. Report the question, data, evidence, and limitations.

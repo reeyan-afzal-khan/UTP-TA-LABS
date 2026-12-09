@@ -3,7 +3,7 @@
 
 = Hashing <ch:hashing>
 
-#chapterguide[Know direct array indexing, searching, and why reducing search time is valuable.][explain a hash function, trace a modular hash, identify collisions, and implement the three collision-resolution techniques named in the slides: linear probing, quadratic hashing, and double hashing.]
+#chapterguide[Array indexing and search.][Compute a hash and trace linear probing, quadratic probing, and double hashing.]
 
 Hashing is used for fast access to elements. The slide deck describes the core idea as converting a key into a smaller value $I$ with a #term[hash function], then using $I$ as an index where the key is stored or searched.
 
@@ -101,24 +101,13 @@ The deck names three collision-handling techniques:
 
 == Linear probing
 
-Linear probing checks the next slot, then the next, wrapping around the table if required.
-
-A probe sequence can be written as
-
-$ (h(k)+i) mod m, wide i=0,1,2, dots.h $
-
-#example[
-  With $m=5$, key 15 hashes to 0. If index 0 is occupied, linear probing tries 1, then 2, then 3, then 4 until an empty slot is found.
-]
-
-#figref(<fig:probing>) traces a sequence of insertions and shows the characteristic weakness of
-linear probing: #term[clustering]. Because every displaced key lands immediately next to the
-block it collided with, occupied slots grow into runs, and each new collision must walk the
-whole run before finding space.
-
-#utpfig([Inserting 10, 12, 14, 15, 20 into a five-slot table with $H(x)=x mod 5$ and linear probing. Keys 15 and 20 both hash to slot 0 and must walk forward, forming a cluster. By the last insertion a single probe has become four.], label: <fig:probing>)[
+#conceptfig([When a slot is occupied, check the next one.], [With $H(x)=x mod 5$, inserting 20 takes four probes after the earlier insertions fill slots 0, 1, and 2.], label: <fig:probing>)[
   #canvas({
-    for (r, (row, hot, lbl)) in ((("10", "", "12", "", "14"), 9, [10, 12, 14 land directly: 1 probe each]), (("10", "15", "12", "", "14"), 1, [$15 mod 5=0$ taken $arrow.r$ probe 1: free]), (("10", "15", "12", "20", "14"), 3, [$20 mod 5=0$ taken $arrow.r$ probes 1, 2, 3])).enumerate() {
+    for (r, (row, hot, lbl)) in (
+      (("10", "", "12", "", "14"), none, [10, 12, 14 land directly (1 probe each)]),
+      (("10", "15", "12", "", "14"), 1, [15 checks slots $0 arrow.r 1$ (2 probes)]),
+      (("10", "15", "12", "20", "14"), 3, [20 checks slots $0 arrow.r 1 arrow.r 2 arrow.r 3$ (4 probes)]),
+    ).enumerate() {
       draw.scope({
         draw.translate((0, -1.35 * r))
         for (i, vv) in row.enumerate() {
@@ -136,10 +125,16 @@ whole run before finding space.
         node((5.4, 0), [#lbl], font: font("small"), ..utplabel, anchor: "west", align: left)
       })
     }
-    brace((-0.62, -3.11), (4.42, -3.11), mirror: true, amplitude: 3.9851pt, raise: 2.9888pt, draw: red, line-width: widths.semithick)
-    node((1.9, -3.55), [a cluster: no free slot until the table wraps], font: font("small"), ..utplabel, anchor: "north", text: red)
+    brace((-0.56, -3.11), (5.36, -3.11), mirror: true, amplitude: 3.9851pt, raise: 2.9888pt, draw: red, line-width: widths.semithick)
+    node((2.4, -3.55), [Table full after inserting 20], font: font("small"), ..utplabel, anchor: "north", text: red)
   })
 ]
+
+Linear probing starts at the hash index and advances one slot at a time, wrapping from the last index to zero. Try at most $m$ slots in a table of size $m$:
+
+$ (h(k)+i) mod m, wide i=0,1,2, dots.h, m-1 $
+
+With $m=5$, key 15 begins at slot 0. Since 0 is occupied and 1 is free, the search checks only those two slots. Repeated insertions build runs of occupied slots, a weakness called #term[clustering]. A later insertion may have to cross an entire run, as key 20 does by checking indices 0, 1, 2, and 3.
 
 ```cpp
     int m = static_cast<int>(table.size());
@@ -274,8 +269,4 @@ With open addressing, simply marking a deleted slot as never-used can incorrectl
 
 #note[
   Deletion behavior and tombstone markers are not covered in the supplied hashing slides. This caution is included only to explain why a complete open-addressing implementation needs more than insertion logic.
-]
-
-#questions[
-  Using $H(x)=x mod 5$, where do keys 10, 12, 14, and 15 initially hash? Which pair collides? How does linear probing react?
 ]

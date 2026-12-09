@@ -3,26 +3,37 @@
 
 #labsection(8, label: <sec:lab08-vlan>)[VLANs: one switch, several networks]
 
+#strong[Read.] Chapter~#ref(<ch:vlan>)
+
+Compare access, trunk, and hybrid ports and show which hosts can communicate.
+
 #include "visuals/08-flow.typ"
 
-#strong[Worked implementation: Two VLANs across one trunk.]
-Use fresh lab devices. These blocks target the classic eNSP VRP command family used in the chapter. Match interface names with `display interface brief`. Enter each block on its named device; respond to interactive prompts before continuing.
+#labstep[Worked example · Two VLANs across one trunk]
 
-#strong[S1.] Configure the access ports before connecting the hosts.
+#labsetup[Use fresh eNSP devices with classic VRP. Match interfaces with `display interface brief`. Apply each block to its named device and answer its prompts before moving on.]
+
+#labstep[Configure S1]
+
+Configure the access ports before connecting the hosts.
 
 #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab08-01.txt", lang: "terminal")
 
-#strong[S2.] Configure the access ports before connecting the hosts.
+#labstep[Configure S2]
 
 #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab08-02.txt", lang: "terminal")
 
-#strong[Expected evidence.] Cable GE0/0/24 between switches. On each switch, host port 1 belongs to VLAN 10 and host port 2 to VLAN 20. Use 192.168.10.11 and .12/24 for the VLAN 10 hosts; 192.168.20.11 and .12/24 for VLAN 20. Leave gateways empty: same-VLAN peers should communicate, inter-VLAN peers should not.
+#labstep[Connect and address the hosts]
+
++ Cable GE0/0/24 between switches.
++ On each switch, use host port 1 for VLAN 10 and port 2 for VLAN 20.
++ Assign `192.168.10.11/24` and `192.168.10.12/24` in VLAN 10. Assign `192.168.20.11/24` and `192.168.20.12/24` in VLAN 20.
++ Leave gateways empty. Perform same-VLAN and cross-VLAN pings.
+
+#labnext[same-VLAN peers can ping across the trunk and cross-VLAN pings fail.]
 
 #labproject[Access, trunk, and hybrid ports --- and what each does to a tag][
-  #strong[Coverage.] Chapter~#ref(<ch:vlan>). \
-
-  #v(6pt)
-  #strong[Part A --- What a VLAN actually separates.]
+  #labstep[Part A · What a VLAN actually separates]
 
   A switch floods broadcasts to every port. A VLAN restricts that flooding to a subset, which means one physical switch behaves as several independent switches.
 
@@ -32,8 +43,7 @@ Use fresh lab devices. These blocks target the classic eNSP VRP command family u
     That is the point. VLAN separation is enforced at layer 2, below IP, so it cannot be bypassed by reconfiguring a host.
   ]
 
-  #v(6pt)
-  #strong[Part B --- Three port types.]
+  #labstep[Part B · Three port types]
 
   #utptable[
     #tabularx(
@@ -52,14 +62,11 @@ Use fresh lab devices. These blocks target the classic eNSP VRP command family u
     The distinction that matters: access and trunk ports decide tagging by #emph[role]; a hybrid port decides per VLAN. That is what lets a hybrid port send VLAN 10 untagged to a PC while sending VLAN 20 tagged to a phone on the same cable.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Create VLANs and assign access ports.]
+  #labstep[Part C · Create VLANs and assign access ports]
 
   #include "visuals/08-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:vlan>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Check the host address, access-port VLAN and trunk allow list as three separate checkpoints. Do not add gateways simply to make every ping succeed: isolation is an intended result of this lab’s topology.
+  Check the host address, access-port VLAN and trunk allow list as three separate checkpoints. Do not add gateways simply to make every ping succeed: isolation is an intended result of this lab’s topology.
 
   #include "visuals/08-worked-case.typ"
 
@@ -78,8 +85,9 @@ Use fresh lab devices. These blocks target the classic eNSP VRP command family u
   quit
   ```
 
-  #v(6pt)
-  #strong[Part D --- Carry VLANs between switches.]
+  #labnext[the same VLANs exist on both switches.]
+
+  #labstep[Part D · Carry VLANs between switches]
 
   An access port carries one VLAN. Connecting two switches that share three VLANs would need three cables --- unless the link is a trunk.
 
@@ -96,8 +104,7 @@ Use fresh lab devices. These blocks target the classic eNSP VRP command family u
     And note that VLAN 1 is allowed by default. Leaving it there is a common audit finding, since it carries management traffic across a link that may not need it.
   ]
 
-  #v(6pt)
-  #strong[Part E --- The native VLAN trap.]
+  #labstep[Part E · The native VLAN trap]
 
   #note[
     A trunk sends one VLAN untagged: the #term[native VLAN], which is the trunk port’s PVID and defaults to VLAN 1.
@@ -114,8 +121,9 @@ Use fresh lab devices. These blocks target the classic eNSP VRP command family u
   quit
   ```
 
-  #v(6pt)
-  #strong[Part F --- Hybrid ports.]
+  #labnext[the trunk allows the required VLANs and both ends have the same native VLAN, with no user data on that VLAN.]
+
+  #labstep[Part F · Hybrid ports]
 
   ```terminal
   interface GigabitEthernet 0/0/5
@@ -128,8 +136,9 @@ Use fresh lab devices. These blocks target the classic eNSP VRP command family u
 
   A PC sending untagged frames lands in VLAN 10 and receives VLAN 10 untagged. A device that understands tags can also use VLAN 20 on the same port.
 
-  #v(6pt)
-  #strong[Part G --- Verify.]
+  Demonstrate one tagged and one untagged VLAN on the hybrid port.
+
+  #labstep[Part G · Verify]
 
   #utptable[
     #tabularx(
@@ -162,16 +171,10 @@ Use fresh lab devices. These blocks target the classic eNSP VRP command family u
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:vlan>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/08-vlan-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Record same-VLAN and cross-VLAN tests. Remove VLAN 10 from the lab trunk’s allowed list, predict the affected pair, test it and restore the working configuration.
+#labstep[Explain and extend]
 
-  - VLANs created on both switches, not just one.
-  - Trunk explicitly permits every VLAN that must cross it.
-  - Native VLAN set identically on both ends and carries no user data.
-  - Same-VLAN connectivity proven across switches, and cross-VLAN isolation proven to fail.
-  - Hybrid port demonstrated with one VLAN tagged and one untagged.
-]
+Record same-VLAN and cross-VLAN tests. Remove VLAN 10 from the lab trunk’s allowed list, predict the affected pair, test it and restore the working configuration.
+
+Record a successful same-VLAN ping across the trunk and a failed cross-VLAN ping before changing the allowed list.

@@ -3,7 +3,7 @@
 
 = Mobile and Internet Banking <ch:mobile-banking>
 
-#chapterguide[Chapter~@ch:p2p-crowdfunding showed how digital platforms can redesign lending; this chapter shifts attention to the bank-customer interface itself.][explain mobile-banking usability principles, distinguish UX from broader CX, evaluate cost and retention benefits, identify security and integration challenges, and describe the shift toward platform banking, APIs, and cloud infrastructure.]
+#chapterguide[Review platform lending in Chapter~@ch:p2p-crowdfunding.][Assess a mobile banking journey, from usability to backend integration.]
 
 Mobile banking turns a general-purpose personal device into a continuous financial-service channel. The Week 4 lecture treats this as more than a smaller version of online banking: the phone combines constant connectivity with cameras, biometrics, notifications, location, contactless capability, and other features that can change how financial services are designed.
 
@@ -133,9 +133,7 @@ Digital agility may involve:
 
 === Lower service cost
 
-The deck gives a striking historical comparison: approximately \$4.25 for a branch visit versus \$0.10 for mobile access. These figures are lecture snapshots, not universal current unit costs. The structural lesson is that a self-service digital interaction can have a dramatically lower marginal cost than a staffed physical interaction.
-
-#utpfig([Why mobile banking is cheaper to provide. A staffed physical interaction costs staff, premises, and time on every visit; a digital self-service interaction runs on software and shared infrastructure.], label: <fig:service-cost>)[
+#conceptfig([Self-service can reduce the cost of each interaction.], [Staff and premises support branch visits. Shared software supports many mobile requests.], label: <fig:service-cost>)[
   #canvas({
     let b = (draw: blue, fill: pale-blue, rounded: 2mm, text-width: 3.4, min-height: 1.25, align: center, font: font("small", weight: "bold", fill: navy))
     let low = (draw: green, fill: pale-teal, rounded: 2mm, text-width: 3.4, min-height: 1.25, align: center, font: font("small", weight: "bold", fill: navy))
@@ -148,6 +146,8 @@ The deck gives a striking historical comparison: approximately \$4.25 for a bran
     node(along("a", "b", t: 50%), [channel shift], font: font("script"), anchor: "south")
   })
 ]
+
+The lecture’s historical example cites approximately \$4.25 per branch visit and \$0.10 per mobile interaction. Actual costs vary by provider and period.
 
 === Convenience for customers
 
@@ -167,29 +167,24 @@ Mobile person-to-person payments become more useful as more friends, relatives, 
 
 == The integration challenge
 
-Security is visible to customers; integration is often invisible, but it can be equally difficult. A mobile app must connect to core banking, financial systems, risk management, reporting, compliance, payment, and customer-data applications.
-
-A new app running on modern infrastructure does not automatically modernize the systems behind it. The Week 4 lecture therefore describes integration as a technical problem that mirrors the organizational problem: legacy systems are connected to legacy processes and departmental boundaries.
-
-#utpfig([The integration challenge. A mobile app is only the front end; behind it sit core banking, payments, risk and fraud, reporting and compliance, customer data, and product systems, each of which it must connect to.], label: <fig:app-integration>)[
+#conceptfig([One mobile app depends on several backend systems.], [Trace the connections the bank has to maintain as the app changes.], label: <fig:app-integration>)[
   #canvas({
     let front = (draw: teal, fill: pale-teal, rounded: 2mm, text-width: 3, min-height: 1.1, align: center, font: font("small", weight: "bold", fill: navy))
     let core = (draw: muted, fill: pale-gray, rounded: 2mm, text-width: 2.5, min-height: 0.85, align: center, font: font("script", weight: "bold", fill: navy))
     let arr = (line-width: widths.thick, draw: blue, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
-    node((-4.2, 0), [Mobile app], name: "m", ..front)
-    node((0, 1.8), [Core banking], name: "c1", ..core)
-    node((0, 0.6), [Payments], name: "c2", ..core)
-    node((0, -0.6), [Risk / fraud], name: "c3", ..core)
-    node((0, -1.8), [Reporting / compliance], name: "c4", ..core)
-    node((4, 1.1), [Customer data], name: "c5", ..core)
-    node((4, -1.1), [Product systems], name: "c6", ..core)
-    for x in ("c1", "c2", "c3", "c4", "c5", "c6") {
-      connect("m.east", x + ".west", ..arr)
+    node((-3.2, 0), [Mobile app], name: "m", ..front)
+    connect("m.east", (0, 0), draw: blue, line-width: widths.thick)
+    connect((0, -2.625), (0, 2.625), draw: blue, line-width: widths.thick)
+    for (index, system) in ([Core banking], [Payments], [Risk and fraud], [Reporting and compliance], [Customer data], [Product systems]).enumerate() {
+      let name = "system-" + str(index)
+      let y = 2.625 - 1.05 * index
+      node((4, y), system, name: name, ..core, text-width: 3.9)
+      connect((0, y), name + ".west", ..arr)
     }
   })
 ]
 
-This is why an incumbent can build a modern-looking interface yet still struggle to match the speed and flexibility of a digital-native provider.
+Legacy systems often follow departmental boundaries. A redesigned app may still inherit slow processes in payments, reporting, or customer-data systems.
 
 == The shift toward platform banking
 
@@ -254,14 +249,4 @@ The challenge is organizational and architectural: a fast follower must connect 
 
 #exercises[
   Audit a mobile banking app using the seven steps above. For each step, identify one strong design choice and one potential failure point. Separate UX problems from broader CX problems.
-]
-
-#questions[
-  + Why is “more functionality” not always better in a mobile banking app?
-  + What is the difference between UX and CX?
-  + Why are alerts especially powerful on mobile devices?
-  + Name two reasons mobile banking can reduce a bank’s operating cost.
-  + Why is legacy-system integration a major challenge even when the mobile interface is modern?
-  + What role do APIs play in platform banking and open banking?
-  + Why might physical branches remain strategically useful even as digital adoption rises?
 ]

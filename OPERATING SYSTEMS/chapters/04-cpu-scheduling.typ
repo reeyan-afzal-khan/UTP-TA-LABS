@@ -3,7 +3,7 @@
 
 = CPU Scheduling <ch:scheduling>
 
-#chapterguide[Chapter 1: processes, plus comfort reading simple tables and timelines.][calculate waiting, turnaround, response, and completion time; trace FCFS, SJF, Priority, and Round Robin; and compare them fairly in Lab 4.]
+#chapterguide[Processes, basic tables, and timelines.][Trace FCFS, SJF, Priority, and Round Robin and calculate their metrics.]
 
 == The decision the scheduler makes
 
@@ -15,19 +15,43 @@ The OS answers this repeatedly. The #term[scheduler] chooses a process; the
 There is no single best choice. Short jobs reduce average waiting, small turns
 improve responsiveness, and priorities favour important work.
 
-== Five quantities, and what each one means to a user
+== Reading time on a CPU timeline
 
-Use $A$ for arrival, $B$ for CPU burst, $S$ for first start, and $C$ for
-completion. The three rules are: $T=C-A$, $W=T-B$, and $R=S-A$.
+#conceptfig([Response ends at first run. Turnaround ends at completion.], [Ready-queue waits add up to $W=3+2=5$. The process runs for $B=2+2=4$ units.], label: <fig:scheduling-metrics>)[
+  #canvas(x: 1.1cm, {
+    for (start, stop, state, fill) in (
+      (0, 3, [Ready], pale-gray), (3, 5, [Running], pale-teal),
+      (5, 7, [Ready], pale-gray), (7, 9, [Running], pale-teal),
+    ) {
+      rectangle((start, 0), (stop, 0.78), fill: fill, draw: white)
+      node(((start + stop) / 2, 0.39), state, font: font("small", weight: "bold", fill: navy))
+    }
+    for (x, mark) in (
+      (0, [2 \ Arrival $A$]), (3, [5 \ First run $S$]),
+      (5, [7]), (7, [9]), (9, [11 \ Finish $C$]),
+    ) {
+      connect((x, 0), (x, -0.20), draw: muted)
+      node((x, -0.25), mark, font: font("script", fill: muted), anchor: "north", align: center)
+    }
+    for (stop, y, label, paint) in (
+      (3, 1.25, [Response $R=3$], teal),
+      (9, 2, [Turnaround $T=9$], blue),
+    ) {
+      connect((0, y), (stop, y), draw: paint, line-width: widths.thick)
+      for x in (0, stop) { connect((x, y - 0.1), (x, y + 0.1), draw: paint) }
+      node((stop / 2, y + 0.08), label, font: font("small", fill: paint), anchor: "south")
+    }
+  })
+]
 
-Each measures a different delay.
+Use $A$ for arrival, $B$ for total CPU burst time, $S$ for first start, and $C$ for completion. Turnaround is $T=C-A$ and response is $R=S-A$. In the CPU-only examples here, the process is either running or waiting in the ready queue between arrival and completion, so waiting is $W=T-B$. A process that blocks for I/O can also spend time outside the ready queue.
 
 #utptable[
   #tabularx(
     columns: (19%, 1fr, 1fr),
     styles: (navy-bold,),
     header: ([Quantity], [What it measures], [What the user notices]),
-    [Turnaround $T$], [Total time in the system, start to finish], [“My batch job took 9 seconds”],
+    [Turnaround $T$], [Total time from arrival to completion], [“My batch job took 9 seconds”],
     [Waiting $W$], [Time sat in the ready queue doing nothing], [Pure overhead --- the part a better policy can reduce],
     [Response $R$], [Delay before #emph[any] progress is visible], [“The window froze when I clicked”],
   )
@@ -40,7 +64,7 @@ Each measures a different delay.
 ]
 
 #example[
-  A process arrives at time 2, first receives the CPU at time 5, needs 4 CPU units in total, and finishes at time 11.
+  The process in #figref(<fig:scheduling-metrics>) arrives at time 2, first receives the CPU at time 5, needs 4 CPU units in total, and finishes at time 11.
 
   $R=3$, $T=9$, and $W=5$. A negative waiting time always signals an error.
 ]
@@ -252,18 +276,4 @@ Work in this order, every time:
   Redo the same workload with $q = 1$, then with $q = 5$. Confirm that $q = 5$ reproduces the FCFS chart exactly, and explain in one sentence why.
 
   Then change the arrivals to $A_1 = 0$, $A_2 = 1$, $A_3 = 2$ and redo FCFS. The chart now contains idle time if a process has not arrived yet --- make sure your $C$ values account for it.
-]
-
-#questions[
-  + Why can Round Robin have the same average waiting time as FCFS but much better response time?
-  + A process has $T = 12$ and $B = 15$. What went wrong?
-  + Why does SJF need an estimate rather than a measurement?
-  + What does aging fix, and which policy needs it?
-]
-
-#answers[
-  + Waiting time depends only on total time queued, which the same total work distributes similarly. Response time depends on the #emph[first] turn, and RR guarantees every process one within $n times q$ of arriving.
-  + An arithmetic error. Waiting time would be $-3$, and a process cannot exist for less time than it spent running. Recheck $C$, or check that $B$ is total burst rather than remaining burst.
-  + $B_i$ is the burst the process is about to request. It is only measurable after the fact, so schedulers predict it from recent history --- typically an exponential average of previous bursts.
-  + Starvation. Priority scheduling needs it: without aging, a steady stream of urgent work means a low-priority process may never run at all.
 ]

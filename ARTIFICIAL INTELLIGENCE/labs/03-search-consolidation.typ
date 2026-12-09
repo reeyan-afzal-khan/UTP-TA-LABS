@@ -12,15 +12,13 @@
 
   #strong[Data.] The OpenFlights files and `all_experiments/utils/search_queries.csv`; unit tests use hand-made graphs. \
 
-  #strong[Notebook.] `all_experiments/lab03_search_engineering_worked.ipynb`; implementation and tests are in `all_experiments/utils/`. \
-
-  #strong[Hand in.] The executed notebook, the `results/lab03/` folder and a short conclusion, as listed in the checklist at the end of this sheet.
+  #strong[Notebook.] `all_experiments/lab03_search_engineering_worked.ipynb`; implementation and tests are in `all_experiments/utils/`.
 ]
 
 #labsetup[
   + Activate your course environment.
   + From `all_experiments/`, run the tests and one route search in a terminal. These two commands should work before you open the notebook.
-  + Start Jupyter from the same folder, open the notebook, and choose #strong[Restart Kernel and Run All Cells]. Everything runs in a few seconds.
+  + Start Jupyter from the same folder, open the notebook, and choose #strong[Restart Kernel and Run All Cells].
 
   ```terminal
   cd all_experiments
@@ -44,7 +42,9 @@
   ```
 ]
 
-#strong[Setup.] Run the imports and path setup first, and keep this kernel state for the later questions. In the script version the first seven lines also set the working directory.
+#labstep[Run the imports and path setup]
+
+Keep this kernel state for the later questions. The script sets its working directory in the first seven lines.
 
 #lstinput("/ARTIFICIAL INTELLIGENCE/all_experiments/lab03_search_engineering_worked.py", first: 1, last: 7, lang: "python")
 
@@ -144,6 +144,8 @@
   #strong[What it means.] All eight tests pass in under a second. They need no dataset, so they run anywhere, including on a continuous-integration server. A harmless `PytestCacheWarning` may also appear if the folder is read-only or synced by a cloud drive.
 ]
 
+#labnext[The dataset-free tests pass with `python -m pytest utils -q`.]
+
 #labquestion(4)[Exercise the command-line interface][
   Run `python -m utils --algorithm astar --start KUL --goal KEF` as a subprocess and show its output.
 ]
@@ -178,8 +180,12 @@
   #strong[What it means.] Every algorithm succeeds on all ten queries. A$""^(star.op)$ matches the UCS cost on every query with a fraction of the expansions; BFS has the highest mean cost because it optimises hops; GBFS expands the fewest states but returns a costlier route on seven queries. For distance-based routing, A$""^(star.op)$ is the best default among the exact methods.
 ]
 
-#labquestion(6)[Save the evidence][
-  Save a bar chart of mean expansions per algorithm. Then note the one-line terminal command that runs the same tests outside the notebook.
+#labnext[Every algorithm succeeds on all ten queries and A$""^(star.op)$ matches each UCS cost.]
+
+#labquestion(6)[Save and interpret the results][
+  Save `benchmark_expansions.png` beside `benchmark.csv` and `benchmark_summary.csv` in `results/lab03/`. Record the standalone test command and save your edits to `test_search.py`. Recommend a default for distance-based routing. Identify which module would change for a different graph domain.
+
+  Keep the executed notebook, including your exercise cells, and the generated `results/lab03/` files.
 ]
 
 #labanswer[
@@ -228,18 +234,4 @@
   / `No module named pytest`: Your environment is not active, or the requirements were not installed in it. Activate it and run `pip install -r requirements.txt`.
   / `No module named utils`: Run `python -m utils` and `python -m pytest utils` from inside `all_experiments/`.
   / A test fails after you edited `core.py`: Good: that is what the tests are for. Read which test failed; each one names one way a search can break.
-]
-
-#checklist[
-  - All five algorithms return a `SearchResult` with identical fields.
-  - All tests pass with `python -m pytest utils -q`, without any dataset.
-  - The command line prints the KUL$arrow.r$HKT$arrow.r$LED$arrow.r$HEL$arrow.r$KEF route and 11,461~km, as Lab~2 found.
-  - Every algorithm succeeds on all ten benchmark queries, and A$""^(star.op)$ matches the UCS cost on each.
-  - `results/lab03/` holds `benchmark.csv`, `benchmark_summary.csv` and `benchmark_expansions.png`.
-]
-
-#submission[
-  - Restart the kernel and run all cells without errors.
-  - Submit the executed notebook, your edited `test_search.py` and the generated `results/lab03/` folder.
-  - Add a short conclusion: recommend a default method for distance-based routing, and explain which module would change for a different graph domain.
 ]

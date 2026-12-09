@@ -3,7 +3,7 @@
 
 = The Data-Science Workflow <ch:workflow>
 
-#chapterguide[No prior data-science experience is required. Basic familiarity with files and folders is helpful.][distinguish data science from programming; frame answerable questions; inspect a dataset; and structure a reproducible R analysis.]
+#chapterguide[Basic file and folder navigation.][Turn an answerable question into a reproducible R analysis.]
 
 == Data science starts with a decision or question
 
@@ -193,13 +193,6 @@ A useful habit is to end every script with three comments:
 ```
 
 These comments force the analyst to move from “the code ran” to “the evidence means something.
-
-#questions[
-  + Why is a predictive question different from a descriptive question?
-  + What five checks should happen immediately after loading a new table?
-  + Why should derived files not overwrite raw data?
-  + What makes an analysis reproducible beyond simply saving the final chart?
-]
 
 == Worked case: bike demand as a question-to-evidence problem
 

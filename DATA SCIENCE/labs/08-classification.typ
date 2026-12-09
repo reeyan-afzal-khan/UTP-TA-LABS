@@ -6,61 +6,63 @@
 #labproject[Classification: preserve probabilities and make error trade-offs explicit][
   #strong[Coverage.] Chapter~#ref(<ch:classification>). \
 
-  #strong[Goal.] You should be able to create a stratified split, fit logistic regression, evaluate confusion-matrix metrics, compare thresholds, and distinguish binary from multiclass evaluation. \
+  #strong[Goal.] Fit logistic regression on a stratified split, compare threshold metrics, and distinguish binary from multiclass evaluation. \
 
   #strong[Datasets.] `heart_failure_dataset.csv`; Breast Cancer and Optical Digits are used as extensions. \
 
-  #strong[Scenario.] You are evaluating a binary risk classifier. The purpose is to understand probabilistic output, threshold-dependent decisions, and asymmetric errors---not to treat a statistical exercise as a clinical diagnostic system.
+  #strong[Scenario.] Use a binary risk classifier to study probabilities, thresholds, and asymmetric errors in a statistical exercise.
 
   #include "visuals/08-flow.typ"
 
-  #strong[Run the complete script.] Start a clean R session in the course folder. Each step continues the same file; comment headings identify the operation performed by the next block.
+  #labsetup[
+    Run the complete script from the course folder in a fresh R session. Follow its comment headings as you work through the steps.
 
-  ```terminal
-  Rscript all_experiments/lab08_classification.R
-  ```
+    ```terminal
+    Rscript all_experiments/lab08_classification.R
+    ```
+  ]
 
-  #strong[Step 1.] Load, validate and prepare the data
+  #labstep[Step 1 · Load, validate and prepare the data]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab08_classification.R", first: 1, last: 11, lang: "r")
 
-  #strong[Step 2.] Stratified train/test split preserves class prevalence.
+  #labstep[Step 2 · Preserve class prevalence with a stratified split]
 
   #include "visuals/08-trace.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab08_classification.R", first: 12, last: 43, lang: "r")
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:classification>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] The fitted probabilities do not change when the threshold changes. Read the matrix labels: cm uses predicted labels as rows and observed labels as columns. Identify one row that changes classification between .30 and .70.
-
   #include "visuals/08-worked-case.typ"
 
   #lstinput("/DATA SCIENCE/all_experiments/lab08_classification.R", first: 44, last: 52, lang: "r")
 
-  #strong[Step 3.] Reference confusion matrix at 0.50.
+  #labstep[Step 3 · Read the reference confusion matrix at 0.50]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab08_classification.R", first: 53, last: 59, lang: "r")
 
-  #strong[Step 4.] Probabilities preserve more information than hard decisions.
+  Keep the holdout confusion matrix. In `cm`, rows are predicted and columns are observed.
+
+  #labstep[Step 4 · Compare fitted probabilities with hard decisions]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab08_classification.R", first: 60, last: 67, lang: "r")
 
-  #strong[Step 5.] Extension A - Breast Cancer: second binary feature geometry.
+  #labnext[you have a probability-distribution view, a threshold comparison and a row that changes class between 0.30 and 0.70. The probabilities for that row remain fixed.]
+
+  #labstep[Step 5 · Extension A · Explore Breast Cancer feature geometry]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab08_classification.R", first: 68, last: 79, lang: "r")
 
-  #strong[Step 6.] Extension B - Optical Digits: high-dimensional multiclass example.
+  #labstep[Step 6 · Extension B · Compare classes in high-dimensional Optical Digits data]
 
   #lstinput("/DATA SCIENCE/all_experiments/lab08_classification.R", first: 80, last: 94, lang: "r")
 
-  #strong[Chapter connection.] Revisit #link(<ch:classification>)[the chapter explanation] and map its states to the steps below.
+  Use the #link(<ch:classification>)[chapter explanation] to trace what changed at each step.
 
   #include "visuals/08-classification-chapter.typ"
 
-  #checklist[
-    #strong[Explain and extend your result.] Compute two confusion matrices and identify the records that change decision. Explain the false-positive/false-negative trade-off in the task’s context.
+  #labstep[Extend your result]
 
-    #strong[Required evidence.] Submit one holdout confusion matrix, a threshold comparison, one probability-distribution view, and a short decision note explaining which error would be more costly in a stated hypothetical use case.
-  ]
+  Compute two confusion matrices and identify the records that change decision. Explain the false-positive/false-negative trade-off in the task’s context.
+
+  In your decision note, state a hypothetical use case and explain which kind of error would cost more.
 ]

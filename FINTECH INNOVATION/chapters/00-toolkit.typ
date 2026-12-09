@@ -3,7 +3,13 @@
 
 = Tools for the FinTech Practicals <ch:toolkit>
 
-#chapterguide[Set up Python and the supporting tools used throughout the practicals.][Install the required libraries, prepare the lab files, and run the examples on your computer.]
+#chapterguide[Start with Python and the supporting tools.][Install the libraries and run a starter example.]
+
+#tip[
+  From the course folder in a full repository clone, run `.\setup_lab\setup.bat` on Windows or
+  `sh setup_lab/setup.sh` on macOS or Linux. The script prepares `.venv` and verifies NumPy and
+  pandas. Add `--check` to verify it later. See `setup_lab/README.md` for the first-lab command.
+]
 
 == Two ways to set up: plain Python or Anaconda
 
@@ -78,8 +84,7 @@ pandas
 numpy
 ```
 
-Create the environment in the folder where you will keep the course scripts
-and data files:
+Create the environment in the FinTech Innovation course folder:
 
 ```terminal
 # Windows
@@ -102,20 +107,16 @@ source .venv/bin/activate
 #strong[Install dependencies] after activation:
 
 ```terminal
-python -m pip install --upgrade pip
-python -m pip install pandas numpy
+python -m pip install -r requirements.txt
 ```
 
-#strong[Install once; activate every session.] Reuse #strong[`.venv`]
-without reinstalling packages that have not changed. No course-specific
-`requirements.txt` is included in the current repository.
+#strong[Install once; activate every session.] Reuse #strong[`.venv`] for the next practical.
 
-The supporting scripts and CSV files are supplied separately by the
-instructor or course bundle. Keep each script beside its input data and run it
-from that folder. For example:
+The worked scripts in `all_experiments/` create synthetic teaching inputs and result files under
+`results/labNN/`. From the course folder, run this command to produce the Lab~1 scorecard and evidence template:
 
 ```terminal
-python unbundling_scorecard.py value_chain.csv
+python all_experiments/lab01_unbundling_scorecard.py
 ```
 
 #utpfig([Create the course environment and install pandas and NumPy once. For each practical session, activate it before running a lab script or working through the code in the lab sheet.], label: <fig:venv-routine>)[

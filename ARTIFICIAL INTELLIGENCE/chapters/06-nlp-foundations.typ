@@ -3,7 +3,7 @@
 
 = NLP Foundations: Getting Text and Measuring It <ch:nlp-foundations>
 
-#chapterguide[Manipulate Python strings, and know what a controlled experiment is.][describe an NLP pipeline from raw input to task output; explain why text normalisation comes before any comparison; compute Levenshtein distance by hand and turn it into character error rate; design a fair before/after comparison of a preprocessing step; and separate segmentation failures from recognition failures in an OCR error analysis.]
+#chapterguide[Python strings and controlled experiments.][Trace an NLP pipeline and measure handwriting OCR errors.]
 
 Natural language processing (NLP) starts before there is any language to process, because text has to come from somewhere: keystrokes, speech or images. Lab~6 applies optical character recognition to 89 photographs of handwritten medicine names and asks: #emph[how good is the resulting text, and how should we measure it?]
 
@@ -14,28 +14,7 @@ NLP systems acquire text, normalise it, build a representation, apply a task mod
 Think of an assembly line. A part that falls off at the first station is simply missing at every station after it, however good those later stations are. Early errors in NLP work the same way: no downstream model can use a word that OCR never saw.
 
 #utpfig([Lab~6 covers acquisition, normalisation and OCR measurement. Lab~7 starts with clean text and builds a representation and classifier.], label: <fig:nlp-pipeline>)[
-  #canvas(scale: 0.99, transform-shape: true, {
-    let b = (draw: blue, fill: pale-blue, rounded: 2mm, min-width: 2.2, min-height: 1, align: center, font: font("small", fill: navy))
-    let arr = (line-width: widths.thick, draw: teal, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
-    node((0, 0), [Acquire \
-  #fsize("script")[photo, audio, keyboard]], name: "acq", ..b)
-    node(right-of("acq", 0.26), [Normalise \
-  #fsize("script")[case, punctuation, tokens]], name: "norm", ..b)
-    node(right-of("norm", 0.26), [Represent \
-  #fsize("script")[counts, n-grams, vectors]], name: "rep", ..b)
-    node(right-of("rep", 0.26), [Model \
-  #fsize("script")[classify, translate, search]], name: "model", ..b)
-    node(right-of("model", 0.26), [Evaluate \
-  #fsize("script")[against references]], name: "eval", ..b)
-    connect("acq", "norm", ..arr)
-    connect("norm", "rep", ..arr)
-    connect("rep", "model", ..arr)
-    connect("model", "eval", ..arr)
-    connect((-1.3, -0.75), (3.9, -0.75), ..utpbrace, draw: orange)
-    node((1.3, -0.95), [Lab~6: OCR, normalisation, measurement], font: font("script", fill: orange), anchor: "north")
-    connect((4.1, -0.75), (12, -0.75), ..utpbrace, draw: green)
-    node((8.1, -0.95), [Lab~7: bag of words, Naive Bayes, evaluation], font: font("script", fill: green), anchor: "north")
-  })
+  #include "/ARTIFICIAL INTELLIGENCE/figures/nlp-pipeline.typ"
 ]
 
 == Optical character recognition as text acquisition
@@ -165,12 +144,4 @@ The benchmark shows a poor fit between printed-text OCR and cursive handwriting,
   - Levenshtein distance counts the fewest single-character edits, and normalised distance and CER aggregate it in two different ways.
   - Change one thing at a time. Preprocessing cut blanks from 44 to 15 but barely moved exact matches.
   - Attribute each failure to segmentation or recognition, because they need different fixes.
-]
-
-#questions[
-  + How do an engine error, a blank prediction, and `nims` being read as `nidu` differ?
-  + Compute the Levenshtein distance between `breeky` and `beeky`, and the normalised distance.
-  + Why must the OCR configuration stay fixed when the preprocessing pipeline is tested?
-  + After preprocessing, CER fell by $0.09$ but exact-match accuracy rose by only one image. What does that pattern say about which stage improved?
-  + The lab’s normaliser deletes spaces. Name a task for which that would be the wrong choice.
 ]

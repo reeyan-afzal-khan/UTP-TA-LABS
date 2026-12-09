@@ -4,31 +4,38 @@
 #labsection(9, label: <sec:lab09-wan>)[WAN links: HDLC, PPP, and authentication]
 
 #labproject[Connect two sites over serial, then make each end prove who it is][
-  #strong[Coverage.] Chapter~#ref(<ch:wan>). \
+  #strong[Read.] Chapter~#ref(<ch:wan>)
 
-  #strong[Goal.] Configure serial encapsulation, switch from HDLC to PPP, and compare PAP with CHAP by capturing both.
+  Switch a serial link from HDLC to PPP and compare PAP with CHAP in the simulator.
 
   #include "visuals/09-flow.typ"
 
-  #strong[Worked implementation: A complete two-router PPP/CHAP baseline.]
-  Use fresh lab devices. These blocks target the classic eNSP VRP command family used in the chapter. Match interface names with `display interface brief`. Enter each block on its named device; respond to interactive prompts before continuing.
+  #labstep[Worked example · A complete two-router PPP/CHAP baseline]
+  #labsetup[Use fresh eNSP devices with classic VRP. Match interfaces with `display interface brief`. Apply each block to its named device and answer its prompts before moving on.]
 
-  #strong[R1 authenticator.] Use serial-capable routers; substitute the actual serial port shown by display interface brief. Configure the lab DCE clock according to its interface help before the link test.
+  #labstep[R1 authenticator]
+
+  Use serial-capable routers; substitute the actual serial port shown by display interface brief. Configure the lab DCE clock according to its interface help before the link test.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab09-01.txt", lang: "terminal")
 
-  #strong[R2 authenticated peer.] The name and password must match R1’s AAA record.
+  #labstep[R2 authenticated peer]
+
+  The name and password must match R1’s AAA record.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab09-02.txt", lang: "terminal")
 
-  #strong[Verify on R1.] After both ends are configured, inspect physical and protocol state before pinging.
+  #labstep[Verify on R1]
+
+  After both ends are configured, inspect physical and protocol state before pinging.
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab09-03.txt", lang: "terminal")
 
-  #strong[Expected evidence.] The serial interface must be up/up and the ping must succeed. Capture PAP and CHAP as separate runs using the mode-change steps below. CHAP avoids sending the password itself, but does not encrypt application traffic.
+  #labnext[the serial interface is `up/up` and the ping succeeds.]
 
-  #v(6pt)
-  #strong[Part A --- Serial links are not Ethernet.]
+  Capture PAP and CHAP in separate simulator runs. CHAP avoids sending the password itself. Application traffic remains unencrypted.
+
+  #labstep[Part A · Serial links are not Ethernet]
 
   Two differences matter immediately.
 
@@ -41,9 +48,7 @@
 
     #include "visuals/09-trace.typ"
 
-    #strong[Use the chapter while coding.] Revisit #link(<ch:wan>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-    #strong[Follow the supplied implementation.] Device image and interface names can differ, so use the supplied platform notes when selecting the serial port. A credential mismatch changes authentication; changing IP addresses does not repair that mismatch. Restore each deliberate failure before testing the next layer.
+    Device image and interface names can differ, so use the supplied platform notes when selecting the serial port. A credential mismatch changes authentication; changing IP addresses does not repair that mismatch. Restore each deliberate failure before testing the next layer.
 
     #include "visuals/09-worked-case.typ"
 
@@ -62,8 +67,9 @@
   quit
   ```
 
-  #v(6pt)
-  #strong[Part B --- HDLC.]
+  #labnext[`display interface` identifies the DCE end and you have set its clock rate there.]
+
+  #labstep[Part B · HDLC]
 
   ```terminal
   interface Serial 0/0/0
@@ -77,8 +83,9 @@
     Note also that HDLC is vendor-specific in practice. Huawei’s and Cisco’s implementations do not interoperate, which is one reason PPP is the safer default between equipment from different vendors.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Run OSPF across the WAN.]
+  Keep the HDLC output separate from the later PPP output.
+
+  #labstep[Part C · Run OSPF across the WAN]
 
   Bring up OSPF over the serial links using Lab~#labref(<sec:lab04-ospf>)’s configuration, and then look at the cost:
 
@@ -88,8 +95,9 @@
 
   The serial path carries a far higher cost than any Ethernet path, because Huawei derives cost from bandwidth. If a parallel Ethernet route exists, OSPF will prefer it automatically --- which is usually correct, and occasionally not what you intended.
 
-  #v(6pt)
-  #strong[Part D --- Switch to PPP.]
+  #labnext[the OSPF adjacency across the serial link is `Full`.]
+
+  #labstep[Part D · Switch to PPP]
 
   ```terminal
   interface Serial 0/0/0
@@ -109,8 +117,7 @@
     Authentication sits between them. So a link that completes LCP and never reaches NCP is almost always failing authentication, not addressing.
   ]
 
-  #v(6pt)
-  #strong[Part E --- PAP.]
+  #labstep[Part E · PAP]
 
   On the authenticating side:
 
@@ -133,8 +140,7 @@
   quit
   ```
 
-  #v(6pt)
-  #strong[Part F --- CHAP, and why it is better.]
+  #labstep[Part F · CHAP, and why it is better]
 
   ```terminal
   interface Serial 0/0/0
@@ -156,8 +162,9 @@
     Re-authentication may be configured, but CHAP does not provide application-data encryption or a general guarantee against session attacks.
   ]
 
-  #v(6pt)
-  #strong[Part G --- Prove the difference.]
+  Use matching credentials at both endpoints for each successful run. Keep the PAP and CHAP captures separate.
+
+  #labstep[Part G · Prove the difference]
 
   Capture both. With PAP the password is readable in the capture; with CHAP you see only a challenge and a hash.
 
@@ -190,16 +197,10 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:wan>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/09-wan-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Capture the successful state, introduce one deliberate credential mismatch and record the changed negotiation state. Restore the credential and confirm recovery without changing addressing.
+#labstep[Explain and extend]
 
-  - DCE end identified from `display interface`, with the clock rate set there.
-  - Both HDLC and PPP configured, each with its own captured output.
-  - Both PAP and CHAP demonstrated with matching credentials.
-  - Captures show the PAP password in plaintext and the CHAP challenge-response.
-  - OSPF adjacency reaches Full across the serial link.
-]
+Capture the successful state, introduce one deliberate credential mismatch and record the changed negotiation state. Restore the credential and confirm recovery without changing addressing.
+
+Use the existing lab captures to identify the PAP password field and the CHAP challenge and response.

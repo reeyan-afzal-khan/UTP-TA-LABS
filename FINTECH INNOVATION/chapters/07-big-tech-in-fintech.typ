@@ -3,7 +3,7 @@
 
 = Big Tech in FinTech: TechFin and Platform Competition <ch:bigtech>
 
-#chapterguide[Chapter~@ch:digital-banks examined specialist digital banks. Week 8 asks what happens when firms that already dominate search, commerce, devices, messaging, and cloud infrastructure add financial services.][explain Big Tech’s structural advantages in finance, compare the financial motives of Google, Amazon, Meta/Facebook, and Apple in the lecture, describe the Chinese super-app model, and evaluate the assets incumbent banks retain.]
+#chapterguide[Review specialist banks in Chapter~@ch:digital-banks.][Compare Big Tech finance strategies, super apps, and incumbent bank strengths.]
 
 The Week 8 lecture introduces a competitor that is fundamentally different from an ordinary FinTech startup. A startup normally has to acquire users before it can monetize them. A large technology platform can begin with hundreds of millions of users, frequent engagement, existing behavioral data, a trusted consumer interface, large capital reserves, and technical talent.
 
@@ -230,14 +230,4 @@ When analyzing a Big Tech move into finance, ask:
 
 #exercises[
   Choose a large e-commerce, messaging, search, or device platform. Design one financial feature it could add. Explain why that feature strengthens the platform’s core business, what financial data it would generate, what a bank could do better, and what new regulatory risk would appear.
-]
-
-#questions[
-  + What is the difference between a FinTech and a TechFin framing?
-  + Why can Big Tech enter finance with lower customer-acquisition friction than a startup?
-  + What motives do the Week 8 slides associate with Google, Amazon, Meta/Facebook, and Apple?
-  + What is a super app, and why are payments a powerful entry point?
-  + How did the lecture use Alibaba and Tencent as a template for TechFin growth?
-  + Name four structural advantages incumbent banks still possess.
-  + Why might banks and FinTech firms become stronger partners when facing Big Tech competition?
 ]

@@ -3,7 +3,7 @@
 
 = Ethernet Link Aggregation and LACP <ch:lacp>
 
-#chapterguide[Switch CLI navigation and Ethernet interface configuration.][Set interface speed manually, create an Eth-Trunk, compare manual aggregation with static LACP, explain system/interface priority, and verify active member links.]
+#chapterguide[Review switch CLI navigation and Ethernet configuration.][Build an Eth-Trunk and compare manual aggregation with LACP member selection.]
 
 == Why aggregate Ethernet links?
 
@@ -21,30 +21,20 @@ Link aggregation combines physical Ethernet links into one logical connection. L
   An Eth-Trunk is the logical bundle; its physical interfaces are members. LACP coordinates the active set between peers.
 ]
 
-=== Two 1 Gbit/s links do not make one 2 Gbit/s link
+=== How flows share a bundle
 
-Aggregation adds capacity, not speed. The switch hashes each
-conversation onto one member and keeps it there, so a single file
-transfer is still capped at the rate of one physical link. Frames must
-stay in order, and splitting one flow across two links would reorder
-them.
-
-#utpfig([Four conversations spread across two members. Any one of them uses a single link; the aggregate benefit only appears once there are several flows.], label: <fig:lacp-hash>)[
+#conceptfig([One flow uses one member link.], [Flows A and C share the first link. Flows B and D share the second.], label: <fig:lacp-hash>)[
   #canvas({
     node((0, 0), [S1], name: "s1", ..switch, min-width: 1.5, min-height: 2.4)
     node((7.4, 0), [S2], name: "s2", ..switch, min-width: 1.5, min-height: 2.4)
     connect((0.78, 0.45), (6.6, 0.45), line-width: 1.9925pt, draw: blue)
     connect((0.78, -0.45), (6.6, -0.45), line-width: 1.9925pt, draw: teal)
-    node((3.7, 0.72), [member 1 --- G0/0/9], ..costlabel, text: blue)
-    node((3.7, -0.72), [member 2 --- G0/0/10], ..costlabel, text: teal)
-    node((-1, 0.75), [flow A #text(fill: blue)[$bullet$]], anchor: "east", font: font("script", fill: ink), align: right)
-    node((-1, 0.25), [flow B #text(fill: teal)[$bullet$]], anchor: "east", font: font("script", fill: ink), align: right)
-    node((-1, -0.25), [flow C #text(fill: blue)[$bullet$]], anchor: "east", font: font("script", fill: ink), align: right)
-    node((-1, -0.75), [flow D #text(fill: teal)[$bullet$]], anchor: "east", font: font("script", fill: ink), align: right)
-    node((8.3, 0.2), [The hash uses source and destination addresses, so a given pair always takes the same member.], anchor: "west", font: font("script", fill: muted), text-width: 4, align: left)
-    node((3.7, -1.5), [Two flows land on each link here. With one flow, one link would sit idle --- which is the usual reason a bandwidth test on a new trunk disappoints.], anchor: "north", font: font("tiny", fill: muted), align: center, text-width: 11)
+    node((3.7, 0.75), [Flows A and C • G0/0/9 • 1 Gbit/s], font: font("small", weight: "bold", fill: blue))
+    node((3.7, -0.75), [Flows B and D • G0/0/10 • 1 Gbit/s], font: font("small", weight: "bold", fill: teal))
   })
 ]
+
+The bundle can carry traffic on both members at the same time. The lab's load-balancing policy hashes source and destination IP addresses to choose a link and keeps each conversation on that member while membership is stable. This preserves frame order. An isolated file transfer or a bandwidth test that uses one flow remains limited to the speed of that member, even when the other member is idle.
 
 == Priority concepts used by the source
 
@@ -127,12 +117,7 @@ Set S1’s system and member-interface priorities to 100.
 
 === How the two priorities combine
 
-The election happens twice, in order. First the two switches decide
-which of them is in charge; only then does that switch rank the
-individual links. Interface priority on the losing switch is ignored
-entirely, which is why changing it there appears to do nothing.
-
-#utpfig([The two-stage election. Lower values win at both stages, and a tie falls back to the MAC address or the interface number.], label: <fig:lacp-election>)[
+#conceptfig([System priority picks the switch. Port priority ranks its links.], [S1 controls this example. With a two-member active limit, the first two ports are selected.], label: <fig:lacp-election>)[
   #canvas({
     node((-0.4, 1.6), [#strong[1\.] Which switch decides?], font: font("script", weight: "bold", fill: navy), anchor: "west")
     node((0.6, 0.55), [S1], name: "a", ..switch, min-width: 1.7, fill: pale-teal, draw: green, line-width: 0.9963pt)
@@ -150,9 +135,10 @@ entirely, which is why changing it there appears to do nothing.
     node((9.7, 0.75), [active], font: font("tiny", fill: green), anchor: "west")
     node((9.7, 0.05), [active], font: font("tiny", fill: green), anchor: "west")
     node((9.7, -0.65), [standby], font: font("tiny", fill: muted), anchor: "west")
-    node((-0.4, -2), [S2 simply accepts the result. Its own interface priorities are never consulted, so a bundle that will not form the way you expect is usually a system-priority question, not an interface one.], font: font("tiny", fill: muted), anchor: "west", text-width: 11)
   })
 ]
+
+In the lab's priority-based selection, lower values win at both stages. A system tie falls back to the lowest MAC address. A port-priority tie on the selected switch falls back to the lowest port number. Both peers follow the selected switch's ranking, so changing port priorities on the other peer leaves the selection unchanged. #link("https://info.support.huawei.com/info-finder/encyclopedia/en/detail?action=queryEntityDetail&keyword=LACP")[Huawei LACP reference]
 
 == Verify the Eth-Trunk
 
@@ -198,11 +184,4 @@ Eth-Trunk output confirms the mode, member state, and actor/partner information.
 
 #warning[
   A physical link may be up but excluded from the bundle when membership or LACP mode differs across peers. Verify the logical trunk on both ends.
-]
-
-#questions[
-  + What is the difference between a physical member interface and an Eth-Trunk?
-  + Why does the source disable auto-negotiation before forcing 100 Mbit/s?
-  + Which numerical priority is higher: 100 or 32768, according to the lab’s rule?
-  + What extra capability does static LACP add compared with manual aggregation?
 ]

@@ -1,11 +1,12 @@
-// Lab sheets: labs/layout.tex and labs/activities.tex. Apart from the banner,
-// nothing here is framed: a lab sheet is headed text, with the Note, Tip and
-// Warning callouts for asides.
+// Lab sheets: labs/layout.tex and labs/activities.tex. Blue cues mark actions
+// and teal cues identify checks or results at the point where they are needed.
 //
 //   #labsection(1, label: <sec:lab01>)[Feature engineering]    the banner
 //   #labproject[Title][brief or body]                          the lab's title and brief
 //   #labroadmap([Your map of this lab], ..rows)                the map of the parts
 //   #labsetup[...]                                             what to run before the questions
+//   #labstep[Title]                                            an action in a hand-written lab
+//   #labnext[...]                                              a check before the next action
 //   #labpartopen([Part A], [Title], [Questions 2--4], [Goal.]) a part heading
 //   #labquestion(3)[Read the data card][...]                   a question
 //   #labanswer[... #refoutput[...] ...]                        its solution
@@ -14,10 +15,10 @@
 #import "theme.typ": *
 #import "state.typ": *
 #import "frames.typ": tcb
-#import "elements.typ": element, element-head, element-label
+#import "elements.typ": element-head, element-label
 #import "tables.typ": tabularx, tabcolsep, rule-color, stripe-fill
 
-// \labsection{n}{title}{label}: a new page, the navy banner, a contents entry.
+// \labsection{n}{title}{label}: a new page, the lab banner, a contents entry.
 #let labsection(number, title, label: none) = {
   pagebreak(weak: true)
   context {
@@ -27,16 +28,18 @@
     bookmark(1, full)
     if label != none { [#metadata((kind: "lab", number: number))#label] }
   }
-  block(width: 100%, fill: navy, radius: 2mm, above: 0pt, below: 13.87pt, breakable: false,
+  block(width: 100%, fill: gradient.linear(pale-blue, white, angle: 90deg),
+    stroke: (bottom: 1.2pt + blue), radius: (top-left: 2mm, top-right: 2mm),
+    above: 0pt, below: 13.87pt, breakable: false,
     inset: (x: 5mm + 1mm, top: 25.10pt - 0.712 * sizes.large, bottom: 20.08pt - 0.2 * sizes.Large), {
       set par(justify: false)
       block(above: 0pt, below: 0pt,
-        text(size: sizes.large, weight: "bold", fill: mix(teal, 35%))[PRACTICAL MILESTONE])
+        text(size: sizes.large, weight: "bold", fill: mix(teal, 67%, other: navy))[PRACTICAL MILESTONE])
       block(above: 32.61pt - 0.2 * sizes.large - 0.712 * sizes.Huge, below: 0pt,
-        text(size: sizes.Huge, weight: "bold", fill: white)[Lab #number of #context cfg("lab-total")])
+        text(size: sizes.Huge, weight: "bold", fill: navy)[Lab #number of #context cfg("lab-total")])
       block(above: 20.12pt - 0.2 * sizes.Huge - 0.712 * sizes.Large, below: 0pt, {
         set par(leading: leading-for("Large"))
-        text(size: sizes.Large, weight: "bold", fill: white, title)
+        text(size: sizes.Large, weight: "bold", fill: navy, title)
       })
     })
 }
@@ -73,22 +76,56 @@
   body
 }
 
-// What to run before the first question.
-#let labsetup(body) = element("setup", body)
+// A slim band identifies the next action without framing the whole question.
+#let lab-band(title, accent, tint, size: "large", above: 1em, below: 0.45em) = block(
+  width: 100%, above: above, below: below, sticky: true,
+  fill: tint, stroke: (left: 1.8pt + accent), radius: 1mm, inset: (x: 8pt, y: 3pt), {
+    set par(justify: false, leading: leading-for(size))
+    text(size: sizes.at(size), weight: "bold", fill: navy, title)
+  })
+
+// Keep prerequisites easy to find near the opening.
+#let labsetup(body) = block(
+  width: 100%, breakable: true, above: 0.8em, below: 0.65em,
+  fill: pale-blue, stroke: (left: 2pt + blue), radius: 1.6mm, inset: (x: 10pt, y: 6pt), {
+    set par(justify: false)
+    element-head(context element-label("setup"), color: blue, above: 0pt, below: 4pt)
+    show list: set block(above: 5pt, below: 5pt)
+    show enum: set block(above: 5pt, below: 5pt)
+    body
+  })
+
+#let labstep(title, outline: false) = {
+  keepspace(5 * skips.normal)
+  if outline {
+    show heading: it => lab-band(it.body, blue, pale-blue)
+    heading(depth: 2, numbering: none, title)
+  } else {
+    lab-band(title, blue, pale-blue)
+  }
+}
+// Put the transition on the same reading path as the action it confirms.
+#let labnext(body) = block(width: 100%, above: 0.55em, below: 0.7em,
+  stroke: (left: 1.5pt + teal), inset: (left: 7pt, y: 2pt), {
+    set par(justify: false)
+    text(size: sizes.small, weight: "bold", fill: mix(teal, 67%, other: navy))[Continue when]
+    h(0.55em)
+    body
+  })
 
 // A question as the student meets it, and its solution.
 #let labquestion(number, title, body) = {
-  element-head([Question #number --- #title], color: blue, above: 1.7em, below: 0.55em)
+  lab-band([Question #number --- #title], blue, pale-blue, above: 1.3em)
   body
 }
 #let labanswer(body) = {
-  element-head(context element-label("solution"), size: "normal", color: teal, above: 0.95em, below: 0.4em)
+  element-head(context element-label("solution"), size: "normal", color: navy, above: 0.85em, below: 0.4em)
   body
 }
 
 // \expectedoutput: the label over a printed output, kept with it.
-#let expectedoutput = block(above: 3pt + par-spacing, below: par-spacing, sticky: true,
-  text(weight: "bold", fill: navy)[Reference output.])
+#let expectedoutput = lab-band([Reference output.], teal, pale-teal, size: "small",
+  above: par-spacing, below: 3pt)
 
 // \begin{refoutput}: "Reference output." and the output stay on one page.
 #let refoutput(body) = block(breakable: false, width: 100%, above: par-spacing, below: par-spacing, {
@@ -97,7 +134,7 @@
 })
 
 // What a reader should have found before starting the next part.
-#let labcheckpoint(body) = element("checkpoint", body)
+#let labcheckpoint(body) = labnext(body)
 
 // \labpart{title} and \labsubhead{title}: a blue band inside a lab sheet.
 #let labpart(title) = {
@@ -118,7 +155,6 @@
     set text(size: sizes.small)
     set par(leading: leading-for("small"), justify: false)
     let cells = rows.pos()
-    let n-rows = calc.ceil(cells.len() / 3)
     table(
       columns: (1.35cm + tabcolsep, 1fr, 1.55cm + tabcolsep),
       stroke: none,
@@ -168,10 +204,10 @@
   v(3pt)
   [*How to work through this sheet.* #cfg("routine-intro")]
   utpsteps[
-    + *Predict.* Read the task and write down what you expect before running anything.
-    + *Run.* Run the matching cell in the notebook. The listing printed under the question is that same code, so you can read it here and run it there.
+    + *Predict.* Write down the result you expect.
+    + *Run.* Execute the matching notebook cell. The same code is printed under the question.
     + *Compare.* #cfg("routine-compare")
-    + *Explain.* Add a Markdown cell saying what the result means, in your own words. Where your first prediction was wrong, say why.
+    + *Explain.* In a Markdown cell, interpret the result and explain any difference from your prediction.
   ]
   v(3pt)
 }

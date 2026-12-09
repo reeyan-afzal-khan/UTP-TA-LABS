@@ -3,7 +3,7 @@
 
 = Trees I: Terminology, Traversal, and Binary Trees <ch:trees-i>
 
-#chapterguide[Know linear and non-linear classification, linked-node representation, and basic pointer-based traversal.][define a tree and subtree, use root/parent/sibling/level/height terminology, trace inorder/preorder/postorder traversal, and explain array and linked representations of a binary tree.]
+#chapterguide[Linear and non-linear structures, linked nodes, and pointer traversal.][Represent a binary tree and trace inorder, preorder, and postorder.]
 
 A #term[tree] is a non-linear data structure in which data is stored hierarchically. The Trees I deck defines a tree recursively: there is a specially designated #term[root], and the remaining nodes can be partitioned into disjoint subtrees of that root.
 
@@ -259,8 +259,4 @@ A linked representation stores data plus two pointers: one to the left child and
     connect("b", "d", ..edge)
     connect("b", "e", ..edge)
   })
-]
-
-#questions[
-  State the inorder, preorder, and postorder rules without looking back. What indexing assumption is required for the slide formula $2 I$ and $2 I+1$?
 ]

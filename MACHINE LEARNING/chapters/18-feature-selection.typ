@@ -7,13 +7,9 @@
 
 = Feature Selection <ch:feature-selection>
 
-#chapterguide[The first look at selection in #chapref(<ch:feature-engineering>)\; the $F$ score of #chapref(<ch:inference>)\; cross-validation and regularization from #chapsref(<ch:evaluation>, <ch:training>)\; the L1 penalty of #chapref(<ch:regression>)\; and tree importances from #chapsref(<ch:decision-trees>, <ch:ensembles>).][say what an extra column costs; remove leaks, constants and twins before anything else; score columns one at a time and know what that misses; run a forward selection and stop it in time; read an L1 path; tell a forest's built-in importance from importance by shuffling; check whether a selection is stable; and keep the whole procedure inside validation.]
+#chapterguide[Chapters~#ref(<ch:inference>)–#ref(<ch:feature-engineering>), #ref(<ch:evaluation>)–#ref(<ch:regression>), #ref(<ch:decision-trees>)–#ref(<ch:ensembles>)][Select and validate a smaller feature set.]
 
-A carpenter does not carry every tool they own to every job. Each tool in the bag is weight on the shoulder, and a blunt chisel in the bag is a chisel that might get picked up by mistake. Columns are the same. Every feature a model uses has to be collected, checked and explained for as long as the model lives, and a useless one is something the model can fit by accident.
-
-#chapref(<ch:feature-engineering>) built features. This chapter decides which ones stay. It works throughout on one table: 20,000 personal loans from Lab~3, with 25 columns that a lender knows when it approves a loan, and the question of whether the borrower will default.
-
-To that table we add three columns of pure random noise, `noise_1`, `noise_2` and `noise_3`. They are the lie detector of this chapter: #emph[a method that keeps them has been fooled]. Every number comes from `all_experiments/book_checks/demo_selection.py`.
+Predict default on 20,000 personal loans from Lab~3, using 25 columns available at approval. Add three random columns, `noise_1`, `noise_2`, and `noise_3`, to test whether selection can resist chance patterns. The results come from `all_experiments/book_checks/demo_selection.py`.
 
 == What an extra column costs
 
@@ -22,15 +18,15 @@ To that table we add three columns of pure random noise, `noise_1`, `noise_2` an
     columns: (24%, 1fr),
     styles: (navy-bold,),
     header: ([The cost], [Why it matters]),
-    [Noise to fit], [With enough columns, some will match the training labels by luck. The model learns the luck, and the validation score falls.],
-    [Work at prediction time], [Every feature must be available, on time and in the same form, for every future prediction. One late or broken column stops the model.],
-    [Speed and memory], [Training and tuning grow with the number of columns, and for some methods much faster than that.],
-    [Explanation], [A model with eight inputs can be described to the person it affects. One with eight hundred cannot.],
-    [Monitoring], [Each column can drift after deployment, so each one is something to watch (#chapref(<ch:serving>)).],
+    [Noise to fit], [Chance matches can raise training scores and hurt validation.],
+    [Work at prediction time], [Every feature must arrive on time in the expected form.],
+    [Speed and memory], [More columns can make training and tuning more expensive.],
+    [Explanation], [A longer feature list takes more effort to explain.],
+    [Monitoring], [Each column can drift after deployment (#chapref(<ch:serving>)).],
   )
 ]
 
-Selection does not usually raise the score much. Its usual result is the same score from far fewer columns, and that is a real gain.
+A similar validation score with fewer features is a useful result.
 
 == Step zero: what must never be a feature
 
@@ -41,17 +37,13 @@ columns written after the loan was issued, each alone: {'last_fico_range_high': 
  'total_rec_prncp': 0.859, 'last_pymnt_amnt': 0.781}  best honest column alone: 0.703
 ```
 
-The borrower's #emph[latest] credit score reaches a ROC AUC of 0.933 on its own, and the money recovered after a default reaches 0.859. The best column a lender actually has at approval reaches 0.703.
-
 #note[
-  Every selection method in this chapter would put those columns at the top of its list. None of them can tell you that a column comes from the future. Only the data card and the question "when is this value known?" can do that (#secref(<sec:data-leakage>)). Selection methods rank what you give them, so decide first what they are allowed to see.
+  The best feature available at approval scores 0.703. The later credit score reaches 0.933 by using information from the future. Check when each field becomes available before ranking it (#secref(<sec:data-leakage>)).
 ]
 
 == Three families of method
 
-Selection methods differ in one thing: where the model sits (#figref(<fig:selection-families>)).
-
-#utpfig([Where the model sits. A filter scores columns from the data alone and never fits the model. A wrapper fits the model again and again on different subsets and lets its validation score decide. An embedded method selects during a single round of training.], label: <fig:selection-families>)[
+#conceptfig([Selection can run before, across, or during model fits.], [Highlighted boxes show when a model is fitted.], label: <fig:selection-families>)[
   #canvas({
     let step = (..utpstep, min-width: 2.75, min-height: 0.82, font: font("script", fill: navy))
     let model = (..utpstep, min-width: 2.75, min-height: 0.82, fill: pale-orange, draw: orange, font: font("script", weight: "bold", fill: navy))
@@ -155,7 +147,7 @@ Start with no columns. Try each one alone and keep the best. Then try each remai
 
 #codefrom(selection, "def forward_selection(X, y, steps):", "return path")
 
-#utpfig([Forward selection on the loans: the cross-validated ROC AUC as columns are added one at a time. The curve climbs fast, then creeps. At step ten the search adds `noise_1`, a column of random numbers, for a gain of 0.0004.], label: <fig:forward-selection>)[
+#utpfig([At step ten, a random column improves cross-validated ROC AUC by just 0.0004.], label: <fig:forward-selection>)[
   #canvas({
     axis(width: 13cm, height: 5.6cm, ..logaxis, xlabel: [columns in the model], ylabel: [cross-validated ROC AUC], xmin: 0.4, xmax: 12.6, ymin: 0.698, ymax: 0.732, xtick: (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12), ytick: (0.70, 0.71, 0.72, 0.73),
       addplot(draw: muted, dash: "dashed", domain: (0.4, 12.6), x => 0.7265),
@@ -230,9 +222,7 @@ The three columns of random numbers come fifth, sixth and eighth out of 28, ahea
 
 == Shuffling: ask the fitted model what it uses
 
-There is a better question to ask a fitted model. Take the validation rows, shuffle one column so that it no longer lines up with anything, and measure how far the validation score falls. That fall is the column's #term[permutation importance]. A column the model leans on costs a lot when scrambled, and a column it only memorized costs nothing, because the memorized patterns are not there in the validation rows.
-
-#utpfig([The same forest, asked twice. Its built-in importance, measured while it was trained, puts all three noise columns in the top eight. Shuffling each column on validation loans puts them twelfth, twenty-second and twenty-sixth, with a drop in AUC of almost nothing.], label: <fig:two-importances>)[
+#utpfig([All three noise features rank in the training top eight. Shuffling them barely lowers validation AUC.], label: <fig:two-importances>)[
   #canvas({
     groupplot(group-size: (2, 1), horizontal-sep: 1.5cm, ..logaxis, width: 7.6cm, height: 5.3cm, xmin: 0.3, xmax: 8.7, ymin: 0, ybar: auto, bar-width: 13pt, xtick: (1, 2, 3, 4, 5, 6, 7, 8),
       nextgroupplot(title: [built-in importance (training rows)], ylabel: [importance], ymax: 0.1, ytick: (0, 0.05, 0.1), xticklabels: ([rate], [grade], [dti], [bal.], [n1], [n3], [yrs], [n2]),
@@ -251,7 +241,7 @@ There is a better question to ask a fitted model. Take the validation rows, shuf
   })
 ]
 
-Shuffling works for any model, uses rows the model did not train on, and is measured in the units of the score you care about. scikit-learn provides it as `sklearn.inspection.permutation_importance`. It has one blind spot of its own: twins hide each other. Scramble `sub_grade` and the forest still has `int_rate` to lean on, so each of the pair looks less important than the two are together. Deal with twins before trusting any importance.
+#term[Permutation importance] is the drop in a score after shuffling a feature on validation rows. Use it with any fitted model via `sklearn.inspection.permutation_importance`. Correlated features can hide each other. Shuffling `sub_grade` leaves `int_rate` available to the forest, so each can look less important than the pair.
 
 == A selection is an estimate
 
@@ -307,14 +297,4 @@ A workable routine joins them in the order of their cost.
 
 #exercises[
   In `demo_selection.py`, the table has three noise columns. Raise that to thirty, by changing `(1, 2, 3)` to `range(1, 31)`, and run the script again with `CHECK_BOOK_NUMBERS = False`. How many noise columns does forward selection pick in twelve steps now? How many survive the L1 penalty at `C = 0.01`? Which method would you trust on a table with a thousand candidate columns?
-]
-
-#questions[
-  + Name three costs of an extra feature other than its effect on the score.
-  + A column scores a ROC AUC of 0.93 on its own, far above every other column. What do you check before celebrating, and where do you look?
-  + Two columns have a correlation of 0.99. A filter gives both a high score. Why is that not a reason to keep both, and how would you choose between them?
-  + In the forward selection, `int_rate` was the second-best column alone but only the ninth to be chosen. Explain.
-  + The gain at a forward-selection step is 0.0004 and the folds differ by 0.015. What should you do, and what happened on the loans when the search carried on?
-  + Why does a random forest's built-in importance rate a column of random decimals highly, and why does shuffling that column on validation rows not?
-  + A colleague selects the twenty best features on the whole table and then cross-validates a model on those twenty. What is wrong, and how is it repaired?
 ]

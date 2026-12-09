@@ -3,44 +3,19 @@
 
 = NLP Methods: Text Classification Done Honestly <ch:nlp-methods>
 
-#chapterguide[Know the NLP pipeline of #chapref(<ch:nlp-foundations>), basic probability, and what precision, recall and F1 measure.][turn tweets into a bag-of-words matrix; explain how Multinomial Naive Bayes scores a class and why smoothing is needed; choose metrics for imbalanced classes; run a leakage-safe train/validation/test protocol; and read a confusion matrix, a per-group table and an error sample as evidence.]
+#chapterguide[#chapref(<ch:nlp-foundations>), basic probability, precision, recall, and F1.][Train a sentiment model and evaluate it without data leakage.]
 
-Lab~7 classifies airline tweets as negative, neutral or positive using Multinomial Naive Bayes on word counts. The model is deliberately simple, because the focus here is the evaluation protocol: prepare text without leakage, tune on validation data, report metrics that respect imbalance, and inspect the errors. The same protocol applies to much larger models.
+Lab~7 compares a word-count model on negative, neutral, and positive airline tweets.
 
 == From text to numbers
 
-A classifier needs numbers, and a tweet is a string. The simplest bridge is a #term[bag of words]: represent each document by how many times each vocabulary term occurs in it, and throw away the word order.
-
-Tip a tweet’s words into a bag and shake it. You can still count them, and “cancelled” appearing three times tells you a good deal about the mood. You can no longer tell “not good, very bad” from “not bad, very good”. That lost order is the price of this representation, and it is why this chapter ends by asking what to try next.
-
-#utpfig([One tweet through Lab~7’s preprocessing. Placeholders stand in for the handle and the link, and then the tokeniser and the stop-word list do their work. “Again” is on scikit-learn’s English stop list, so it disappears, as do “not”, “no” and “never” in other tweets.], label: <fig:preprocess>)[
-  #canvas({
-    let stage = (..utpbox, text-width: 2.7, min-height: 1.05, font: font("script", fill: navy, family: "mono"))
-    let stagelabel = (..utplabel, anchor: "north", align: center, text-width: 2.7)
-    node((0, 0), [\@united Flight \
-  cancelled AGAIN! \
-  http:/\/t.co/x], name: "raw", ..stage)
-    node(right-of("raw", 0.6), [user flight \
-  cancelled again! \
-  url], name: "normalized", ..stage)
-    node(right-of("normalized", 0.6), [user flight \
-  cancelled url], name: "filtered", ..stage)
-    node(right-of("filtered", 0.6), [cancelled:1 flight:1 \
-  url:1 user:1], name: "counts", ..stage, fill: pale-teal, draw: green)
-    connect("raw.east", "normalized.west", ..utparrow)
-    connect("normalized.east", "filtered.west", ..utparrow)
-    connect("filtered.east", "counts.west", ..utparrow)
-    node((rel: (0, -0.2), to: "raw.south"), [Raw tweet], ..stagelabel)
-    node((rel: (0, -0.2), to: "normalized.south"), [Replace handles and \
-  URLs, lowercase], ..stagelabel)
-    node((rel: (0, -0.2), to: "filtered.south"), [Tokenise, drop \
-  stop words], ..stagelabel)
-    node((rel: (0, -0.2), to: "counts.south"), [Count terms \
-  (the bag of words)], ..stagelabel)
-  })
+#conceptfig([A tweet becomes a vector of word counts.], [The same message runs through normalisation, tokenisation, and counting.], label: <fig:preprocess>)[
+  #include "/ARTIFICIAL INTELLIGENCE/figures/tweet-to-word-counts.typ"
 ]
 
-Lab~7’s `clean` function replaces URLs and handles with the placeholders `URL` and `USER` and then lowercases everything, so they become the single features `url` and `user` rather than thousands of one-off terms. `CountVectorizer` then tokenises, removes English stop words, requires a term to occur in at least two training tweets, and caps the vocabulary at 20,000.
+Lab~7’s `clean` function maps handles and URLs to `user` and `url`. `CountVectorizer` tokenises, removes English stop words such as “again,” “not,” “no,” and “never,” and caps the vocabulary at 20,000 terms. A term must occur in at least two training tweets.
+
+The resulting #term[bag of words] retains counts and drops word order. “Not good, very bad” and “not bad, very good” have the same counts.
 
 === N-grams
 
@@ -54,13 +29,7 @@ $ hat(c)=op("arg max", limits: #true)_c med P(c) product _(w in d)P(w divides c)
 
 where $n_w$ counts term $w$ in the document, $P(c)$ is the class’s share of the training set, and $P(w divides c)$ is how often term $w$ appears among that class’s words. The “naive” part is the assumption that terms are independent once the class is known. That is plainly false for language, and the model works usefully anyway.
 
-#note[
-  Think of every word as a witness giving evidence. “Delayed” testifies strongly for negative, “thanks” testifies for positive, and “flight” says about the same to everyone, so it barely matters. Naive Bayes multiplies the testimony together, starting from how common each class is, and the largest product wins.
-]
-
-#figref(<fig:naive-bayes>) scores two short tweets with the probabilities the fitted Lab~7 model actually learned. Notice the second tweet. Positive tweets are only 16 % of the data, so the model starts sceptical, but “great” and “thanks” are strong enough evidence to overturn that.
-
-#utpfig([Two short messages scored with single-word probabilities from the fitted Lab~7 model. Each class starts from its share of the training set and multiplies in one probability per word. “Flight” contributes much the same to every class; the other words do the deciding. The largest score in each row is the prediction.], label: <fig:naive-bayes>)[
+#conceptfig([The strongest word evidence can outweigh the starting odds.], [Each row predicts the class with the largest score. “Flight” contributes nearly equally to all three classes.], label: <fig:naive-bayes>)[
   #canvas({
     let head = (..utpcell, min-width: 1.3, min-height: 0.55, font: font("script", weight: "bold", fill: navy))
     let val(arg) = (min-width: 1.3, min-height: 0.5, draw: mix(arg, 55%), fill: mix(arg, 10%), font: font("script", fill: navy), inner-sep: 0pt)
@@ -110,6 +79,8 @@ where $n_w$ counts term $w$ in the document, $P(c)$ is the class’s share of th
     })
   })
 ]
+
+Positive tweets are only 16 % of the data. For the second tweet, “great” and “thanks” outweigh that smaller prior.
 
 === Smoothing
 
@@ -233,12 +204,4 @@ Bag-of-words Naive Bayes struggles with negation, sarcasm and word order, and on
   - On imbalanced classes, compare macro F1 against a majority baseline and read the confusion matrix.
   - Deduplicate, split, fit on train, tune on validation and test once. Anything else leaks.
   - Confidence is not correctness, and defaults such as the stop list deserve testing too.
-]
-
-#questions[
-  + Why are URLs and `@handles` replaced by placeholder tokens rather than deleted or kept?
-  + A term appears 0 times in the positive training tweets. What happens to a tweet containing it under Naive Bayes without smoothing, and with $alpha =1$?
-  + The majority baseline scores 63 % accuracy and 0.26 macro F1. Explain both numbers from the class shares alone.
-  + Which step would leak if the vectoriser were fitted on all 14,285 tweets, and what would the symptom be?
-  + Virgin America has the highest per-airline macro F1 and only 63 test tweets. Why does the lab warn against reading this as an airline ranking?
 ]

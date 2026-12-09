@@ -4,9 +4,9 @@
 #labsection(7, label: <sec:lab07-platform>)[Platform competition and the Big Tech threat]
 
 #labproject[Assess whether a Big Tech entrant can take a bank’s customers][
-  #strong[Coverage.] Chapter~#ref(<ch:bigtech>). \
+  #strong[Read.] Chapter~#ref(<ch:bigtech>)
 
-  #strong[Goal.] Apply the chapter’s “four assets and one liability” framework to a real platform, and reach a defensible view on where the competitive boundary actually sits.
+  Use the chapter’s four assets and one liability to assess one platform against a bank.
 
   #include "visuals/07-flow.typ"
 
@@ -14,8 +14,7 @@
     Choose one Big Tech platform with financial ambitions --- Grab, Apple, Alipay, Amazon, or Gojek --- and the incumbent bank you analysed in Lab~#labref(<sec:lab01-unbundling>). Analysing the same bank throughout the course means Labs 1, 5, and 7 accumulate into one coherent argument.
   ]
 
-  #v(6pt)
-  #strong[Part A --- FinTech or TechFin?]
+  #labstep[Part A · FinTech or TechFin?]
 
   Chapter~@ch:bigtech draws a distinction that determines everything downstream:
 
@@ -37,8 +36,9 @@
     An incumbent bank cannot match that, and neither can a FinTech. This is the single most important asymmetry in the chapter, and every recommendation you make must account for it.
   ]
 
-  #v(6pt)
-  #strong[Part B --- Score the four assets and the liability.]
+  Classify the platform as FinTech or TechFin and state what that means for cross-subsidy.
+
+  #labstep[Part B · Score the four assets and the liability]
 
   Score your chosen platform 1--5 on each asset, and separately assess the liability:
 
@@ -62,51 +62,53 @@
     Big Tech firms have repeatedly retreated from regulated banking while expanding in payments --- Google Plex was cancelled, Facebook’s Libra/Diem collapsed. Payments need light licensing; deposits and credit need a banking licence, capital adequacy, and a regulator willing to grant one to a foreign technology firm. Trace where your platform stops, and identify which rule stopped it.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Map the ecosystem and find the wedge.]
+  #labnext[every asset score cites evidence such as a user figure, filing or survey.]
+
+  #labstep[Part C · Map the ecosystem and find the wedge]
 
   Super apps do not enter finance through the front door. They start with a payment that removes friction from something the user already does --- a taxi fare, a food order --- and expand outward from the resulting transaction data.
 
   Map your platform’s services and mark the sequence in which financial products were added. Then answer: what was the wedge, and what did the wedge make possible next?
 
-  #strong[Complete worked example.] This runnable fixture uses synthetic inputs. First reproduce it, then adapt the data or ratings with documented evidence. All code below belongs to one file.
+  #labsetup[
+    Run the synthetic example first. Then adapt the data or ratings using documented evidence. The listings come from one script.
 
-  ```terminal
-  python all_experiments/lab07_platform_scorecard.py
-  ```
+    ```terminal
+    python all_experiments/lab07_platform_scorecard.py
+    ```
+  ]
 
-  #strong[Setup and output folder.]
+  #labstep[Setup and output folder]
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab07_platform_scorecard.py", first: 1, last: 10, lang: "python")
 
-  #strong[Make the scoring assumptions visible.]
+  #labstep[Make the scoring assumptions visible]
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab07_platform_scorecard.py", first: 11, last: 19, lang: "python")
 
-  #strong[Compare assets without turning them into unsupported market forecasts.]
+  #labstep[Compare assets without turning them into unsupported market forecasts]
 
   #include "visuals/07-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:bigtech>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] This script does not compute a weighted overall winner. Read each asset comparison independently and fill the evidence template before substituting researched ratings. A numerical advantage does not establish licensing rights, adoption or market share.
+  This script does not compute a weighted overall winner. Read each asset comparison independently and fill the evidence template before substituting researched ratings. A numerical advantage does not establish licensing rights, adoption or market share.
 
   #include "visuals/07-worked-case.typ"
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab07_platform_scorecard.py", first: 20, last: 29, lang: "python")
 
-  #strong[Create a record of evidence and dependencies.]
+  #labstep[Create a record of evidence and dependencies]
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab07_platform_scorecard.py", first: 30, last: 37, lang: "python")
 
   #include "visuals/07-result.typ"
 
-  #strong[Check the run.] The following output was captured from the supplied script; it describes the synthetic fixture only.
+  Compare your run with this synthetic baseline.
 
-  #lstinput("/FINTECH INNOVATION/labs/outputs/lab07.txt", lang: "terminal")
+  #refoutput[
+    #lstinput("/FINTECH INNOVATION/labs/outputs/lab07.txt", lang: "terminal")
+  ]
 
-  #v(6pt)
-  #strong[Part D --- What the incumbent still owns.]
+  #labstep[Part D · What the incumbent still owns]
 
   Chapter~@ch:bigtech is clear that banks retain real assets, and a credible analysis names them rather than concluding that banks are doomed:
 
@@ -123,15 +125,10 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:bigtech>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/07-platform-competition-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Choose one asset rating, state what evidence would justify changing it, and recompute that asset’s difference under both plausible values. Identify whether its advantage label changes; do not report an overall ranking that the script does not calculate.
+Name the jurisdiction and licence regime in your regulatory assessment. Separate contested from defensible segments and include at least one defensible segment.
 
-  - Every asset score cites evidence --- a user figure, a filing, a survey --- not impression.
-  - The platform is explicitly classified as FinTech or TechFin, with the cross-subsidy consequence stated.
-  - Regulatory position is assessed against a named licence regime in a named jurisdiction.
-  - Contested and defensible segments are separated, and the defensible list is non-empty.
-]
+#labstep[Explain and extend]
+
+Choose one asset rating, state what evidence would justify changing it, and recompute that asset’s difference under both plausible values. Identify whether its advantage label changes; do not report an overall ranking that the script does not calculate.

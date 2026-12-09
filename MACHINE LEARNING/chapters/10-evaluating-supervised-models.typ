@@ -4,24 +4,17 @@
 
 = Evaluating Supervised Models <ch:evaluation>
 
-#chapterguide[#chapref(<ch:data>) and #chapref(<ch:foundations>): honest holdouts, label types, averages, spread, and sampling uncertainty.][compute regression and classification metrics by hand; read a confusion matrix; move a threshold on purpose; compute a ROC AUC by counting pairs; choose a cross-validation splitter; and say how much a score can be trusted.]
+#chapterguide[#chapsref(<ch:data>, <ch:foundations>).][Choose a metric, threshold, and validation split for the decision.]
 
-Think about a smoke alarm. You could score it by how often it is “correct”: in a house with no fires it stays silent every day of the year, so even an alarm with no battery in it scores above 99%. That number is true and useless. What you want to know is whether it rings when there is a fire, and whether it leaves you alone when you make toast. Evaluation is the habit of asking the question that matters, on data the model has not seen, against a baseline that costs nothing.
+On 1,000 days with one fire, a silent alarm scores 99.9% accuracy and catches zero fires. Measure missed fires and false alarms on unseen cases, with a simple baseline for comparison.
 
 == Evaluation begins with the real objective
 
-Choose metrics for the supported decision and its error costs.
-
-A useful evaluation plan states:
-
-- the unit being predicted and the population of interest;
-- how the data split imitates future use;
-- the baseline that must be beaten;
-- the primary metric used for model selection;
-- secondary metrics and subgroup checks;
-- acceptable failure rates and operational constraints.
-
-Prespecify the primary metric to avoid selective reporting.
+#utpsteps[
+  + #strong[Specify the decision.] Name the prediction unit, population, error costs, and operational limits.
+  + #strong[Set the comparison.] Choose a realistic split, a baseline, and a primary metric before seeing results.
+  + #strong[Check failures.] Set acceptable error rates. Use secondary metrics and subgroup checks.
+]
 
 == Regression metrics <sec:regression-metrics>
 
@@ -88,9 +81,7 @@ For asymmetric real-world costs, a custom loss or quantile loss may be more appr
 
 == Classification metrics: start with the confusion matrix <sec:classification-metrics>
 
-Almost every classification metric is a different way of reading the same four boxes.
-
-#utpfig([The confusion matrix. Almost every classification metric is a different way of reading these four boxes.], label: <fig:confusion-matrix>)[
+#conceptfig([Every prediction lands in one of four cells.], [Compare the predicted class with the actual class.], label: <fig:confusion-matrix>)[
   #canvas({
     node((5.225, 4.95), [Predicted class], font: font("small", weight: "bold", fill: navy))
     node((1, 2.5), [Actual class], font: font("small", weight: "bold", fill: navy), rotate: (90) * 1deg)
@@ -202,6 +193,32 @@ MCC ranges from $-1$ to $1$; near zero indicates little association. Using all f
 
 == Thresholds, ROC curves, and precision-recall curves
 
+#conceptfig([Moving the threshold changes the decisions.], [Lowering the cutoff from 0.65 to 0.35 catches two more positives and adds one false alarm.], label: <fig:threshold-shift>)[
+  #canvas(x: 11cm, {
+    rectangle((0.35, 0.24), (0.65, 0.72), fill: pale-teal, draw: none)
+    connect((0, 0), (1.03, 0), draw: muted, end: arrow-tip("Stealth", length: 2mm, line: 0.4pt))
+    node(along((0, 0), (1.03, 0), t: 100%), [score], font: font("script"), anchor: "west")
+    for (x, lab-v) in ((0, 0), (0.2, 0.2), (0.4, 0.4), (0.6, 0.6), (0.8, 0.8), (1, 1)) {
+      connect((x, 0.06), (x, -0.06), draw: muted)
+      node(along((x, 0.06), (x, -0.06), t: 100%), [#lab-v], font: font("script"), yshift: -1.9925pt, anchor: "north")
+    }
+    for x in (0.1, 0.3, 0.55, 0.7) {
+      circle-at((x, 0.48), 2.6899pt, fill: blue, draw: none)
+    }
+    for x in (0.4, 0.6, 0.85, 0.95) {
+      circle-at((x, 0.48), 2.9888pt, line-width: widths.very-thick, draw: orange)
+    }
+    node((0.02, 1.25), [$bullet$ actually negative], font: font("script"), anchor: "west", text: blue)
+    node((0.27, 1.25), [$compose$ actually positive], font: font("script"), anchor: "west", text: orange)
+    connect((0.65, -0.28), (0.65, 1), line-width: widths.very-thick, draw: navy)
+    node((0.665, 0.98), [threshold 0.65], font: font("script"), align: left, text: navy, anchor: "west")
+    connect((0.35, -0.28), (0.35, 1), line-width: widths.very-thick, dash: "dashed", draw: red)
+    node((0.335, 0.98), [threshold 0.35], font: font("script"), align: right, text: red, anchor: "east")
+    connect((0.63, -0.2), (0.37, -0.2), line-width: widths.thick, draw: red, end: arrow-tip("Stealth", length: 1.8mm, line: widths.thick))
+    node((0.5, -0.57), [*New flags*], font: font("script", fill: teal))
+  })
+]
+
 A probability model becomes a yes-or-no classifier only after someone picks a threshold. The model supplies a score, and the threshold is a policy. Lowering it catches more positives and raises more false alarms; raising it does the reverse.
 
 #example[
@@ -225,30 +242,6 @@ A probability model becomes a yes-or-no classifier only after someone picks a th
   #v(6pt)
   Recall can only rise as the threshold falls. Precision wanders, because each new flag may be right or wrong. Nothing about the model changed between these rows.
   ]]]
-]
-
-#utpfig([Thresholds move the operating point. The eight scores stay fixed. Lowering the threshold from 0.65 to 0.35 catches the two remaining positives, at the cost of one more false alarm.], label: <fig:threshold-shift>)[
-  #canvas(x: 11cm, {
-    connect((0, 0), (1.03, 0), draw: muted, end: arrow-tip("Stealth", length: 2mm, line: 0.4pt))
-    node(along((0, 0), (1.03, 0), t: 100%), [score], font: font("script"), anchor: "west")
-    for (x, lab-v) in ((0, 0), (0.2, 0.2), (0.4, 0.4), (0.6, 0.6), (0.8, 0.8), (1, 1)) {
-      connect((x, 0.06), (x, -0.06), draw: muted)
-      node(along((x, 0.06), (x, -0.06), t: 100%), [#lab-v], font: font("script"), yshift: -1.9925pt, anchor: "north")
-    }
-    for x in (0.1, 0.3, 0.55, 0.7) {
-      circle-at((x, 0.48), 2.6899pt, fill: blue, draw: none)
-    }
-    for x in (0.4, 0.6, 0.85, 0.95) {
-      circle-at((x, 0.48), 2.9888pt, line-width: widths.very-thick, draw: orange)
-    }
-    node((0.02, 1.25), [$bullet$ actually negative], font: font("script"), anchor: "west", text: blue)
-    node((0.27, 1.25), [$compose$ actually positive], font: font("script"), anchor: "west", text: orange)
-    connect((0.65, -0.28), (0.65, 1), line-width: widths.very-thick, draw: navy)
-    node((0.665, 0.98), [threshold 0.65], font: font("script"), align: left, text: navy, anchor: "west")
-    connect((0.35, -0.28), (0.35, 1), line-width: widths.very-thick, dash: "dashed", draw: red)
-    node((0.335, 0.98), [threshold 0.35], font: font("script"), align: right, text: red, anchor: "east")
-    connect((0.63, -0.2), (0.37, -0.2), line-width: widths.thick, draw: red, end: arrow-tip("Stealth", length: 1.8mm, line: widths.thick))
-  })
 ]
 
 #note[
@@ -478,13 +471,4 @@ Stress-test missing or corrupted inputs, rare groups, seasons, and plausible wor
   - The confusion matrix holds four counts. Precision asks whether a flag is right; recall asks whether positives are found.
   - A threshold is a policy, chosen on validation data. ROC AUC is the chance a positive outranks a negative. When positives are rare, look at precision at your capacity.
   - Cross-validation must respect groups, time and class balance. Scores on small sets carry wide error bars, so report them.
-]
-
-#questions[
-  + Describe one situation where recall should matter more than precision, and one the other way round.
-  + A filter flags 50 of 500 emails. Of those 50, 30 are spam; there are 40 spam emails in all. Compute precision, recall and accuracy.
-  + What usually happens to recall and false positives when a classification threshold is lowered?
-  + Scores for positives are 0.9 and 0.4; scores for negatives are 0.6 and 0.2. What is the ROC AUC?
-  + Why must a cross-validation splitter respect groups, time order and class balance?
-  + Model A scores AUC 0.85 and model B 0.84 on 200 rows. What do you want to see before preferring A?
 ]

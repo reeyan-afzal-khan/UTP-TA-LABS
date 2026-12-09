@@ -4,47 +4,47 @@
 #labsection(4, label: <sec:lab04-ospf>)[OSPF: let the network work it out]
 
 #labproject[Replace your static routes with a protocol that adapts][
-  #strong[Coverage.] Chapter~#ref(<ch:ospf>). \
+  #strong[Read.] Chapter~#ref(<ch:ospf>)
 
-  #strong[Goal.] Configure single-area OSPF, watch adjacencies form, and see the network reroute itself without you.
+  Build a single-area OSPF network and observe adjacency, route selection, and recovery.
 
   #include "visuals/04-flow.typ"
 
-  #strong[Worked implementation: The same triangle with OSPF area zero.]
-  Use fresh lab devices. These blocks target the classic eNSP VRP command family used in the chapter. Match interface names with `display interface brief`. Enter each block on its named device; respond to interactive prompts before continuing.
+  #labstep[Worked example · The same triangle with OSPF area zero]
+  #labsetup[Use fresh eNSP devices with classic VRP. Match interfaces with `display interface brief`. Apply each block to its named device and answer its prompts before moving on.]
 
-  #strong[R1.] Use the same cabling and PC addresses as Lab 3. Router IDs must be unique.
+  Use the cabling and PC addresses from Lab~#labref(<sec:lab03-static>) with a fresh triangle and no static routes. Give each router a unique ID.
+
+  #labstep[Configure R1]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab04-01.txt", lang: "terminal")
 
-  #strong[R2.] Use the same cabling and PC addresses as Lab 3. Router IDs must be unique.
+  #labstep[Configure R2]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab04-02.txt", lang: "terminal")
 
-  #strong[R3.] Use the same cabling and PC addresses as Lab 3. Router IDs must be unique.
+  #labstep[Configure R3]
 
   #lstinput("/DATA COMMUNICATION & NETWORKING/labs/configs/lab04-03.txt", lang: "terminal")
 
-  #strong[Expected evidence.] Start a fresh triangle without the static routes from Lab 3. R1 and R3 must learn each other’s LAN through OSPF. Capture neighbours and the route table before and after one link failure.
+  #labnext[R1 and R3 learn each other’s LAN through OSPF.]
 
-  #note[
-    Use the same topology as Lab~#labref(<sec:lab03-static>). Remove every static route first --- leaving them in place means you will not know which mechanism is carrying your traffic, and static routes have a better preference so they will win.
+  Capture neighbours and routes before and after a link failure.
 
-    #include "visuals/04-trace.typ"
+  #include "visuals/04-trace.typ"
 
-    #strong[Use the chapter while coding.] Revisit #link(<ch:ospf>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
+  Check interfaces and neighbours before changing route preference. Neighbour and route displays confirm that OSPF took effect. Any static routes left in the topology take preference.
 
-    #strong[Follow the supplied implementation.] Start from the stated fresh topology without the earlier static routes. Diagnose interface and neighbour state before changing route preferences. A configured network statement is an instruction; the neighbour and route displays are the evidence it took effect.
+  #include "visuals/04-worked-case.typ"
 
-    #include "visuals/04-worked-case.typ"
+  #tip[
 
     ```terminal
     undo ip route-static 192.168.3.0 24 10.0.12.2
     ```
   ]
 
-  #v(6pt)
-  #strong[Part A --- Why bother.]
+  #labstep[Part A · Why bother]
 
   Static routing worked in Lab~#labref(<sec:lab03-static>). It also required you to configure every route on every router in both directions, and to predict every failure in advance. Add a fourth router and the work grows faster than the network.
 
@@ -54,8 +54,9 @@
     OSPF routers describe their own links to each other, and every router independently computes shortest paths across the resulting map. Add a link and it is advertised automatically; lose a link and the recalculation happens without you.
   ]
 
-  #v(6pt)
-  #strong[Part B --- Router IDs.]
+  Remove all static routes before setting up OSPF.
+
+  #labstep[Part B · Router IDs]
 
   ```terminal
   system-view
@@ -73,8 +74,9 @@
     A router ID is a 32-bit identifier that merely looks like an IP address. It does not need to be reachable, and by convention it is `1.1.1.1`, `2.2.2.2`, and so on.
   ]
 
-  #v(6pt)
-  #strong[Part C --- The wildcard mask.]
+  #labnext[each router has a unique, explicit router ID.]
+
+  #labstep[Part C · The wildcard mask]
 
   OSPF’s `network` statement takes a wildcard mask, which is the bitwise inverse of a subnet mask. This trips up nearly everyone the first time.
 
@@ -98,8 +100,7 @@
     The `network` statement does not advertise a network. It selects which #emph[interfaces] participate in OSPF: any interface whose address falls inside the range is enabled.
   ]
 
-  #v(6pt)
-  #strong[Part D --- Watch the adjacency form.]
+  #labstep[Part D · Watch the adjacency form]
 
   ```terminal
   <R1> display ospf peer brief
@@ -121,8 +122,9 @@
     Neighbours also fail to form if hello and dead intervals differ, if area IDs differ, or if authentication is configured on one side only.
   ]
 
-  #v(6pt)
-  #strong[Part E --- Read the routing table again.]
+  #labnext[`display ospf peer brief` shows `Full` for every adjacency.]
+
+  #labstep[Part E · Read the routing table again]
 
   ```terminal
   <R1> display ip routing-table protocol ospf
@@ -130,8 +132,9 @@
 
   OSPF routes carry preference 10 against static routing’s 60, so OSPF wins wherever both exist. Note the `Cost` column: Huawei derives it from interface bandwidth, so a gigabit path is preferred over a serial one without you saying so.
 
-  #v(6pt)
-  #strong[Part F --- Break it, and time the recovery.]
+  In the routing table, record preference 10 and the cost of each selected OSPF route.
+
+  #labstep[Part F · Break it, and time the recovery]
 
   Start a continuous ping, shut down the primary link, and count lost packets --- then compare with the figure from Lab~#labref(<sec:lab03-static>).
 
@@ -152,16 +155,10 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:ospf>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/04-ospf-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Capture neighbours and the selected route, then change one link’s availability. Compare convergence evidence and the resulting next hop; do not infer the path solely from configuration text.
+#labstep[Explain and extend]
 
-  - All static routes removed before OSPF is configured.
-  - Router IDs set explicitly and unique.
-  - `display ospf peer brief` shows `Full` on every adjacency.
-  - OSPF routes present with preference 10 and their costs.
-  - Failover time measured and compared against the static-routing result.
-]
+Capture neighbours and the selected route, then change one link’s availability. Compare convergence evidence and the resulting next hop; do not infer the path solely from configuration text.
+
+Time OSPF recovery and compare it with your static-routing result.

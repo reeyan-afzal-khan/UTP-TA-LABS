@@ -3,7 +3,7 @@
 
 = Accounting and Finance in an ERP System <ch:accounting>
 
-#chapterguide[You should understand the order-to-cash, procure-to-pay, and manufacturing flows.][explain how operational transactions create financial information, distinguish financial and managerial accounting, describe receivables and credit information, and connect inventory and sales events to management reporting.]
+#chapterguide[Review order-to-cash, procure-to-pay, and manufacturing.][Trace transactions into receivables, inventory accounts, and management reports.]
 
 #note[
   The tutorial set does not contain a separate Accounting tutorial, but Accounting and Finance appears repeatedly in Tutorial 1, Tutorial 5, and the Odoo build guide. This chapter therefore uses Chapter 5 of the textbook to supply the missing conceptual foundation and maps it to Odoo Invoicing in the practical scenario.
@@ -61,9 +61,7 @@ The textbook notes that product-cost analysis can use data already maintained in
 
 == The accounting document flow
 
-A useful ERP principle is #term[document flow]: users should be able to trace a transaction through related records rather than search several disconnected systems.
-
-#utpfig([The accounting document flow. Each document is created from the one before it, and the invoice and the payment both feed financial and management reporting, so a transaction can be traced end to end.], label: <fig:accounting-document-flow>)[
+#conceptfig([Invoices and payments feed financial and management reports.], [Follow the linked records from sales order to payment.], label: <fig:accounting-document-flow>)[
   #canvas({
     let box-style = (draw: blue, fill: pale-blue, rounded: 2mm, min-width: 2.5, min-height: 0.84, align: center, font: font("script", weight: "bold", fill: navy))
     let arr = (line-width: widths.thick, draw: teal, end: arrow-tip("Stealth", length: 2mm, line: widths.thick))
@@ -80,7 +78,7 @@ A useful ERP principle is #term[document flow]: users should be able to trace a 
   })
 ]
 
-This lineage supports customer service. A salesperson can answer “Has the customer paid?” without asking Finance to search a separate system, assuming the user has appropriate access rights.
+#term[Document flow] lets users trace a transaction through related records. A salesperson with appropriate access can check whether a customer has paid.
 
 == Closing the books and reporting
 
@@ -136,10 +134,4 @@ Useful management questions include:
 
 #exercises[
   Trace one West End Bicycles transaction from Sales Order to payment. At each step write two columns: “operational fact” and “financial/management meaning.” For example, “5 bikes delivered” is the operational fact; “customer order fulfilled and inventory reduced” is one management meaning.
-]
-
-#questions[
-  + Why does Sales need current Accounts Receivable information?
-  + What is the difference between direct material cost and profit?
-  + Why is document flow useful for both accountants and customer-facing staff?
 ]

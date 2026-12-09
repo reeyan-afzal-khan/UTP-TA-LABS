@@ -5,7 +5,7 @@
 
 = Training, Generalization, and Model Selection <ch:training>
 
-#chapterguide[#chapref(<ch:supervised>) and #chapref(<ch:evaluation>): supervised objectives, realistic holdouts, and metric choice.][diagnose underfitting and overfitting from training and validation scores; explain bias and variance with numbers; regularize; read a learning curve; tune without fooling yourself; handle imbalance; select features without leakage; and save a model you can reproduce.]
+#chapterguide[#chapsref(<ch:supervised>, <ch:evaluation>).][Use learning curves and validation scores to tune a model.]
 
 Training lowers the error on the data the model sees. That is easy, and it can be made as low as you like by giving the model enough freedom. The hard part is choosing how much freedom to allow, without being fooled by luck and without looking at the test set. Every decision in this chapter is made before the test set is opened.
 
@@ -389,13 +389,4 @@ Verify the saved artifact:
   + Two models have nearly equal mean validation performance. One has lower fold-to-fold variation, half the inference latency, and simpler monitoring. Decide which to keep and state why a tiny mean-score advantage is not automatically decisive.
 
   + Using fixed validation folds, compare training and validation performance across capacities. Tune on development data, lock the procedure, and list the refitting steps before one final test.
-]
-
-#questions[
-  + What train-versus-validation pattern suggests underfitting, and what pattern suggests overfitting?
-  + From #figref(<fig:capacity-curve>), why would choosing the degree by training error always pick the largest degree available?
-  + How can regularization improve validation performance even while making the training fit worse?
-  + For $hat(beta)_("OLS")=4$ and $lambda =2$, what do ridge and lasso give, using the formulas in this chapter?
-  + A team has 1% positives and reports 99% accuracy. Name two things you would change about the evaluation.
-  + Which decisions must be locked before the final test set is evaluated?
 ]

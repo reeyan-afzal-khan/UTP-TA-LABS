@@ -3,15 +3,11 @@
 
 = Robotics: From Sensor Readings to Actions <ch:robotics>
 
-#chapterguide[Know what a classifier is, what a train/test split is for, and how to read a confusion matrix.][describe the sense--think--act loop; explain wall following as a reactive policy; turn logged sensor data into a supervised control problem; read a decision tree as a set of threshold rules; evaluate a controller with the right metrics; and state why offline accuracy is not the same as safe control.]
-
-The maze robot of Chapter~@ch:uninformed had a perfect map and all the time it wanted to plan. A real robot often has neither. Lab~5 studies the decision stage of one: a SCITOS G5 robot logged 5,456 readings from 24 ultrasonic sensors alongside the actions of a wall-following controller. The lab learns readable if--then rules from that log and compares them with a more powerful, opaque model.
+#chapterguide[Classification, train/test splits, and confusion matrices.][Turn sensor readings into actions and evaluate a wall-following policy.]
 
 == The sense--think--act loop
 
-Every robot runs some version of the same cycle. Sensors measure the world, a controller selects a command, and actuators change what the sensors will see next (#figref(<fig:sta-loop>)). The “think” box can be simple rules, a lookup table, a classifier, or a planner such as A$""^(star.op)$ (#chapref(<ch:informed>)).
-
-#utpfig([Lab~5 learns the “think” stage from sensor--action pairs. The dashed feedback arrow, actions changing future readings, is not tested offline.], label: <fig:sta-loop>)[
+#conceptfig([Each action changes the next reading.], [Lab~5 learns the controller from a fixed log. The dashed arrow shows feedback during live operation.], label: <fig:sta-loop>)[
   #canvas({
     node((0, 0), [#strong[Sense] \
   24 ultrasonic distances], name: "sense", font: font("small"), ..utpbox, min-width: 2.9, min-height: 1.1)
@@ -29,17 +25,11 @@ Every robot runs some version of the same cycle. Sensors measure the world, a co
   })
 ]
 
-#note[
-  Offline control looks like classification: 24 readings in, one of four actions out. On a real robot, however, a wrong action can lead to situations the training data never contained.
-]
+The SCITOS G5 log pairs readings from 24 ultrasonic sensors with one of four motions. A controller can use rules, a lookup table, a classifier, or a planner such as A$""^(star.op)$ (#chapref(<ch:informed>)).
 
 == Wall following as a reactive policy
 
-#term[Wall following] keeps a robot moving along a wall at a fixed distance. In this dataset the robot circled the room clockwise, so the wall stayed on its left. Sensors on the wall side read short distances, and the others read open space, corners and doorways (#figref(<fig:sensor-ring>)).
-
-Walk down a dark corridor with one hand on the wall. You need no map and no memory of how far you have come. If your hand presses hard, you edge away; if it loses contact, you edge back. That is a #term[reactive] controller: every decision comes from the current reading alone.
-
-#utpfig([The SCITOS robot from above, moving to the right with the wall on its left. Its 24 sensors are numbered clockwise from US00 at the front. The four that Lab~5 selects (orange) sit on the rear-left arc, where they measure the wall from slightly different angles.], label: <fig:sensor-ring>)[
+#conceptfig([Four sensors watch the wall on the left.], [The orange marks show the sensors selected for Lab~5. Numbering starts at US00 at the front and runs clockwise.], label: <fig:sensor-ring>)[
   #canvas({
     connect((-4.6, 3.15), (4.6, 3.15), line-width: 2.1918pt, draw: muted)
     node((-3.9, 3.2), [wall, on the robot’s left], font: font("small"), ..utplabel, anchor: "south", text: muted)
@@ -67,19 +57,17 @@ Walk down a dark corridor with one hand on the wall. You need no map and no memo
   })
 ]
 
-Written as rules, the natural controller for this task is short:
+#term[Wall following] holds a target distance. The policy is #term[reactive] because it acts on the current reading alone.
 
-- If the wall-side distance is very short, turn sharply away from the wall.
-- If it is a little short, turn slightly away; if a little long, turn slightly towards.
-- Otherwise, move forward.
+- Much too close: turn sharply away from the wall.
+- Slightly too close or too far: turn slightly away or towards it.
+- Near the target distance: move forward.
 
-These rules are cheap and auditable, but they need thresholds. What counts as “very short”? Lab~5 learns the answer from data.
+Lab~5 learns the distance thresholds from the log.
 
 == Learning a controller from logged behaviour
 
-Ask one question of any dataset: #emph[does your log hold the answers?] Here it does. Each row records what the sensors read and what the controller did, so this is #term[supervised] learning. Ask a second question: #emph[is the answer a number or a category?] Here it is one of four actions, so the job is #term[classification] rather than regression. Learning a policy from such demonstrations has a name, #term[behavioural cloning]: supervised classification with 24 features and four classes.
-
-Think of learning to drive by watching an instructor. You see thousands of moments of good driving and copy them. That works until you drift a little off-centre, because the instructor never drifted, so you have never seen what to do from there.
+Each row pairs 24 readings with a demonstrated action. #term[Behavioural cloning] uses those pairs to train a classifier that predicts one of the four actions. Lab~5 compares a rule tree with a more complex reference model.
 
 Three properties of the data shape what we do next.
 
@@ -233,14 +221,7 @@ Possible responses all trade simplicity for robustness: more sensors provide red
 
 == From offline accuracy to safe control
 
-Four factors separate evaluation on a fixed table from a running robot:
-
-/ Feedback.: A wrong action changes the readings that follow and may lead outside the training distribution, where errors compound (#figref(<fig:drift>)).
-/ Timing.: Sensor, computation and motor delays can make a correct decision act on an outdated reading.
-/ Failure modes.: Sensor failures or sound-absorbing walls can produce unfamiliar readings that the classifier still labels confidently.
-/ Safety limits.: Minimum distances, speed caps and emergency stops must constrain the learned policy. Accuracy does not measure them.
-
-#utpfig([The shaded band is what the demonstrations covered. The learned controller makes a small mistake, drifts to the edge of that band, and then meets readings it was never trained on, so its next mistakes grow. A table of logged rows cannot show this, because the table never changes in response to a prediction.], label: <fig:drift>)[
+#conceptfig([A small error can send the robot outside its training data.], [The learned path leaves the shaded range covered by the demonstrations.], label: <fig:drift>)[
   #canvas({
     rectangle((0, -0.5), (10.5, 0.5), fill: mix(teal, 16%), draw: none)
     node((0.1, 0.72), [states seen in the demonstrations], font: font("small"), ..utplabel, anchor: "west", text: mix(teal, 70%, other: black))
@@ -255,7 +236,12 @@ Four factors separate evaluation on a fixed table from a running robot:
   })
 ]
 
-The rule tree is an offline #emph[perception-to-action prototype], not a validated robot controller. Its readability is what supports the closed-loop testing it would need next.
+/ Feedback: A wrong move changes future readings. The next inputs may fall outside the range seen in training.
+/ Timing: Sensor, computation, and motor delays can put a correct command out of date.
+/ Failures: Faulty sensors or sound-absorbing walls can produce unfamiliar readings.
+/ Safety limits: Minimum distances, speed caps, and emergency stops require separate checks.
+
+The rule tree predicts actions offline. Closed-loop testing checks what happens when its predictions change the next input.
 
 #summary[
   - Robots repeat sense, think, act, and actions change what is sensed next.
@@ -263,12 +249,4 @@ The rule tree is an offline #emph[perception-to-action prototype], not a validat
   - A shallow decision tree is a readable list of threshold rules; a random forest shows what readability costs.
   - Macro F1 and the confusion matrix say which actions fail, and that matters more than overall accuracy when errors differ in danger.
   - Offline accuracy cannot see feedback, delays, sensor failure or safety limits.
-]
-
-#questions[
-  + Why does Lab~5 report macro F1 rather than accuracy, and what accuracy could a controller that never predicts Slight-Left-Turn achieve?
-  + Feature selection and depth tuning both use only the training rows. What would be wrong with the test score if the four sensors had been chosen on all rows?
-  + Write the first rule of the learned tree in plain English and say what physical situation it responds to.
-  + Which action has the lowest recall for the rule tree, and what does #figref(<fig:confusion-rule>) say about where its misses go?
-  + Name one reason a controller with 92 % offline accuracy could still drive a robot into a wall.
 ]

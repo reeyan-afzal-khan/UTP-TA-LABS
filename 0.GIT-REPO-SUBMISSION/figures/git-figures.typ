@@ -49,8 +49,7 @@
 #let gtitle = (font: font("small", weight: "bold", fill: navy), inner-sep: 1pt)
 
 // The four places: three on your computer and one on GitHub.
-#let gplace = (draw: graph-line, fill: white, rounded: 1.25mm, min-width: 2.85, min-height: 1.25, line-width: 0.65pt,
-  align: center, inner-sep: 2pt, font: font("small", fill: navy))
+#let gplace = (..utpstep, min-width: 2.85, min-height: 1.25, font: font("small", fill: navy))
 #let gremoteplace = (..gplace, draw: graph-active, fill: pale-teal)
 #let gforward = (draw: graph-active, line-width: 0.8pt,
   end: arrow-tip("Stealth", length: 2.2mm, line: 0.8pt, color: graph-active))

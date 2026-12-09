@@ -4,9 +4,9 @@
 #labsection(1, label: <sec:lab01-unbundling>)[Unbundling teardown of an incumbent bank]
 
 #labproject[Map a bank’s value chain and find where it is being taken apart][
-  #strong[Coverage.] Chapter~#ref(<ch:intro-fintech>). \
+  #strong[Read.] Chapter~#ref(<ch:intro-fintech>)
 
-  #strong[Goal.] Turn the week’s mental model --- friction, then technology-enabled redesign, then new value proposition, then new risk --- into a defensible written assessment of one real institution.
+  Assess one incumbent bank. Trace customer friction, digital redesign, new value, and new risk.
 
   #include "visuals/01-flow.typ"
 
@@ -16,8 +16,7 @@
     Choose one incumbent retail bank you can research in English. Maybank, CIMB, DBS, HSBC, and Lloyds all publish enough in their annual reports to work with. Use the same bank for the rest of the course where possible, so later labs compound.
   ]
 
-  #v(6pt)
-  #strong[Part A --- Decompose the value chain.]
+  #labstep[Part A · Decompose the value chain]
 
   A universal bank is not one business. It is roughly seven, bundled together and sold behind one brand:
 
@@ -38,48 +37,51 @@
 
   For your chosen bank, record segment revenue estimates in your assessment with the report, year and page. Mark undisclosed values as unknown. The generated `value_chain.csv` contains the four scoring criteria; replace the example ratings in the script’s `rows` list with evidence-based ratings and retain a copy of your original run.
 
-  #v(6pt)
-  #strong[Part B --- Score disruption likelihood.]
+  Cite the report, page and year for every revenue figure. Mark any undisclosed segment breakdown as an estimate.
+
+  #labstep[Part B · Score disruption likelihood]
 
   Chapter~@ch:intro-fintech argues that disruption concentrates where four conditions hold together: high customer friction, weak regulatory moat, low capital intensity, and a data or network advantage available to the entrant.
 
   Score each segment 1--5 on all four, where #strong[5 always means more favourable to the challenger]. Moat and capital are therefore inverted relative to the bank’s strength --- a strong regulatory moat scores 1, not 5. Getting that direction wrong inverts your entire analysis, so state the convention in your write-up.
 
-  #strong[Complete worked example.] This runnable fixture uses synthetic inputs. First reproduce it, then adapt the data or ratings with documented evidence. All code below belongs to one file.
+  #labsetup[
+    Run the synthetic example first. Then adapt the data or ratings using documented evidence. The listings come from one script.
 
-  ```terminal
-  python all_experiments/lab01_unbundling_scorecard.py
-  ```
+    ```terminal
+    python all_experiments/lab01_unbundling_scorecard.py
+    ```
+  ]
 
-  #strong[Setup and output folder.]
+  #labstep[Setup and output folder]
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab01_unbundling_scorecard.py", first: 1, last: 10, lang: "python")
 
-  #strong[Build an explicit scoring fixture.]
+  #labstep[Build an explicit scoring fixture]
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab01_unbundling_scorecard.py", first: 11, last: 24, lang: "python")
 
-  #strong[Load, validate, then rank.]
+  #labstep[Load, validate, then rank]
 
   #include "visuals/01-trace.typ"
 
-  #strong[Use the chapter while coding.] Revisit #link(<ch:intro-fintech>)[the earlier chapter explanation]; match its operation to the variables and state changes below.
-
-  #strong[Follow the supplied implementation.] Read the criterion order before changing weights. weak\_moat and low\_capital are already oriented so a larger value favours the challenger. The program regenerates its input fixture, so edit rows for a changed fixture rather than expecting a generated CSV edit to persist.
+  Read the criterion order before changing weights. weak\_moat and low\_capital are already oriented so a larger value favours the challenger. The program regenerates its input fixture, so edit rows for a changed fixture rather than expecting a generated CSV edit to persist.
 
   #include "visuals/01-worked-case.typ"
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab01_unbundling_scorecard.py", first: 25, last: 39, lang: "python")
 
-  #strong[Save evidence separately from the numeric score.]
+  #labstep[Save evidence separately from the numeric score]
 
   #lstinput("/FINTECH INNOVATION/all_experiments/lab01_unbundling_scorecard.py", first: 40, last: 47, lang: "python")
 
   #include "visuals/01-result.typ"
 
-  #strong[Check the run.] The following output was captured from the supplied script; it describes the synthetic fixture only.
+  Compare your run with this synthetic baseline.
 
-  #lstinput("/FINTECH INNOVATION/labs/outputs/lab01.txt", lang: "terminal")
+  #refoutput[
+    #lstinput("/FINTECH INNOVATION/labs/outputs/lab01.txt", lang: "terminal")
+  ]
 
   The worked script gives each factor weight 0.25. This is an explicit classroom assumption, not an empirical estimate. Change one weight, rebalance the others so they sum to one, and explain how the ranking changes.
 
@@ -95,8 +97,9 @@
     Every segment you rank above 3.0 needs a named challenger and evidence they have taken real volume. If you cannot name one, your score is wrong or the moat is stronger than you assessed --- either way, revise it and say why.
   ]
 
-  #v(6pt)
-  #strong[Part C --- Distinguish disintermediation from unbundling.]
+  #labnext[every segment scored above 3.0 names a challenger and cites evidence of volume.]
+
+  #labstep[Part C · Distinguish disintermediation from unbundling]
 
   These two words are used interchangeably in casual writing and mean different things here. Classify each challenger you identified:
 
@@ -112,15 +115,10 @@
   ]
 ]
 
-#strong[Chapter connection.] Revisit #link(<ch:intro-fintech>)[the chapter explanation] and map its states to the steps below.
-
 #include "visuals/01-unbundling-teardown-chapter.typ"
 
-#checklist[
-  #strong[Explain and extend your result.] Change one rating or one weight while keeping weights summing to one. Report any ranking reversal and identify which research evidence would resolve the sensitive assumption.
+Classify each challenger as unbundling or disintermediation and explain your choice.
 
-  - Every revenue figure is sourced to a named report, page, and year.
-  - Segments where the bank does not disclose a breakdown are marked as estimates, not stated as fact.
-  - Every segment scored above 3.0 names a real challenger with evidence of volume.
-  - Each challenger is classified as unbundling or disintermediation, with a reason.
-]
+#labstep[Explain and extend]
+
+Change one rating or one weight while keeping weights summing to one. Report any ranking reversal and identify which research evidence would resolve the sensitive assumption.

@@ -3,56 +3,37 @@
 
 = Introduction to Data Structures <ch:introduction>
 
-#chapterguide[Basic C++ variables and control flow.][classify data structures, explain core operations and efficiency, and model records with a C++ `struct`.]
+#chapterguide[C++ variables and control flow.][Choose a data structure and model a record with `struct`.]
 
-#note[
-  The course summarizes the relationship as
-
-  $ "Program" = "Algorithm" + "Data Structure". $
-
-  An algorithm describes the steps. A data structure determines how the data used by those steps is arranged.
-]
-
-== From data to a data structure
-
-#describe-nextline(1.4in)[
-  / Data: A collection of raw facts and figures.
-  / Data structure: A way to organize, store, and relate data in memory.
-]
+A #term[data structure] organises values and their relationships in memory.
 
 == Classification of data structures
 
-The slides divide data structures into two broad categories: #term[primitive] and #term[non-primitive].
-
-#utpfig([The course classification of data structures. Primitive types hold single values; non-primitive structures organise collections, and split further by whether the elements form a single sequence or a branching relationship.], label: <fig:ds-classification>)[
+#conceptfig([Store a value, a sequence, or a set of relationships.], [The course groups structures by what they hold and how their elements connect.], label: <fig:ds-classification>)[
   #canvas({
-    let root = (draw: navy, fill: navy, text: white, rounded: 2mm, min-width: 4.2, min-height: 1, align: center, inner-sep: 3mm, font: font("normal", weight: "bold"))
-    let category = (draw: blue, fill: pale-blue, rounded: 2mm, text-width: 4.4, min-height: 1.65, align: center, inner-xsep: 3.5mm, inner-ysep: 3mm, font: font("small", fill: navy))
-    let branch = (draw: teal, fill: pale-teal, rounded: 2mm, text-width: 4, min-height: 1.75, align: center, inner-xsep: 3.5mm, inner-ysep: 3mm, font: font("small", fill: navy))
-    let trunk = (line-width: 0.8468pt, draw: teal)
-    let link-style = (..trunk, shorten-end: 0.5978pt, end: arrow-tip("Stealth", length: 2.3mm, width: 1.7mm, line: 0.4pt))
+    let root = (..utpbox, min-width: 4.2, min-height: 1, font: font("normal", weight: "bold", fill: navy))
+    let category = (..utpbox, line-width: 0.6pt, text-width: 4.45, min-height: 1.85, inner-ysep: 2.5mm)
+    let branch = (..category, draw: teal, fill: pale-teal, min-height: 2.0)
+    let trunk = (line-width: widths.thick, draw: teal)
+    let link-style = (..utparrow, shorten-end: 0.8pt)
     node((0, 0), [Data Structures], name: "ds", ..root)
-    node((-3.75, -2.2), [#strong[#text(fill: blue)[Primitive]] \ #v(3.9851pt)
-   #fsize("script")[Basic values handled directly \ #v(1.9925pt)
-   #strong[Examples:] integer, floating-point, \
-  character, string constant, pointer]], name: "p", ..category)
-    node((3.75, -2.2), [#strong[#text(fill: blue)[Non-Primitive]] \ #v(3.9851pt)
-   #fsize("script")[Structures built from primitive values \ #v(1.9925pt)
-   Store collections or relationships]], name: "np", ..category)
-    node((1.25, -5.25), [#strong[#text(fill: teal)[Linear]] \ #v(3.9851pt)
-   #fsize("script")[Elements form a single sequence \ #v(1.9925pt)
-   #strong[Examples:] array, linked list, \
-  stack, queue]], name: "lin", ..branch)
-    node((6.25, -5.25), [#strong[#text(fill: teal)[Non-Linear]] \ #v(3.9851pt)
-   #fsize("script")[Elements form hierarchical or \
-  network relationships \ #v(1.9925pt)
-   #strong[Examples:] tree, graph]], name: "nonlin", ..branch)
+    node((-3.5, -2.5), [*Primitive* \
+      #fsize("footnote")[Basic values handled directly \
+      Integer, floating-point, character, string constant, pointer]], name: "p", ..category)
+    node((2.65, -2.5), [*Non-primitive* \
+      #fsize("footnote")[Built from primitive values to store collections or relationships]], name: "np", ..category)
+    node((-0.2, -5.85), [*Linear* \
+      #fsize("footnote")[Elements form a single sequence \
+      Array, linked list, stack, queue]], name: "lin", ..branch)
+    node((5.5, -5.85), [*Non-linear* \
+      #fsize("footnote")[Elements form hierarchies or networks \
+      Tree, graph]], name: "nonlin", ..branch)
     coordinate("topfork", (0, -0.78))
     connect("ds.south", "topfork", ..trunk)
     connect("topfork", "-|", "p.north", ..link-style)
     connect("topfork", "-|", "np.north", ..link-style)
     circle-at("topfork", 0.9963pt, fill: teal, draw: none)
-    coordinate("lowerfork", (3.75, -3.65))
+    coordinate("lowerfork", (2.65, -4.15))
     connect("np.south", "lowerfork", ..trunk)
     connect("lowerfork", "-|", "lin.north", ..link-style)
     connect("lowerfork", "-|", "nonlin.north", ..link-style)
@@ -60,16 +41,13 @@ The slides divide data structures into two broad categories: #term[primitive] an
   })
 ]
 
+$ "Program" = "Algorithm" + "Data Structure". $
+
+An algorithm specifies the steps. The data structure arranges the values those steps use.
+
 === Primitive data structures
 
-The course describes primitive data structures as basic structures directly manipulated by machine-level instructions. The slides list integers, floating-point numbers, character constants, string constants, and pointers as examples.
-
-Typical operations highlighted for primitive structures are:
-
-- create;
-- select or access;
-- update;
-- destroy or delete.
+Primitive values support four basic operations: create, access, update, and delete.
 
 #note[
   The Week I classification is the course framing. In modern C++, types such as `std::string` are library classes rather than built-in primitive machine types. Keep the slide classification for this course, but be aware that language-level terminology can be more precise.
@@ -77,13 +55,11 @@ Typical operations highlighted for primitive structures are:
 
 === Non-primitive data structures
 
-Non-primitive structures are described as structures derived from primitive data structures. They can organize homogeneous items of the same type or heterogeneous items of different types, and they can represent relationships among items.
+A non-primitive structure can hold values of the same type (homogeneous) or different types (heterogeneous).
 
 === Linear data structures
 
-In a linear structure, elements form a sequence or linear series. The slides give stacks, queues, and linked lists as common examples. Arrays, introduced in the next chapter, are another central linear structure in the course.
-
-#utpfig([In a linear structure every element has at most one predecessor and one successor, so there is exactly one path through the data.], label: <fig:linear-shape>)[
+#conceptfig([A linear structure has a single sequence.], [Each element has at most one predecessor and one successor along that sequence.], label: <fig:linear-shape>)[
   #canvas({
     for (i, vv) in ("A", "B", "C", "D").enumerate() {
       node((1.85 * i, 0), [#vv], name: "c" + str(i), ..utpcell, min-width: 1.3)
@@ -224,18 +200,63 @@ These operation names recur throughout the course. The important change from cha
   )
 ]
 
-== Three characteristics of a good data-structure implementation
+== Correctness and cost
 
-The Week I slides highlight three characteristics.
+- *Correctness.* The structure implements the promised operations.
+- *Time complexity.* How does work grow as the input gets larger?
+- *Space complexity.* How does memory use grow?
 
-#describe-nextline(1.4in)[
-  / Correctness: The implementation must implement its interface correctly.
-  / Time complexity: The running or execution time of operations should be as small as possible for the problem.
-  / Space complexity: The memory used by the operations should be as small as possible for the problem.
+#block(breakable: false)[
+  === Big-O growth rates <sec:complexity-growth>
+
+  Big-O describes an upper bound on the rate of growth. The curves compare shapes; the table connects each shape to familiar operations.
+
+  #conceptfig([How fast does the work grow?], [Lower curves scale more slowly as input size rises.], label: <fig:growth-rates>)[#resizebox(96%)[#canvas({
+      let curve-style = (line-width: 1.6438pt, end: arrow-tip("Stealth", length: 2.2mm, width: 1.6mm, line: 1.6438pt))
+      let directlabel = (font: font("footnote", weight: "bold"), inner-sep: 0.797pt)
+      let logarithmic = green
+      let linear = mix(gold, 64%, other: navy)
+      let cubic = mix(red, 60%, other: navy)
+      let exponential = purple
+      let factorial = mix(purple, 56%, other: navy)
+      connect((0, 0), (12.1, 0), line-width: 1.0461pt, draw: mix(muted, 88%, other: black), end: arrow-tip("Stealth", length: 2.9mm, line: 1.0461pt))
+      connect((0, 0), (0, 8.1), line-width: 1.0461pt, draw: mix(muted, 88%, other: black), end: arrow-tip("Stealth", length: 2.9mm, line: 1.0461pt))
+      node((6.05, -0.43), [Input Size], font: font("small", weight: "bold", fill: navy), anchor: "north")
+      node((-0.64, 4.05), [Computations], font: font("small", weight: "bold", fill: navy), rotate: (90) * 1deg, anchor: "south")
+      coordinate("start", (0.38, 0.42))
+      connect("start", (8.72, 0.42), ..curve-style, draw: blue)
+      curve("start", (8.72, 1.64), (1.02, 1.25), (3.22, 1.48), ..curve-style, draw: logarithmic)
+      connect("start", (8.72, 2.86), ..curve-style, draw: linear)
+      curve("start", (8.28, 4.06), (3.4, 1.08), (6.65, 2.82), ..curve-style, draw: orange)
+      curve("start", (7.88, 5.62), (3.95, 0.53), (7.02, 2.35), ..curve-style, draw: red)
+      curve("start", (7.18, 7.2), (3.45, 0.44), (6.05, 1.48), ..curve-style, draw: cubic)
+      curve("start", (5.12, 7.45), (2.22, 0.41), (4.47, 0.89), ..curve-style, draw: exponential)
+      curve("start", (2.72, 7.47), (1.34, 0.4), (2.49, 0.69), ..curve-style, draw: factorial)
+      node((2.3, 7.55), [Factorial -- $O(n!)$], ..directlabel, text: factorial, anchor: "south")
+      node((5.12, 7.55), [Exponential -- $O(2^n)$], ..directlabel, text: exponential, anchor: "south")
+      node((7.34, 7.2), [Cubic -- $O(n^3)$], ..directlabel, text: cubic, anchor: "west")
+      node((8.1, 5.62), [Quadratic -- $O(n^2)$], ..directlabel, text: red, anchor: "west")
+      node((8.5, 4.06), [Log-linear -- $O(n log n)$], ..directlabel, text: orange, anchor: "west")
+      node((8.94, 2.86), [Linear -- $O(n)$], ..directlabel, text: linear, anchor: "west")
+      node((8.94, 1.64), [Logarithmic -- $O(log n)$], ..directlabel, text: logarithmic, anchor: "west")
+      node((8.94, 0.42), [Constant -- $O(1)$], ..directlabel, text: blue, anchor: "west")
+    })]]
 ]
 
-#note[
-  A data structure is useful because of the operations it supports. Saying “a linked list is dynamic” or “an array gives direct access” matters because those properties change the cost and behavior of insertion, deletion, searching, and traversal.
+#utptable[
+  #tabularx(
+    columns: (11%, 20%, 18%, 1fr),
+    styles: (navy-bold,),
+    header: ([Class], [Figure label], [Growth function], [Typical examples]),
+    [$O(1)$], [Constant], [$f(n)=1$], [Array access; hash computation.],
+    [$O(log n)$], [Logarithmic], [$f(n)=log_2 n$], [Binary search; balanced-BST lookup.],
+    [$O(n)$], [Linear], [$f(n)=n$], [Linear search; linked-list traversal.],
+    [$O(n log n)$], [Log-linear], [$f(n)=n log_2 n$], [Merge sort; heap sort.],
+    [$O(n^2)$], [Quadratic], [$f(n)=n^2$], [Bubble sort; selection sort.],
+    [$O(n^3)$], [Cubic], [$f(n)=n^3$], [Triple-nested loops; Floyd--Warshall.],
+    [$O(2^n)$], [Exponential], [$f(n)=2^n$], [Subset enumeration; exhaustive include/exclude search.],
+    [$O(n!)$], [Factorial], [$f(n)=n!$], [Permutation enumeration; brute-force traveling salesperson search.],
+  )
 ]
 
 == C++ practical: structures (`struct`)
@@ -290,7 +311,3 @@ for (int i = 0; i < N; ++i) {
     }
 }
 ```
-
-#questions[
-  Classify each as primitive or non-primitive using the course framing: an integer, a pointer, an array of integers, a linked list, a graph. Then name one operation whose efficiency could depend strongly on the chosen structure.
-]
